@@ -4,12 +4,20 @@
 <style>
 :root{--bg:#0a0a0b;--card:#141416;--ink:#e6e8ea;--mute:#9a9ea3;--line:#2b2d31;--acc:#d91616;--ok:#6fd08c;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px}
-.w{max-width:620px;margin:0 auto}header{text-align:center;margin:8px 0 18px}header img{width:64px;height:64px;border-radius:16px}header h1{font-size:20px;margin:8px 0 0}header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.w{max-width:760px;margin:0 auto}header{text-align:center;margin:8px 0 18px}header img{width:64px;height:64px;border-radius:16px}header h1{font-size:20px;margin:8px 0 0}header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.g .card{text-align:center;padding:12px 6px;margin:0}.g b{display:block;font-size:26px}.mu{color:var(--mute);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}@media(max-width:520px){.g{grid-template-columns:repeat(2,1fr)}}
+.g .card{text-align:center;padding:12px 6px;margin:0}.g b{display:block;font-size:26px}.mu{color:var(--mute);font-size:13px}
 .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.r:first-of-type{border-top:0}
 .p{border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.interview{background:#12233a;color:#4da3ff}.accepted{background:#12301f;color:#2ecc71}.hired{background:#2a2410;color:#ffd24d}.rejected{background:#2b2d31;color:#9a9ea3}
+.interview{background:#12233a;color:#4da3ff}.accepted{background:#12301f;color:#2ecc71}.hired{background:#2a2410;color:#ffd24d}.rejected{background:#2b2d31;color:#9a9ea3}.upcoming{background:#2a1a3a;color:#c58bff}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-top:1px solid var(--line);text-align:center}th{color:var(--mute);font-weight:600;font-size:12px;border-top:0}td:first-child,th:first-child{text-align:left}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button,select,input{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px}select,input{background:var(--card)}input{flex:1;min-width:140px}
+button{cursor:pointer}button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button.dl{border-color:var(--ok);color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+a.wa{color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none;font-size:14px}
+@media print{body{background:#fff;color:#000}.card{background:#fff;border-color:#bbb}.bar,.top button,a.wa{display:none}.mu{color:#444}}
 </style></head><body><div class="w">
 <header><img src="icon-192.png" alt="Apex"><h1 id="t">Candidate report</h1><p>Apex Recruitment Agency</p></header>
 <div id="app" class="mu" style="text-align:center">Loading...</div>
@@ -20,21 +28,56 @@
 var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY),$=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var TOK=(new URLSearchParams(location.search).get("k")||"").trim(),UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var LBL={interview:"Interview stage",accepted:"Accepted",hired:"Hired",rejected:"Not selected"};
+var LBL={interview:"Interview stage",accepted:"Accepted",hired:"Hired",rejected:"Not selected",upcoming:"Upcoming interview"};
+var D=null,F={stage:"all",job:"",q:""},WA="201115634954";
 function fd(v){return new Date(v).toLocaleDateString("en-GB",{timeZone:"Africa/Cairo",day:"numeric",month:"short"})}
 function ft(v){return new Date(v).toLocaleString("en-GB",{timeZone:"Africa/Cairo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}
-async function load(){
+function isUp(x){return x.interview_at&&new Date(x.interview_at).getTime()>Date.now()&&x.stage!=="rejected"}
+function shown(x){return x.stage==="rejected"?"rejected":(isUp(x)&&x.stage==="interview"?"upcoming":x.stage)}
+function passes(x){
+  if(F.job&&(x.title||"")!==F.job)return false;
+  if(F.q&&(x.who+" "+(x.title||"")).toLowerCase().indexOf(F.q)<0)return false;
+  if(F.stage==="all")return true;
+  if(F.stage==="upcoming")return isUp(x);
+  return x.stage===F.stage}
+function jobsTable(rows){
+  var m={};rows.forEach(function(x){var k=x.title||"(no title)",r=m[k]||(m[k]={t:k,i:0,a:0,h:0});r.i++;if(x.stage==="accepted"||x.stage==="hired")r.a++;if(x.stage==="hired")r.h++});
+  var l=Object.keys(m).map(function(k){return m[k]}).sort(function(p,q){return q.i-p.i});
+  if(l.length<2)return"";
+  var h='<div class="card"><b>By job</b><table><tr><th>Job</th><th>Interview</th><th>Accepted</th><th>Hired</th></tr>';
+  l.forEach(function(r){h+='<tr><td>'+esc(r.t)+'</td><td>'+r.i+'</td><td>'+r.a+'</td><td>'+r.h+'</td></tr>'});
+  return h+'</table></div>'}
+function draw(){
+  var d=D,rows=d.rows||[],c=d.counts||{},up=rows.filter(isUp).length;
+  var jobs=[];rows.forEach(function(x){var t=x.title||"";if(t&&jobs.indexOf(t)<0)jobs.push(t)});jobs.sort();
+  var h='<div class="g"><div class="card"><b>'+(c.interview||0)+'</b><span class="mu">Reached interview</span></div><div class="card"><b style="color:#c58bff">'+up+'</b><span class="mu">Upcoming interviews</span></div><div class="card"><b style="color:#2ecc71">'+(c.accepted||0)+'</b><span class="mu">Accepted</span></div><div class="card"><b style="color:#ffd24d">'+(c.hired||0)+'</b><span class="mu">Hired</span></div></div>';
+  h+=jobsTable(rows);
+  h+='<div class="card"><div class="top"><b>Candidates</b><span><button class="dl" id="xl" type="button">Download Excel</button> <button id="pr" type="button">Print</button></span></div>';
+  h+='<div class="bar">'+[["all","All"],["upcoming","Upcoming"],["accepted","Accepted"],["hired","Hired"],["rejected","Not selected"]].map(function(s){return'<button type="button" data-st="'+s[0]+'" class="'+(F.stage===s[0]?'on':'')+'">'+s[1]+'</button>'}).join("")+'</div>';
+  h+='<div class="bar"><input id="q" placeholder="Search name" value="'+esc(F.q)+'">'+(jobs.length>1?'<select id="jb"><option value="">All jobs</option>'+jobs.map(function(t){return'<option'+(F.job===t?' selected':'')+'>'+esc(t)+'</option>'}).join("")+'</select>':'')+'</div><div id="lst"></div></div>';
+  h+='<div class="mu" style="text-align:center">Names are shortened for privacy. Updated '+ft(new Date())+' (Cairo time).<br><a class="wa" style="display:inline-block;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent("Hello Apex team, regarding "+d.company+" candidates:")+'">Message Apex on WhatsApp</a></div>';
+  $("app").className="";$("app").innerHTML=h;list();
+  document.querySelectorAll("[data-st]").forEach(function(b){b.onclick=function(){F.stage=b.dataset.st;draw()}});
+  $("q").oninput=function(){F.q=this.value.trim().toLowerCase();list()};
+  if($("jb"))$("jb").onchange=function(){F.job=this.value;list()};
+  $("xl").onclick=exportXl;$("pr").onclick=function(){window.print()}}
+function list(){
+  var rows=(D.rows||[]).filter(passes),h="";
+  if(!rows.length)h='<div class="mu" style="text-align:center;padding:10px 0">No candidates match.</div>';
+  rows.forEach(function(x){var s=shown(x);h+='<div class="r"><div style="text-align:left"><b>'+esc(x.who)+'</b><div class="mu">'+esc(x.title||"")+(x.interview_at?" · Interview "+ft(x.interview_at):" · Applied "+fd(x.applied))+'</div></div><span class="p '+esc(s)+'">'+esc(LBL[s]||s)+'</span></div>'});
+  $("lst").innerHTML=h}
+function rowsOut(){return(D.rows||[]).filter(passes).map(function(x){return{Name:x.who,Job:x.title||"",Applied:x.applied||"",Interview:x.interview_at?ft(x.interview_at):"",Stage:LBL[shown(x)]||x.stage}})}
+function xlLoad(){return window.XLSX?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function csvOut(o){var k=["Name","Job","Applied","Interview","Stage"],t=[k.join(",")].concat(o.map(function(r){return k.map(function(c){return'"'+String(r[c]).replace(/"/g,'""')+'"'}).join(",")})).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="Apex_"+D.company.replace(/[^A-Za-z0-9_-]+/g,"_")+".csv";document.body.appendChild(a);a.click();a.remove()}
+function exportXl(){var o=rowsOut(),b=this;b.disabled=true;
+  xlLoad().then(function(){var ws=XLSX.utils.json_to_sheet(o,{header:["Name","Job","Applied","Interview","Stage"]});ws["!cols"]=[{wch:20},{wch:34},{wch:12},{wch:18},{wch:20}];var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Candidates");XLSX.writeFile(wb,"Apex_"+D.company.replace(/[^A-Za-z0-9_-]+/g,"_")+"_"+new Date().toISOString().slice(0,10)+".xlsx");b.disabled=false}).catch(function(){csvOut(o);b.disabled=false})}
+async function load(first){
   if(!UUID.test(TOK)){$("app").textContent="This link is not valid.";return}
   var r=await sb.rpc("company_view",{p_token:TOK});
-  if(r.error){$("app").textContent="Could not load. Please refresh.";return}
+  if(r.error){if(first)$("app").textContent="Could not load. Please refresh.";return}
   if(!r.data){$("app").textContent="This link is not valid or was turned off.";return}
-  var d=r.data,c=d.counts||{},rows=d.rows||[];
-  $("t").textContent=d.company+" - candidate report";document.title=d.company+" - Apex";
-  var h='<div class="g"><div class="card"><b>'+(c.interview||0)+'</b><span class="mu">Reached interview</span></div><div class="card"><b style="color:#2ecc71">'+(c.accepted||0)+'</b><span class="mu">Accepted</span></div><div class="card"><b style="color:#ffd24d">'+(c.hired||0)+'</b><span class="mu">Hired</span></div></div>';
-  h+='<div class="card">';
-  if(!rows.length)h+='<div class="mu" style="text-align:center">No candidates to show yet.</div>';
-  rows.forEach(function(x){h+='<div class="r"><div style="text-align:left"><b>'+esc(x.who)+'</b><div class="mu">'+esc(x.title||"")+(x.interview_at?" · Interview "+ft(x.interview_at):" · Applied "+fd(x.applied))+'</div></div><span class="p '+esc(x.stage)+'">'+esc(LBL[x.stage]||x.stage)+'</span></div>'});
-  h+='</div><div class="mu" style="text-align:center">Names are shortened for privacy. Contact Apex for full details.</div>';
-  $("app").className="";$("app").innerHTML=h}
-load();
+  D=r.data;$("t").textContent=D.company+" - candidate report";document.title=D.company+" - Apex";
+  if(first||!document.activeElement||document.activeElement.id!=="q")draw()}
+load(true);setInterval(function(){load(false)},120000);
 </script></body></html>
