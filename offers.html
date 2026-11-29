@@ -28,6 +28,8 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding-bottom:60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:10px}
 .card:hover{border-color:var(--acc)}
+.card{position:relative}.card h3{padding-right:34px}
+.sv{position:absolute;top:12px;right:12px;width:34px;height:34px;display:grid;place-items:center;font-size:22px;line-height:1;border-radius:50%;color:var(--mute,#9a9ea3);cursor:pointer}.sv:hover{color:var(--acc)}.sv.on{color:var(--acc)}
 .card h3{font:700 19px/1.2 "Bricolage Grotesque",sans-serif;margin:0}
 .co{color:var(--mute);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -105,7 +107,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--acc)}
     <select id="fv" aria-label="Language level"><option value="">All levels</option><option>A2</option><option>B1</option><option>B2</option><option>B2+</option><option>C1</option><option>C2 / Native</option></select>
     <select id="fw" aria-label="Work mode"><option value="">All work modes</option><option>WFS</option><option>WFH</option><option>Hybrid</option></select>
     <select id="fc" aria-label="City"><option value="">All cities</option><option value="Cairo">Cairo</option><option value="Giza">Giza</option><option value="Alexandria">Alexandria</option></select>
-    <select id="fa" aria-label="My age"><option value="">My age (any)</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select><select id="fx" aria-label="Experience"><option value="">Experience (any)</option><option value="no">No experience needed</option><option value="yes">Experience required</option></select><select id="fs" aria-label="Sort"><option value="p">Sort: Priority</option><option value="n">Sort: Newest</option><option value="a">Sort: Company A-Z</option></select>
+    <select id="fa" aria-label="My age"><option value="">My age (any)</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select><select id="fx" aria-label="Experience"><option value="">Experience (any)</option><option value="no">No experience needed</option><option value="yes">Experience required</option></select><select id="fs" aria-label="Sort"><option value="p">Sort: Priority</option><option value="n">Sort: Newest</option><option value="a">Sort: Company A-Z</option></select><select id="ft" aria-label="Transportation"><option value="">Transportation (any)</option><option value="yes">Transportation provided</option><option value="no">No transportation</option></select><select id="fsv" aria-label="Saved"><option value="">All offers</option><option value="1">&#9829; Saved only</option></select>
   </div>
   <div class="count"><span><b id="n">0</b> offers shown</span><span>Copy-ready details</span></div>
 </header>
@@ -121,6 +123,8 @@ select:focus,input:focus,textarea:focus{border-color:var(--acc)}
     <dl id="md"></dl>
     <button class="apply" id="applyBtn">Apply now &middot; قدّم الآن</button>
     <button class="copy" id="copy">Copy full offer</button>
+    <button class="copy" id="msave">&#9825; Save offer</button>
+    <button class="copy" id="mimg">Make image card (share on WhatsApp / Facebook)</button>
   </div>
 </div>
 <div class="modal" id="adm" role="dialog" aria-modal="true" aria-label="Manage offers">
@@ -214,10 +218,17 @@ function fillCo(){
 var JOB="",JOBOPENED=false;
 try{JOB=(new URLSearchParams(location.search).get("job")||"").replace(/[^a-z0-9]/gi,"").toLowerCase()}catch(e){}
 function jobId(o){var x=5381,i,k=(o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase();for(i=0;i<k.length;i++)x=((x<<5)+x+k.charCodeAt(i))>>>0;return x.toString(36)}
+var SAVED=[];try{SAVED=JSON.parse(localStorage.getItem("apexSaved")||"[]");if(!Array.isArray(SAVED))SAVED=[]}catch(e){SAVED=[]}
+function saveSv(){try{localStorage.setItem("apexSaved",JSON.stringify(SAVED.slice(-100)))}catch(e){}}
+function toggleSv(id){var i=SAVED.indexOf(id);if(i>-1)SAVED.splice(i,1);else SAVED.push(id);saveSv();return i<0}
+/* transportation text -> "yes" | "no" | "" (unknown) */
+function trKind(o){var s=String(o.tr||"").trim().toLowerCase();if(!s||/^(not stated|not specified|n\/a|-)/.test(s))return"";
+  if(/\b(no transport|not available|not provided|unavailable|none)\b|^no\b|مفيش|لا يوجد/.test(s))return"no";
+  if(/provid|availab|allowance|door|back-?way|pickup|pick-up|included|collection|drop|مواصلات|متوفر/.test(s))return"yes";return""}
 function match(o){
   if(JOB)return jobId(o)===JOB;
   var xp=$("fx").value,q=$("q").value.toLowerCase(),ct=$("fc").value,ag=+$("fa").value||0,co=$("fco").value,g=$("fg").value,l=$("fl").value,w=$("fw").value,v=$("fv").value;
-  return (!q||(o.t+" "+o.c+" "+o.loc).toLowerCase().indexOf(q)>-1)&&(!co||o.c===co)&&(!g||grads(o).indexOf(g)>-1)&&(!l||langs(o).indexOf(l)>-1)&&(!w||o.w===w)&&(!v||lvls(o).indexOf(v)>-1)&&(!ct||inCity(o,ct))&&(!ag||ageOk(o,ag))&&(!xp||expKind(o)===xp);
+  return (!q||(o.t+" "+o.c+" "+o.loc).toLowerCase().indexOf(q)>-1)&&(!co||o.c===co)&&(!g||grads(o).indexOf(g)>-1)&&(!l||langs(o).indexOf(l)>-1)&&(!w||o.w===w)&&(!v||lvls(o).indexOf(v)>-1)&&(!ct||inCity(o,ct))&&(!ag||ageOk(o,ag))&&(!xp||expKind(o)===xp)&&(!$("ft").value||trKind(o)===$("ft").value)&&(!$("fsv").value||SAVED.indexOf(jobId(o))>-1);
 }
 var PRI={};try{PRI=JSON.parse(localStorage.getItem("apexPri")||"{}")}catch(e){}
 function prKey(o){return String(o.c||"").trim().toLowerCase()+"|"+String(o.t||"").trim().toLowerCase()}
@@ -231,9 +242,9 @@ function sorted(l){var m=$("fs")?$("fs").value:"p",ix=function(o){return OFFERS.
 function render(){
   var list=sorted(OFFERS.filter(match)),h="";
   list.forEach(function(o){
-    h+='<button class="card" data-i="'+OFFERS.indexOf(o)+'"><h3>'+esc(o.t)+'</h3><div class="co">'+esc(o.c)+(shown(o.loc)?' &middot; '+esc(o.loc):'')+'</div><div class="tags"><span class="tag">'+esc(o.w)+'</span>'+langs(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+lvls(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+grads(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+'</div><div class="pay">'+esc(o.pay)+'</div></button>';
+    var jid=jobId(o),sd=SAVED.indexOf(jid)>-1;h+='<button class="card" data-i="'+OFFERS.indexOf(o)+'"><span class="sv'+(sd?' on':'')+'" data-sv="'+jid+'" role="button" tabindex="0" aria-label="'+(sd?'Remove from saved':'Save offer')+'">'+(sd?'&#9829;':'&#9825;')+'</span><h3>'+esc(o.t)+'</h3><div class="co">'+esc(o.c)+(shown(o.loc)?' &middot; '+esc(o.loc):'')+'</div><div class="tags"><span class="tag">'+esc(o.w)+'</span>'+langs(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+lvls(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+grads(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+'</div><div class="pay">'+esc(o.pay)+'</div></button>';
   });
-  $("grid").innerHTML=h||'<div class="empty">No offers match these filters. Clear a filter to see more.</div>';
+  $("grid").innerHTML=h||'<div class="empty">'+($("fsv").value?'You have not saved any offers that match. Tap the heart on an offer to save it.':'No offers match these filters. Clear a filter to see more.')+'</div>';
   $("n").textContent=list.length;
   if(JOB){$("one").style.display="block";
     if(!list.length)$("grid").innerHTML='<div class="empty">This offer is no longer available. Tap "See all offers" below. &middot; الأوفر ده مش متاح دلوقتي.</div>';
@@ -249,7 +260,7 @@ function open_(i){
     var v=o[r[0]],d=esc(v);
     if(r[0]==="link"&&/^https?:\/\//.test(v))d='<a href="'+esc(v)+'" target="_blank" rel="noopener">Open link</a>';
     return "<dt>"+r[1]+"</dt><dd>"+d+"</dd>"}).join("");
-  $("modal").classList.add("open");
+  $("modal").classList.add("open");svLabel();
 }
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800)}
 function copy(){
@@ -258,9 +269,40 @@ function copy(){
   function fb(){var a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copy failed. Select the text manually.")}a.remove()}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(ok,fb)}else fb();
 }
-["q","fco","fg","fl","fv","fw","fc","fa","fx","fs"].forEach(function(i){$(i).addEventListener("input",render)});
+["q","fco","fg","fl","fv","fw","fc","fa","fx","fs","ft","fsv"].forEach(function(i){$(i).addEventListener("input",render)});
 $("oneall").addEventListener("click",function(e){e.preventDefault();JOB="";$("one").style.display="none";$("modal").classList.remove("open");render()});
-$("grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(c)open_(c.dataset.i)});
+$("grid").addEventListener("click",function(e){var sv=e.target.closest(".sv");if(sv){e.preventDefault();e.stopPropagation();var on=toggleSv(sv.dataset.sv);toast(on?"Saved":"Removed from saved");render();return}var c=e.target.closest(".card");if(c)open_(c.dataset.i)});
+$("grid").addEventListener("keydown",function(e){var sv=e.target.closest&&e.target.closest(".sv");if(sv&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();toggleSv(sv.dataset.sv);render()}});
+function svLabel(){if(!cur)return;$("msave").innerHTML=SAVED.indexOf(jobId(cur))>-1?"&#9829; Saved (tap to remove)":"&#9825; Save offer"}
+$("msave").onclick=function(){if(!cur)return;var on=toggleSv(jobId(cur));toast(on?"Saved":"Removed from saved");svLabel();render()};
+/* ---- image card for sharing ---- */
+function wrapTxt(c,t,x,y,w,lh,max){var words=String(t).split(/\s+/),line="",n=0;for(var i=0;i<words.length;i++){var tt=line?line+" "+words[i]:words[i];if(c.measureText(tt).width>w&&line){if(++n>=max){c.fillText(line.replace(/[;,.]?$/,"")+"…",x,y);return y+lh}c.fillText(line,x,y);y+=lh;line=words[i]}else line=tt}if(line){c.fillText(line,x,y);y+=lh}return y}
+function cardImg(o,done){
+  var W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d");
+  var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b0b0d");g.addColorStop(1,"#2a0a0f");c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle="#d0141e";c.fillRect(0,0,W,12);c.fillRect(0,H-12,W,12);
+  var F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif';c.textBaseline="alphabetic";
+  function draw(){
+    c.fillStyle="#fff";c.font="800 44px "+F;c.fillText("APEX",150,110);c.fillStyle="#e11d2a";c.font="700 26px "+F;c.fillText("RECRUITMENT AGENCY",150,146);
+    c.fillStyle="#e11d2a";c.font="800 34px "+F;c.fillText("WE'RE HIRING",70,260);
+    c.fillStyle="#c9c9cf";c.font="700 40px "+F;c.fillText(String(o.c||"").toUpperCase().slice(0,32),70,330);
+    c.fillStyle="#fff";c.font="800 76px "+F;var y=wrapTxt(c,o.t,70,430,W-140,88,3);
+    var chips=[o.w,shown(o.loc)?o.loc:""].concat(langs(o)).concat(lvls(o)).filter(Boolean).slice(0,5),x=70;y+=14;c.font="700 28px "+F;
+    chips.forEach(function(t){t=String(t).slice(0,28);var w=c.measureText(t).width+36;if(x+w>W-70){x=70;y+=64}c.fillStyle="#2b1114";c.strokeStyle="#d0141e";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(x,y-34,w,50,25):c.rect(x,y-34,w,50);c.fill();c.stroke();c.fillStyle="#fff";c.fillText(t,x+18,y);x+=w+14});
+    y+=90;
+    [["PAY",o.pay],["HOURS",o.sh],["EXPERIENCE",o.exp]].forEach(function(r){if(!shown(r[1]))return;c.fillStyle="#e11d2a";c.font="800 26px "+F;c.fillText(r[0],70,y);y+=40;c.fillStyle="#f1f1f3";c.font="600 34px "+F;y=wrapTxt(c,r[1],70,y,W-140,46,r[0]==="PAY"?4:3)+22});
+    c.fillStyle="#d0141e";c.fillRect(70,H-250,W-140,3);
+    c.fillStyle="#fff";c.font="800 40px "+F;c.fillText("Apply free: apex-ra.com/offers",70,H-180);
+    c.fillStyle="#c9c9cf";c.font="600 30px "+F;c.fillText("Search: "+(o.t||"").slice(0,40),70,H-128);c.fillText("WhatsApp: 01115634954",70,H-80);
+    cv.toBlob(function(b){done(b)},"image/png")}
+  var im=new Image();im.onload=function(){c.save();c.beginPath();c.roundRect?c.roundRect(60,50,76,76,16):c.rect(60,50,76,76);c.clip();c.drawImage(im,60,50,76,76);c.restore();draw()};im.onerror=function(){draw()};im.src="icon-192.png";
+}
+$("mimg").onclick=function(){if(!cur)return;var o=cur,b=$("mimg");b.disabled=true;toast("Making the image…");
+  var go=function(){cardImg(o,function(blob){b.disabled=false;if(!blob){toast("Could not make the image");return}
+    var f=null;try{f=new File([blob],"apex-job.png",{type:"image/png"})}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:o.t+" - "+o.c+" | apex-ra.com/offers"}).catch(function(){})}
+    else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="apex-job-"+jobId(o)+".png";document.body.appendChild(a);a.click();a.remove();toast("Image saved")}})};
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go()};
 $("close").onclick=function(){$("modal").classList.remove("open")};
 $("modal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("modal").classList.remove("open");$("adm").classList.remove("open")}});

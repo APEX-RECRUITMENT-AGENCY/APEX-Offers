@@ -550,7 +550,7 @@ function candView(){
   if(!a)return back+'<p class="mute">'+T("none")+'</p>';
   var job=(a.job_company||a.job_title)?esc(a.job_company||"")+" \u00b7 "+esc(a.job_title||""):(ar?"تقديم عام":"General application");
   var h=back+'<div class="card"><div class="name" style="font-size:22px">'+esc(a.full_name)+'</div><div class="mute" style="margin-top:4px">'+fmt(a.created_at)+(a.status?' \u00b7 <span class="badge stc-'+a.status+'">'+esc(stl(a.status))+'</span>':'')+'</div>'+
-  '<div class="row" style="margin-top:12px">'+(a.phone?'<a class="btn sm" href="tel:'+esc(a.phone)+'" dir="ltr">'+T("call")+' '+esc(a.phone)+'</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+waNum(a.phone)+'">'+T("wa")+'</a><button class="btn sm" data-wat="'+a.id+'">&#128172; '+(ar?"رسالة جاهزة":"Template")+'</button>':'')+(a.email?'<a class="btn sm" href="mailto:'+esc(a.email)+'" dir="ltr">'+esc(a.email)+'</a>':'')+'</div></div>';
+  '<div class="row" style="margin-top:12px">'+(a.phone?'<a class="btn sm" href="tel:'+esc(a.phone)+'" dir="ltr">'+T("call")+' '+esc(a.phone)+'</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+waNum(a.phone)+'">'+T("wa")+'</a><button class="btn sm" data-wat="'+a.id+'">&#128172; '+(ar?"رسالة جاهزة":"Template")+'</button>'+(a.status_token?'<button class="btn sm" data-stl="'+a.id+'">&#128279; '+(ar?"ابعت لينك الحالة":"Send status link")+'</button>':''):'')+(a.email?'<a class="btn sm" href="mailto:'+esc(a.email)+'" dir="ltr">'+esc(a.email)+'</a>':'')+'</div></div>';
   if(S.wat===a.id)h+=watHTML(a);
   var nsx=a.night_shifts==="yes"?(ar?"موافق":"Yes"):a.night_shifts==="no"?(ar?"لا":"No"):"";
   var rec=rname(a)||(full&&full.recruiter_id?nameOf(full.recruiter_id):"")||(ar?"غير معيّن":"Unassigned");
@@ -610,7 +610,7 @@ function appsHTML(){
   list.forEach(function(a){
     h+='<div class="card" data-id="'+a.id+'"><div class="row"><input type="checkbox" data-bk="'+a.id+'"'+(SEL[a.id]?' checked':'')+' style="width:22px;height:22px;padding:0;flex:none" aria-label="select"><span class="name lnk" data-cand="'+a.id+'" style="flex:1">'+esc(a.full_name)+wbadge(a)+'</span><span class="mute">'+fmt(a.created_at)+'</span></div>'+
     '<div class="mute">'+((a.job_company||a.job_title)?esc(a.job_company||"")+' · '+esc(a.job_title||""):(lang==="ar"?"تقديم عام":"General application"))+'</div>'+rtBadge(a)+
-    '<div class="row" style="margin:8px 0"><a class="btn sm" href="tel:'+esc(a.phone)+'" dir="ltr">'+T("call")+' '+esc(a.phone)+'</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+waNum(a.phone)+'">'+T("wa")+'</a><button class="btn sm" data-wat="'+a.id+'">&#128172; '+(lang==="ar"?"رسالة جاهزة":"Template")+'</button></div>'+(S.wat===a.id?watHTML(a):'')+
+    '<div class="row" style="margin:8px 0"><a class="btn sm" href="tel:'+esc(a.phone)+'" dir="ltr">'+T("call")+' '+esc(a.phone)+'</a><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+waNum(a.phone)+'">'+T("wa")+'</a><button class="btn sm" data-wat="'+a.id+'">&#128172; '+(lang==="ar"?"رسالة جاهزة":"Template")+'</button>'+(a.status_token?'<button class="btn sm" data-stl="'+a.id+'">&#128279; '+(lang==="ar"?"لينك الحالة":"Status link")+'</button>':'')+'</div>'+(S.wat===a.id?watHTML(a):'')+
     (a.email?'<div class="mute" dir="ltr" style="text-align:start">'+esc(a.email)+'</div>':'')+(a.experience?'<div class="mute" style="margin-top:4px">'+(lang==="ar"?"الخبرة: ":"Experience: ")+esc(a.experience)+'</div>':'')+
     ((a.voice_path||a.voice_link)?'<div class="row" style="margin:8px 0" id="v_'+a.id+'">'+voiceBtn(a,lang==="ar"?"فويس نوت":"Voice note")+'<span class="badge">'+vlabel(a.voice_status||"pending")+'</span></div>':'')+
     '<div class="mute">'+(a.age?T("age")+": "+a.age+" · ":"")+(a.graduation?T("grad")+": "+esc(a.graduation)+" · ":"")+(a.english_level?T("eng")+": "+esc(a.english_level):"")+'</div>'+
@@ -1044,6 +1044,11 @@ function pinnedHTML(){var seen=annSeen(),l=(S.anns||[]).filter(function(a){retur
   return l.map(function(a){return'<div class="hc" style="border-color:#6b4a12"><div class="row" style="justify-content:space-between;gap:8px"><b>&#128204; '+esc(a.title)+'</b><button class="btn sm" data-annseen="'+a.id+'">'+(ar?"تمام":"Got it")+'</button></div><div style="margin-top:6px;white-space:pre-wrap">'+esc(a.body)+'</div></div>'}).join("")}
 document.addEventListener("click",async function(e){var s=e.target.closest("[data-annseen]");if(s){var l=annSeen();l.push(s.dataset.annseen);try{localStorage.setItem("apexAnnSeen",JSON.stringify(l.slice(-50)))}catch(x){}homeRender();return}
   var p=e.target.closest("[data-anpin]");if(!p)return;var a=(S.anns||[]).find(function(x){return x.id===p.dataset.anpin});if(!a)return;var r=await sb.from("announcements").update({pinned:!a.pinned}).eq("id",a.id);if(r.error){toast(lang==="ar"?"شغّل ملف team_tools.sql الأول":"Run team_tools.sql first");return}a.pinned=!a.pinned;render()});
+/* ---- send the candidate his private status link on WhatsApp ---- */
+document.addEventListener("click",function(e){var b=e.target.closest("[data-stl]");if(!b)return;var a=findCand(b.dataset.stl);if(!a||!a.status_token||!a.phone){toast(lang==="ar"?"مفيش رقم أو لينك للمرشح ده":"No phone or link for this candidate");return}
+  var nm=String(a.full_name||"").trim().split(/\s+/)[0]||"",u=base()+"status?t="+a.status_token;
+  var tx="Hello "+nm+",\nThis is "+(S.me&&S.me.full_name?S.me.full_name:"the Apex team")+" from Apex Recruitment Agency.\n\nYou can follow your application status here anytime:\n"+u+"\n\nBest regards,";
+  window.open("https://wa.me/"+waNum(a.phone)+"?text="+encodeURIComponent(tx),"_blank")});
 /* ---- offer priority (order on the public Offers page) ---- */
 var TP={rows:null,busy:false};
 function prK(o){return String(o.c||"").trim().toLowerCase()+"|"+String(o.t||"").trim().toLowerCase()}
