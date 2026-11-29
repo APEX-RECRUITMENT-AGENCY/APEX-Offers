@@ -355,7 +355,7 @@ function renderList(){
   if(S.tab==="home"){homeRender();return}
   if(S.tab==="amb"){ambRender();return}
   if(S.tab==="pri"){tpRender();if(!TP.rows&&!TP.busy)tpLoad();return}
-  if(S.tab==="cl"){clRender();if(!CL.rows&&!CL.busy)clLoad();return}
+  if(S.tab==="cl"){clRender();if((!CL.rows||CL.err)&&!CL.busy)clLoad();return}
   if(S.tab==="wk"){wkRender();if(!WK.data&&!WK.busy&&!WK.err)wkLoad();return}
   if(S.tab==="apps")el.innerHTML=appsHTML();else if(S.tab==="vr")el.innerHTML=voiceHTML();else if(S.tab==="pn")el.innerHTML=dailyHTML();else if(S.tab==="an")el.innerHTML=annHTML();else if(S.tab==="me")el.innerHTML=profHTML();else if(S.tab==="nt"){el.innerHTML=notifHTML();var un=S.notifs.filter(function(n){return!n.read}).map(function(n){return n.id});if(un.length)sb.from("notifications").update({read:true}).in("id",un).then(function(){S.notifs.forEach(function(n){n.read=true});setNtCount()})}else if(S.tab==="team")el.innerHTML=teamHTML();else el.innerHTML=invHTML();
   applyGQ();
