@@ -28,7 +28,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding-bottom:60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:10px}
 .card:hover{border-color:var(--acc)}
-.card{position:relative}.card h3{padding-right:34px}
+.card{position:relative}.cnt{font-size:13px;color:var(--acc);font-weight:600}a.copy{display:block;text-align:center;text-decoration:none;box-sizing:border-box}.card h3{padding-right:34px}
 .sv{position:absolute;top:12px;right:12px;width:34px;height:34px;display:grid;place-items:center;font-size:22px;line-height:1;border-radius:50%;color:var(--mute,#9a9ea3);cursor:pointer}.sv:hover{color:var(--acc)}.sv.on{color:var(--acc)}
 .card h3{font:700 19px/1.2 "Bricolage Grotesque",sans-serif;margin:0}
 .co{color:var(--mute);font-size:14px}
@@ -119,10 +119,11 @@ select:focus,input:focus,textarea:focus{border-color:var(--acc)}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="sheet">
     <button class="x" id="close" aria-label="Close">&#10005;</button>
-    <h2 id="mt"></h2><div class="co" id="mc"></div>
+    <h2 id="mt"></h2><div class="co" id="mc"></div><div class="cnt" id="mcnt"></div>
     <dl id="md"></dl>
     <button class="apply" id="applyBtn">Apply now &middot; قدّم الآن</button>
     <button class="copy" id="copy">Copy full offer</button>
+    <a class="copy" id="memp" href="employers/" style="display:none">More jobs at this company</a>
     <button class="copy" id="msave">&#9825; Save offer</button>
     <button class="copy" id="mimg">Make image card (share on WhatsApp / Facebook)</button>
   </div>
@@ -225,6 +226,11 @@ function toggleSv(id){var i=SAVED.indexOf(id);if(i>-1)SAVED.splice(i,1);else SAV
 function trKind(o){var s=String(o.tr||"").trim().toLowerCase();if(!s||/^(not stated|not specified|n\/a|-)/.test(s))return"";
   if(/\b(no transport|not available|not provided|unavailable|none)\b|^no\b|مفيش|لا يوجد/.test(s))return"no";
   if(/provid|availab|allowance|door|back-?way|pickup|pick-up|included|collection|drop|مواصلات|متوفر/.test(s))return"yes";return""}
+function empSlug(c){return String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+/* applicant counts (last 30 days) from Supabase; shown only from 10 up so a small number never looks weak */
+var CNT={};
+function cntOf(o){var n=CNT[prKey(o)];return n>=10?n:0}
+function loadCnt(){try{var C=window.APEX_CONFIG;if(!C||!C.SUPABASE_URL)return;fetch(C.SUPABASE_URL+"/rest/v1/rpc/job_applicant_counts",{method:"POST",headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.ok?r.json():null}).then(function(rows){if(!rows)return;var m={};rows.forEach(function(x){m[x.k]=x.n});CNT=m;render()}).catch(function(){})}catch(e){}}
 function match(o){
   if(JOB)return jobId(o)===JOB;
   var xp=$("fx").value,q=$("q").value.toLowerCase(),ct=$("fc").value,ag=+$("fa").value||0,co=$("fco").value,g=$("fg").value,l=$("fl").value,w=$("fw").value,v=$("fv").value;
@@ -242,7 +248,7 @@ function sorted(l){var m=$("fs")?$("fs").value:"p",ix=function(o){return OFFERS.
 function render(){
   var list=sorted(OFFERS.filter(match)),h="";
   list.forEach(function(o){
-    var jid=jobId(o),sd=SAVED.indexOf(jid)>-1;h+='<button class="card" data-i="'+OFFERS.indexOf(o)+'"><span class="sv'+(sd?' on':'')+'" data-sv="'+jid+'" role="button" tabindex="0" aria-label="'+(sd?'Remove from saved':'Save offer')+'">'+(sd?'&#9829;':'&#9825;')+'</span><h3>'+esc(o.t)+'</h3><div class="co">'+esc(o.c)+(shown(o.loc)?' &middot; '+esc(o.loc):'')+'</div><div class="tags"><span class="tag">'+esc(o.w)+'</span>'+langs(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+lvls(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+grads(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+'</div><div class="pay">'+esc(o.pay)+'</div></button>';
+    var jid=jobId(o),sd=SAVED.indexOf(jid)>-1;h+='<button class="card" data-i="'+OFFERS.indexOf(o)+'"><span class="sv'+(sd?' on':'')+'" data-sv="'+jid+'" role="button" tabindex="0" aria-label="'+(sd?'Remove from saved':'Save offer')+'">'+(sd?'&#9829;':'&#9825;')+'</span><h3>'+esc(o.t)+'</h3><div class="co">'+esc(o.c)+(shown(o.loc)?' &middot; '+esc(o.loc):'')+'</div><div class="tags"><span class="tag">'+esc(o.w)+'</span>'+langs(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+lvls(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+grads(o).map(function(x){return '<span class="tag">'+x+'</span>'}).join("")+'</div><div class="pay">'+esc(o.pay)+'</div>'+(cntOf(o)?'<div class="cnt">'+cntOf(o)+' applications in the last 30 days</div>':'')+'</button>';
   });
   $("grid").innerHTML=h||'<div class="empty">'+($("fsv").value?'You have not saved any offers that match. Tap the heart on an offer to save it.':'No offers match these filters. Clear a filter to see more.')+'</div>';
   $("n").textContent=list.length;
@@ -260,6 +266,7 @@ function open_(i){
     var v=o[r[0]],d=esc(v);
     if(r[0]==="link"&&/^https?:\/\//.test(v))d='<a href="'+esc(v)+'" target="_blank" rel="noopener">Open link</a>';
     return "<dt>"+r[1]+"</dt><dd>"+d+"</dd>"}).join("");
+  var mc=cntOf(o);$("mcnt").textContent=mc?mc+" applications in the last 30 days":"";var me=$("memp"),sl=empSlug(o.c);if(sl){me.href="employers/"+sl;me.style.display=""}else me.style.display="none";
   $("modal").classList.add("open");svLabel();
 }
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800)}
@@ -336,7 +343,7 @@ function loadSheet(){
     .then(function(t){var out=fromCSV(t);if(!out.length)throw 0;OFFERS=out;fillCo();render();try{localStorage.setItem("apexCSV",t)}catch(e){}})
     .catch(function(){});
 }
-loadSheet();loadPri();
+loadSheet();loadPri();loadCnt();
 
 // ---- Admin (visible only to people who can edit this artifact) ----
 var edIdx=-1,dirty=false;

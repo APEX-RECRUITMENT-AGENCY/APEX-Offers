@@ -36,9 +36,17 @@ var TZ="Africa/Cairo";
 function fDay(v){return new Date(v).toLocaleDateString("en-GB",{timeZone:TZ,weekday:"long",day:"numeric",month:"long"})}
 function fTime(v){return new Date(v).toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"})}
 function dayKey(v){return new Date(v).toLocaleDateString("en-CA",{timeZone:TZ})}
+/* ---- invite a friend: personal link, tracked as src=fr-<code> (code is a one-way hash, not the token) ---- */
+function frCode(){var x=5381,i,k=String(TOK||"");for(i=0;i<k.length;i++)x=((x<<5)+x+k.charCodeAt(i))>>>0;return"fr-"+x.toString(36)}
+function frLink(){return location.origin+"/offers?src="+frCode()}
+function frText(){return"I am applying for call center jobs through Apex Recruitment Agency. Applying is free. See the open jobs here:\n"+frLink()}
+function inviteHTML(){return'<div class="card"><h2>'+B("Know someone who needs a job?","تعرف حد محتاج شغل؟")+'</h2><div class="mu" style="text-align:center">'+B("Share the open jobs with a friend. It is free for them.","شارك الوظايف مع صاحبك. التقديم مجاني.")+'</div><div class="row"><button class="p" id="invwa" type="button">Share on WhatsApp</button><button id="invcp" type="button">Copy link</button></div></div>'}
+function wireInvite(){$("invwa").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent(frText()),"_blank")};
+  $("invcp").onclick=function(){var b=this,t=frLink();try{navigator.clipboard.writeText(t).then(function(){b.textContent="Copied"},function(){prompt("Copy this link",t)})}catch(e){prompt("Copy this link",t)}}}
 function show(h){
   var x=CURS&&CURS.decision&&CURS.decision!=="processing"?CURS:null;
-  $("app").innerHTML=h+(x&&x.decision==="accepted"?dataHTML(x):"")+(x&&x.feedback?fbHTML(x):"");
+  $("app").innerHTML=h+(x&&x.decision==="accepted"?dataHTML(x):"")+(x&&x.feedback?fbHTML(x):"")+(x&&(x.decision==="accepted"||x.decision==="review")?inviteHTML():"");
+  if($("invwa"))wireInvite();
   if(x&&x.decision==="accepted"&&$("dsave"))$("dsave").onclick=saveData;
   if(CURS&&(CURS.decision==="accepted"||CURS.decision==="review"))addChat()}
 function bar(l,v){v=Math.max(0,Math.min(100,+v||0));return'<div class="kv"><b>'+l+' &middot; '+v+'/100</b><div class="bar"><i style="width:'+v+'%"></i></div></div>'}
