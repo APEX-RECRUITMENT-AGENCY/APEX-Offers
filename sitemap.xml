@@ -83,4 +83,14 @@
     <loc>https://apex-ra.com/blog-spot-fake-jobs</loc>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://apex-ra.com/workshops</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://apex-ra.com/workshop</loc>
+    <lastmod>2026-11-27</lastmod>
+    <priority>0.5</priority>
+  </url>
 </urlset>

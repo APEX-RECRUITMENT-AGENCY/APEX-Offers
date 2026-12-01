@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>ورشات أونلاين مجانية للشغل | Apex</title>
+<meta name="description" content="ورشات أونلاين من Apex: CV، إنترفيو إنجليزي، ومهارات المكالمات. سجّل مكانك في الورشة الجاية.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="canonical" href="https://apex-ra.com/workshops">
+<style>
+.pts li{margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font-family:var(--head);font-size:13px;color:var(--accent);margin-bottom:4px}
+.fact span{font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--head);font-weight:800;display:grid;place-items:center}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-family:var(--head);font-weight:700}
+details p{margin:8px 0 0;color:var(--mute)}
+.ws{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--surface)}.ws h3{margin:0 0 6px;font-family:var(--head);font-size:17px}.ws .m{color:var(--mute);font-size:14px;margin:2px 0}.ws .btn{margin-top:10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="wrap">
+  <div class="ph anim">
+    <div class="eyebrow" data-ar="ورشات أونلاين" data-en="Online workshops">ورشات أونلاين</div>
+    <h1 data-ar="ورشات Apex للشغل" data-en="Apex Job Workshops">ورشات Apex للشغل</h1>
+    <p class="lead" data-ar="جلسات أونلاين قصيرة على الـCV، إنترفيو الإنجليزي، ومهارات المكالمات. سجّل في الجلسة الجاية وهنبعتلك اللينك على واتساب." data-en="Short online sessions on your CV, the English interview and phone skills. Register for the next session and we'll send you the link on WhatsApp.">جلسات أونلاين قصيرة على الـCV، إنترفيو الإنجليزي، ومهارات المكالمات. سجّل في الجلسة الجاية وهنبعتلك اللينك على واتساب.</p>
+  </div>
+
+  <section class="card anim" style="margin-top:18px;animation-delay:.1s">
+    <h2 style="font-size:19px" data-ar="الجلسات الجاية" data-en="Upcoming sessions">الجلسات الجاية</h2>
+    <div id="list"></div>
+  </section>
+
+  <section class="card stack anim" id="reg" style="margin-top:14px;animation-delay:.15s">
+    <h2 style="font-size:19px" data-ar="سجّل حضورك" data-en="Register">سجّل حضورك</h2>
+    <div class="fld" style="margin-top:0"><label for="sess" data-ar="الجلسة" data-en="Session">الجلسة</label><select id="sess"></select></div>
+    <div class="fld" style="margin-top:0"><label for="nm" data-ar="الاسم" data-en="Name">الاسم</label><input id="nm" type="text" dir="auto" autocomplete="name"></div>
+    <div class="two">
+      <div class="fld" style="margin-top:0"><label for="st" data-ar="دراسة / خريج" data-en="Student / graduate">دراسة / خريج</label><input id="st" type="text" dir="auto"></div>
+      <div class="fld" style="margin-top:0"><label for="en" data-ar="مستوى الإنجليزي" data-en="English level"><span>مستوى الإنجليزي</span></label>
+        <select id="en"><option value="" data-ar="اختار" data-en="Choose">اختار</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option></select></div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn p" id="go" type="button"><span data-ar="ابعت التسجيل على واتساب" data-en="Send registration on WhatsApp">ابعت التسجيل على واتساب</span></button>
+    <p class="hint" data-ar="الورشة مش بتضمن تعيين. الترشيح بيعتمد على أداءك ومتطلبات كل شركة." data-en="Workshops do not guarantee hiring. Referrals depend on your performance and each company's requirements.">الورشة مش بتضمن تعيين. الترشيح بيعتمد على أداءك ومتطلبات كل شركة.</p>
+  </section>
+
+  <section class="card anim" style="margin-top:14px;animation-delay:.2s">
+    <h2 style="font-size:19px" data-ar="ورشة في الجامعة؟" data-en="Workshop at your university?">ورشة في الجامعة؟</h2>
+    <p style="margin:8px 0 0" data-ar="لو عايز Apex تعمل ورشة في كليتك أو مجتمعك، شوف صفحة الورشة الحضورية." data-en="Want Apex to run a workshop at your faculty or community? See the in-person workshop page.">لو عايز Apex تعمل ورشة في كليتك أو مجتمعك، شوف صفحة الورشة الحضورية.</p>
+    <div class="row" style="margin-top:10px"><a class="btn sm" href="workshop"><span data-ar="Train to Hire at Call Centers" data-en="Train to Hire at Call Centers">Train to Hire at Call Centers</span></a></div>
+  </section>
+</main>
+<div id="foot"></div>
+
+<script src="tools.js"></script>
+<script>
+(function(){
+  var d=document,A=APEX,$=function(i){return d.getElementById(i)};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  /* EDIT THIS LIST to announce sessions. Leave empty = "announced soon" + interest registration.
+     Example: {t_ar:"CV في ساعة",t_en:"CV in one hour",date_ar:"السبت 12 ديسمبر",date_en:"Sat 12 Dec",time_ar:"8 م بتوقيت القاهرة",time_en:"8 PM Cairo time",price_ar:"مجانًا",price_en:"Free"} */
+  var WORKSHOPS=[];
+  var TOPICS=[["CV","CV"],["English interview","English interview"],["Phone skills","Phone skills"]];
+  function draw(){var ar=A.lang()==="ar",h="",o="";
+    if(!WORKSHOPS.length){
+      h='<p style="margin:8px 0 0">'+(ar?"مفيش جلسة معلنة دلوقتي. سجّل اهتمامك وهنبلغك أول ما نحدد الميعاد.":"No session is scheduled right now. Register your interest and we'll tell you as soon as a date is set.")+'</p>';
+      o='<option value="">'+(ar?"أول جلسة تتعلن":"First session announced")+'</option>'+TOPICS.map(function(x){return'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join("");
+    }else{
+      WORKSHOPS.forEach(function(w,i){
+        var t=ar?w.t_ar:w.t_en,dt=ar?w.date_ar:w.date_en,tm=ar?w.time_ar:w.time_en,pr=ar?w.price_ar:w.price_en;
+        h+='<div class="ws"><h3>'+esc(t||"")+'</h3>'+(dt?'<div class="m">'+esc(dt)+(tm?' · '+esc(tm):'')+'</div>':'')+(pr?'<div class="m">'+esc(pr)+'</div>':'')+'<a class="btn sm p" href="#reg" data-pick="'+i+'">'+(ar?"سجّل في الجلسة دي":"Register for this")+'</a></div>';
+        o+='<option value="'+i+'">'+esc((t||"")+(dt?" - "+dt:""))+'</option>'});
+    }
+    $('list').innerHTML=h;$('sess').innerHTML=o;
+    d.querySelectorAll('[data-pick]').forEach(function(a){a.onclick=function(){$('sess').value=a.dataset.pick}})}
+  $('go').addEventListener('click',function(){
+    var n=$('nm').value.trim(),s=$('st').value.trim(),e=$('en').value,v=$('sess').value,w=WORKSHOPS.length?WORKSHOPS[+v]:null;
+    if(n.length<2){$('err').textContent=A.t("اكتب اسمك.","Enter your name.");return}
+    $('err').textContent='';
+    var ses=w?(w.t_en||w.t_ar)+(w.date_en?" ("+w.date_en+")":""):(v||"next online workshop");
+    A.openWA(A.t("أهلاً، عايز أسجّل في ورشة أونلاين من Apex.\n\nالجلسة: ","Hi, I'd like to register for an Apex online workshop.\n\nSession: ")+ses+A.t("\nالاسم: ","\nName: ")+n+(s?A.t("\nدراسة/خريج: ","\nStudent/graduate: ")+s:"")+(e?A.t("\nالإنجليزي: ","\nEnglish level: ")+e:""));
+  });
+  A.onLang(function(l){d.title=l==="ar"?"ورشات أونلاين مجانية للشغل | Apex":"Online Job Workshops | Apex";draw()});
+  A.start();draw();
+})();
+</script>
+</body>
+</html>
