@@ -339,6 +339,7 @@ function appView(){
   (S.me?'<a class="tab" href="commission.html" style="text-decoration:none;color:inherit">&#128176; '+(lang==="ar"?"الكوميشن":"Commission")+'</a><a class="tab" href="ops.html" style="text-decoration:none;color:inherit">&#9881;&#65039; '+(lang==="ar"?"العمليات":"Operations")+(S.fuc?' <b style="background:var(--acc);border-radius:99px;padding:0 7px;font-size:12px">'+S.fuc+'</b>':'')+'</a>':'')+
   (canPanel()?'<button class="tab'+(S.tab==="pn"?" on":"")+'" data-tab="pn">&#128202; '+(lang==="ar"?"تقرير البانل":"Panel daily")+' ('+dTodayCnt()+')</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="wk"?" on":"")+'" data-tab="wk">&#128202; '+(lang==="ar"?"تقرير الأسبوع":"Weekly report")+'</button>':'')+
+  (isBoss()?'<button class="tab'+(S.tab==="iq"?" on":"")+'" data-tab="iq">&#10067; '+(lang==="ar"?"بنك الأسئلة":"Questions")+'</button>':'')+
   (isBoss()?'<button class="tab'+(S.tab==="cl"?" on":"")+'" data-tab="cl">&#128279; '+(lang==="ar"?"لينكات الشركات":"Company links")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
   '<button class="tab'+(S.tab==="jl"?" on":"")+'" data-tab="jl">&#128279; '+(lang==="ar"?"لينكات الوظايف":"Job links")+'</button>'+
@@ -354,6 +355,7 @@ function renderList(){
   if(S.tab==="jl"){jlInit();return}
   if(S.tab==="home"){homeRender();return}
   if(S.tab==="amb"){ambRender();return}
+  if(S.tab==="iq"){iqRender();if(!IQ.rows&&!IQ.busy)iqLoad();return}
   if(S.tab==="pri"){tpRender();if(!TP.rows&&!TP.busy)tpLoad();return}
   if(S.tab==="cl"){clRender();if((!CL.rows||CL.err)&&!CL.busy)clLoad();return}
   if(S.tab==="wk"){wkRender();if(!WK.data&&!WK.busy&&!WK.err)wkLoad();return}
@@ -811,6 +813,24 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-wkgo
   if(b.dataset.wkgo){var f=$("wk_f");WK.from=f&&f.value?f.value:wkDefault();wkLoad()}
   else if(b.dataset.wkcp)copy(wkText());
   else{var u="https://wa.me/?text="+encodeURIComponent(wkText()),w=null;try{w=window.open(u,"_blank","noopener")}catch(x){}if(!w)location.href=u}});
+
+
+/* ---- interview question bank (owner/admin): approve or delete questions candidates submitted from /interview-bank ---- */
+var IQ={rows:null,busy:false,err:""};
+async function iqLoad(){if(IQ.busy)return;IQ.busy=true;try{var r=await sb.from("interview_questions").select("*").order("created_at",{ascending:false}).limit(300);IQ.err=r.error?(/interview_questions|relation|permission/i.test(r.error.message||"")?(lang==="ar"?"شغّل ملف interview_bank.sql مرة واحدة في Supabase.":"Run interview_bank.sql once in Supabase."):r.error.message):"";IQ.rows=r.error?[]:(r.data||[])}catch(e){IQ.rows=[]}IQ.busy=false;if(S.tab==="iq")iqRender()}
+function iqRender(){var el=$("list");if(!el)return;var ar=lang==="ar",rows=IQ.rows||[],p=rows.filter(function(x){return!x.approved}),a=rows.filter(function(x){return x.approved});
+  var h='<div class="card"><div class="name">&#10067; '+(ar?"بنك أسئلة الإنترفيو":"Interview question bank")+'</div><div class="mute" style="margin-top:4px">'+(ar?"المرشحين بيبعتوا أسئلة من صفحة /interview-bank. الأسئلة بتظهر للناس بعد ما توافق عليها. تقدر كمان تضيف سؤال بنفسك.":"Candidates submit questions from /interview-bank. They show publicly only after you approve. You can also add one yourself.")+'</div>'+(IQ.err?'<div class="mute" style="color:#ff6b6b;margin-top:6px">'+esc(IQ.err)+'</div>':'')+
+    '<div class="grid2" style="margin-top:8px"><input id="iq_c" dir="auto" placeholder="'+(ar?"الشركة":"Company")+'"><input id="iq_q" dir="auto" placeholder="'+(ar?"السؤال":"Question")+'"></div><input id="iq_t" dir="auto" style="margin-top:6px" placeholder="'+(ar?"نصيحة (اختياري)":"Tip (optional)")+'"><div class="row" style="margin-top:8px"><button class="btn sm pri" data-iq="add">'+(ar?"أضف ونشر":"Add and publish")+'</button></div></div>';
+  var row=function(x,ok){return'<div class="card" style="padding:10px 12px"><div class="mute">'+esc(x.company)+'</div><b dir="auto">'+esc(x.question)+'</b>'+(x.tip?'<div class="mute" dir="auto">'+esc(x.tip)+'</div>':'')+'<div class="row" style="margin-top:8px;gap:6px">'+(ok?'':'<button class="btn sm pri" data-iq="ok" data-id="'+x.id+'">'+(ar?"وافق":"Approve")+'</button>')+'<button class="btn sm" data-iq="del" data-id="'+x.id+'">'+(ar?"احذف":"Delete")+'</button></div></div>'};
+  h+='<div class="mute" style="margin:8px 0">'+(ar?"في انتظار الموافقة":"Pending")+' ('+p.length+')</div>'+(p.map(function(x){return row(x,false)}).join("")||'<div class="mute">-</div>');
+  h+='<div class="mute" style="margin:12px 0 8px">'+(ar?"منشورة":"Published")+' ('+a.length+')</div>'+(a.map(function(x){return row(x,true)}).join("")||'<div class="mute">-</div>');
+  el.innerHTML=h}
+document.addEventListener("click",async function(e){var b=e.target.closest("[data-iq]");if(!b)return;var ar=lang==="ar",act=b.dataset.iq,r;b.disabled=true;
+  if(act==="add"){var c=$("iq_c").value.trim(),q=$("iq_q").value.trim(),t=$("iq_t").value.trim();if(c.length<2||q.length<5){b.disabled=false;toast(ar?"اكتب الشركة والسؤال":"Enter company and question");return}
+    r=await sb.from("interview_questions").insert({company:c,question:q,tip:t||null,approved:true})}
+  else if(act==="ok")r=await sb.from("interview_questions").update({approved:true}).eq("id",b.dataset.id);
+  else r=await sb.from("interview_questions").delete().eq("id",b.dataset.id);
+  b.disabled=false;if(r.error){toast(r.error.message);return}IQ.rows=null;iqLoad()});
 
 /* ---- Home: a start screen that changes with the role ---- */
 var HM={fu:[],goal:null,day:null,q:0,ta:0,t:0,busy:false};

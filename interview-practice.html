@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>تمرين إنترفيو إنجليزي | Apex</title>
+<meta name="description" content="تمرّن على أسئلة إنترفيو الكول سنتر بالإنجليزي: سجّل صوتك واسمع نفسك وقيّم إجابتك. التسجيل بيفضل على جهازك.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="canonical" href="https://apex-ra.com/interview-practice">
+<style>
+.pts li{margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font-family:var(--head);font-size:13px;color:var(--accent);margin-bottom:4px}
+.fact span{font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--head);font-weight:800;display:grid;place-items:center}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-family:var(--head);font-weight:700}
+details p{margin:8px 0 0;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.q{font-family:var(--head);font-size:22px;font-weight:800;line-height:1.4;margin:6px 0}
+.tip{color:var(--mute);font-size:14px;line-height:1.7;margin-top:8px}
+.chk label{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}.chk input{width:18px;height:18px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}.cmp th,.cmp td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top;text-align:start}.cmp th{width:26%;color:var(--mute);font-weight:600}
+.big{font-family:var(--head);font-size:28px;font-weight:800;color:var(--accent)}.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lq{border-top:1px solid var(--line);padding:12px 0}.lq:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="wrap">
+  <div class="ph anim">
+    <div class="eyebrow" data-ar="تمرين" data-en="Practice">تمرين</div>
+    <h1 data-ar="تمرين إنترفيو إنجليزي" data-en="English Interview Practice">تمرين إنترفيو إنجليزي</h1>
+    <p class="lead" data-ar="اقرا السؤال، سجّل إجابتك، واسمع نفسك. التسجيل بيفضل على جهازك ومش بيتبعت لحد." data-en="Read the question, record your answer, and listen back. The recording stays on your device and is never uploaded.">اقرا السؤال، سجّل إجابتك، واسمع نفسك. التسجيل بيفضل على جهازك ومش بيتبعت لحد.</p>
+  </div>
+  <section class="card stack anim" style="margin-top:18px">
+    <div class="hint"><span id="cnt"></span></div>
+    <div class="q" dir="ltr" id="q" style="text-align:start"></div>
+    <div class="tip" id="tip"></div>
+    <div class="row">
+      <button class="btn p" id="rec" type="button"><span id="rt"></span></button>
+      <button class="btn" id="nx" type="button"><span data-ar="سؤال تاني" data-en="Next question">سؤال تاني</span></button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <audio id="pl" controls style="width:100%;display:none"></audio>
+    <div class="chk" id="ck" style="display:none">
+      <b data-ar="قيّم إجابتك:" data-en="Rate your answer:">قيّم إجابتك:</b>
+      <label><input type="checkbox"><span data-ar="كلامي كان واضح ومفهوم" data-en="I was clear and easy to understand">كلامي كان واضح ومفهوم</span></label>
+      <label><input type="checkbox"><span data-ar="جاوبت في أقل من دقيقة" data-en="I answered in under a minute">جاوبت في أقل من دقيقة</span></label>
+      <label><input type="checkbox"><span data-ar="مفيش وقفات طويلة أو (umm) كتير" data-en="No long pauses or too many “umm”s">مفيش وقفات طويلة أو (umm) كتير</span></label>
+      <label><input type="checkbox"><span data-ar="ادّيت مثال حقيقي" data-en="I gave a real example">ادّيت مثال حقيقي</span></label>
+      <div class="hint" id="sc"></div>
+    </div>
+  </section>
+  <section class="card anim" style="margin-top:14px">
+    <p style="margin:0" data-ar="جاهز تقدّم؟ شوف الوظايف المتاحة دلوقتي." data-en="Ready to apply? See the current openings.">جاهز تقدّم؟ شوف الوظايف المتاحة دلوقتي.</p>
+    <div class="row" style="margin-top:10px"><a class="btn sm p" href="offers"><span data-ar="الوظايف" data-en="Openings">الوظايف</span></a><a class="btn sm" href="english-test"><span data-ar="اختبار الإنجليزي" data-en="English test">اختبار الإنجليزي</span></a></div>
+  </section>
+</main>
+<div id="foot"></div>
+<script src="tools.js"></script>
+<script>
+(function(){
+  var d=document,A=APEX,$=function(i){return d.getElementById(i)};
+  var Q=[
+   ["Tell me about yourself.","اتكلم عن دراستك وإيه اللي بيميزك، في 4 جمل. من غير ما تحكي حياتك.","Cover study, one strength, and why this job, in about 4 sentences."],
+   ["Why do you want to work in a call center?","اربط الإجابة بحاجة حقيقية: إنك بتحب الناس أو عايز تطور الإنجليزي.","Link your answer to something real: you like helping people, or you want to build your English."],
+   ["How would you handle an angry customer?","هدّي، اسمع للآخر، اعتذر، وحل المشكلة أو صعّدها.","Stay calm, listen fully, apologise, then solve or escalate."],
+   ["What is your biggest strength?","اختار صفة واحدة وادّي مثال قصير عليها.","Pick one strength and back it with a short example."],
+   ["What is your biggest weakness?","قول نقطة حقيقية بسيطة وإزاي بتشتغل عليها.","Name a real, small weakness and how you are improving it."],
+   ["Are you comfortable working night shifts?","جاوب بصراحة. لو في مانع قوله بدل ما تقول آه وتسيب بعدين.","Answer honestly. If there is a limit, say so now rather than quit later."],
+   ["How do you work under pressure?","اديهم مثال من الجامعة أو شغل سابق، مش تعريف.","Give an example from university or past work, not a definition."],
+   ["Describe a time you helped someone solve a problem.","قصة قصيرة: المشكلة، اللي عملته، النتيجة.","A short story: the problem, what you did, the result."],
+   ["Where do you see yourself in five years?","كلام واقعي عن تطورك في المجال، من غير مبالغة.","Be realistic about growing in the field, without exaggeration."],
+   ["Why should we hire you?","لخّص: الإنجليزي، الالتزام، وإنك بتتعلم بسرعة.","Sum up: your English, your reliability, and that you learn fast."]
+  ],i=-1,mr=null,chunks=[],stream=null,url=null,on=false;
+  function show(){var ar=A.lang()==="ar";if(i<0)i=Math.floor(Math.random()*Q.length);
+    $('cnt').textContent=(ar?"سؤال ":"Question ")+(i+1)+" / "+Q.length;$('q').textContent=Q[i][0];$('tip').textContent=(ar?"نصيحة: ":"Tip: ")+(ar?Q[i][1]:Q[i][2]);
+    $('rt').textContent=on?(ar?"وقّف التسجيل":"Stop recording"):(ar?"ابدأ التسجيل":"Start recording")}
+  function reset(){if(url){URL.revokeObjectURL(url);url=null}$('pl').style.display='none';$('pl').removeAttribute('src');$('ck').style.display='none';
+    d.querySelectorAll('#ck input').forEach(function(c){c.checked=false});$('sc').textContent=''}
+  $('nx').onclick=function(){if(on)stop();reset();i=(i+1+Math.floor(Math.random()*(Q.length-1)))%Q.length;show()};
+  function stop(){try{mr&&mr.state!=="inactive"&&mr.stop()}catch(e){}}
+  $('rec').onclick=async function(){var ar=A.lang()==="ar";$('err').textContent='';
+    if(on){stop();return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){$('err').textContent=ar?"المتصفح ده مش بيدعم التسجيل. جرّب Chrome.":"This browser can't record. Try Chrome.";return}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('err').textContent=ar?"محتاج تسمح بالميكروفون.":"Please allow the microphone.";return}
+    reset();chunks=[];mr=new MediaRecorder(stream);
+    mr.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    mr.onstop=function(){on=false;stream.getTracks().forEach(function(t){t.stop()});var b=new Blob(chunks,{type:mr.mimeType||"audio/webm"});url=URL.createObjectURL(b);$('pl').src=url;$('pl').style.display='block';$('ck').style.display='block';show()};
+    mr.start();on=true;show()};
+  d.querySelectorAll('#ck input').forEach(function(c){c.onchange=function(){var n=d.querySelectorAll('#ck input:checked').length,ar=A.lang()==="ar";
+    $('sc').textContent=(ar?"النتيجة: ":"Score: ")+n+" / 4"+(n===4?(ar?" ممتاز! جرّب سؤال تاني.":" Great! Try another one."):(ar?" اسمع تاني وحسّن النقطة الناقصة.":" Listen again and improve the missing point."))}});
+  A.onLang(function(l){d.title=l==="ar"?"تمرين إنترفيو إنجليزي | Apex":"English Interview Practice | Apex";show()});
+  A.start();show();
+})();
+</script>
+</body>
+</html>

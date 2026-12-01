@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>بنك أسئلة الإنترفيو | Apex</title>
+<meta name="description" content="أسئلة إنترفيو حقيقية شاركها مرشحين لشركات الكول سنتر. شارك سؤال سألوك فيه وساعد غيرك.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="canonical" href="https://apex-ra.com/interview-bank">
+<style>
+.pts li{margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font-family:var(--head);font-size:13px;color:var(--accent);margin-bottom:4px}
+.fact span{font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--head);font-weight:800;display:grid;place-items:center}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-family:var(--head);font-weight:700}
+details p{margin:8px 0 0;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}.lq{border-top:1px solid var(--line);padding:12px 0}.lq:first-child{border-top:0}.lq b{font-family:var(--head)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="wrap">
+  <div class="ph anim">
+    <div class="eyebrow" data-ar="بنك الأسئلة" data-en="Question bank">بنك الأسئلة</div>
+    <h1 data-ar="أسئلة إنترفيو من مرشحين" data-en="Interview Questions from Candidates">أسئلة إنترفيو من مرشحين</h1>
+    <p class="lead" data-ar="أسئلة اتسألت في إنترفيوهات شركات الكول سنتر، مشاركة من مرشحين وبعد مراجعة فريق Apex. مش أسئلة رسمية من الشركات، وبتتغير من إنترفيو للتاني." data-en="Questions candidates reported from call-center interviews, reviewed by the Apex team. They are not official from the companies and change from one interview to the next.">أسئلة اتسألت في إنترفيوهات شركات الكول سنتر، مشاركة من مرشحين وبعد مراجعة فريق Apex. مش أسئلة رسمية من الشركات، وبتتغير من إنترفيو للتاني.</p>
+  </div>
+  <section class="card anim" style="margin-top:18px">
+    <div class="fld" style="margin-top:0"><label for="co" data-ar="الشركة" data-en="Company">الشركة</label><select id="co"></select></div>
+    <div id="lst" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px"><a class="btn sm" href="interview-practice"><span data-ar="تمرّن على الأسئلة" data-en="Practise these questions">تمرّن على الأسئلة</span></a></div>
+  </section>
+  <section class="card stack anim" style="margin-top:14px" id="sub">
+    <h2 style="font-size:19px" data-ar="شارك سؤال اتسألت فيه" data-en="Share a question you were asked">شارك سؤال اتسألت فيه</h2>
+    <div class="two"><div class="fld" style="margin-top:0"><label for="sc" data-ar="الشركة" data-en="Company">الشركة</label><input id="sc" type="text" dir="auto" maxlength="80"></div></div>
+    <div class="fld" style="margin-top:0"><label for="sq" data-ar="السؤال" data-en="Question">السؤال</label><input id="sq" type="text" dir="auto" maxlength="400"></div>
+    <div class="fld" style="margin-top:0"><label for="st" data-ar="نصيحة / إزاي جاوبت (اختياري)" data-en="Tip / how you answered (optional)">نصيحة / إزاي جاوبت (اختياري)</label><input id="st" type="text" dir="auto" maxlength="600"></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn p" id="go" type="button"><span data-ar="ابعت للمراجعة" data-en="Send for review">ابعت للمراجعة</span></button>
+    <p class="hint" data-ar="متكتبش اسمك ولا بيانات شخصية. السؤال بيظهر بعد ما فريقنا يراجعه." data-en="Don't include your name or personal details. Your question appears after our team reviews it.">متكتبش اسمك ولا بيانات شخصية. السؤال بيظهر بعد ما فريقنا يراجعه.</p>
+  </section>
+</main>
+<div id="foot"></div>
+<script src="config.js"></script>
+<script src="tools.js"></script>
+<script>
+(function(){
+  var d=document,A=APEX,$=function(i){return d.getElementById(i)},esc=A.esc,C=window.APEX_CONFIG||{},ROWS=[];
+  function H(){return{apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY,"Content-Type":"application/json"}}
+  function load(){if(!C.SUPABASE_URL)return;
+    fetch(C.SUPABASE_URL+"/rest/v1/interview_questions?select=company,question,tip&approved=eq.true&order=created_at.desc&limit=500",{headers:H()})
+      .then(function(r){return r.ok?r.json():[]}).then(function(r){ROWS=r||[];fill();draw()}).catch(function(){})}
+  function fill(){var ar=A.lang()==="ar",cur=$('co').value,m={};ROWS.forEach(function(r){m[r.company]=1});var l=Object.keys(m).sort();
+    $('co').innerHTML='<option value="">'+(ar?"كل الشركات":"All companies")+'</option>'+l.map(function(c){return'<option>'+esc(c)+'</option>'}).join("");$('co').value=cur}
+  function draw(){var ar=A.lang()==="ar",c=$('co').value,l=ROWS.filter(function(r){return!c||r.company===c});
+    $('lst').innerHTML=l.length?l.map(function(r){return'<div class="lq"><div class="hint">'+esc(r.company)+'</div><b dir="auto">'+esc(r.question)+'</b>'+(r.tip?'<div class="hint" dir="auto">'+esc(r.tip)+'</div>':'')+'</div>'}).join(""):'<p class="hint">'+(ar?"لسه مفيش أسئلة منشورة. كن أول واحد يشارك!":"No published questions yet. Be the first to share!")+'</p>'}
+  $('co').onchange=draw;
+  $('go').onclick=function(){var ar=A.lang()==="ar",c=$('sc').value.trim(),q=$('sq').value.trim(),t=$('st').value.trim();
+    if(c.length<2||q.length<5){$('err').textContent=ar?"اكتب الشركة والسؤال.":"Enter the company and the question.";return}
+    $('err').textContent='';$('go').disabled=true;
+    fetch(C.SUPABASE_URL+"/rest/v1/rpc/submit_interview_question",{method:"POST",headers:H(),body:JSON.stringify({p_company:c,p_question:q,p_tip:t||null})})
+      .then(function(r){return r.ok?r.json():false}).then(function(ok){$('go').disabled=false;
+        if(ok){$('sc').value=$('sq').value=$('st').value='';$('err').style.color='#2ecc71';$('err').textContent=ar?"شكرًا! هيتراجع وينزل قريب.":"Thanks! It will be reviewed and published soon."}
+        else{$('err').style.color='';$('err').textContent=ar?"مقدرتش أبعت. جرّب تاني.":"Could not send. Try again."}})
+      .catch(function(){$('go').disabled=false;$('err').style.color='';$('err').textContent=ar?"مقدرتش أبعت. جرّب تاني.":"Could not send. Try again."})};
+  A.onLang(function(l){d.title=l==="ar"?"بنك أسئلة الإنترفيو | Apex":"Interview Question Bank | Apex";fill();draw()});
+  A.start();fill();draw();load();
+})();
+</script>
+</body>
+</html>

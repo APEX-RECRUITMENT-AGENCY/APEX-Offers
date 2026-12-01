@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>حاسبة المرتب الحقيقي | Apex</title>
+<meta name="description" content="احسب صافي مرتبك الحقيقي بعد المواصلات والأكل والخصومات، وقارن بين وظيفتين.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="canonical" href="https://apex-ra.com/salary-calc">
+<style>
+.pts li{margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font-family:var(--head);font-size:13px;color:var(--accent);margin-bottom:4px}
+.fact span{font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--head);font-weight:800;display:grid;place-items:center}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-family:var(--head);font-weight:700}
+details p{margin:8px 0 0;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.q{font-family:var(--head);font-size:22px;font-weight:800;line-height:1.4;margin:6px 0}
+.tip{color:var(--mute);font-size:14px;line-height:1.7;margin-top:8px}
+.chk label{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}.chk input{width:18px;height:18px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}.cmp th,.cmp td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top;text-align:start}.cmp th{width:26%;color:var(--mute);font-weight:600}
+.big{font-family:var(--head);font-size:28px;font-weight:800;color:var(--accent)}.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lq{border-top:1px solid var(--line);padding:12px 0}.lq:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="wrap">
+  <div class="ph anim">
+    <div class="eyebrow" data-ar="حاسبة" data-en="Calculator">حاسبة</div>
+    <h1 data-ar="حاسبة المرتب الحقيقي" data-en="Real Salary Calculator">حاسبة المرتب الحقيقي</h1>
+    <p class="lead" data-ar="المرتب الأكبر مش دايمًا الأحسن. دخّل أرقام وظيفتين وشوف الصافي الفعلي وسعر ساعتك." data-en="The bigger salary isn't always the better one. Enter two jobs and see the real net and your hourly value.">المرتب الأكبر مش دايمًا الأحسن. دخّل أرقام وظيفتين وشوف الصافي الفعلي وسعر ساعتك.</p>
+  </div>
+  <div class="two anim" style="margin-top:18px"><div class="card stack" style="margin-top:0"><h2 style="font-size:18px">Job 1</h2>
+      <div class="fld" style="margin-top:0"><label data-ar="المرتب الشهري (جنيه)" data-en="Monthly salary (EGP)">المرتب الشهري (جنيه)</label><input id="a_s" type="number" inputmode="decimal" min="0" dir="ltr"></div>
+      <div class="fld" style="margin-top:0"><label data-ar="بونص / KPIs شهريًا (اختياري)" data-en="Monthly bonus / KPIs (optional)">بونص / KPIs شهريًا (اختياري)</label><input id="a_b" type="number" inputmode="decimal" min="0" dir="ltr"></div>
+      <div class="two"><div class="fld" style="margin-top:0"><label data-ar="أيام الشغل في الشهر" data-en="Work days / month">أيام الشغل في الشهر</label><input id="a_d" type="number" min="1" max="31" value="22" dir="ltr"></div>
+      <div class="fld" style="margin-top:0"><label data-ar="ساعات اليوم" data-en="Hours / day">ساعات اليوم</label><input id="a_h" type="number" min="1" max="16" value="8" dir="ltr"></div></div>
+      <div class="two"><div class="fld" style="margin-top:0"><label data-ar="مواصلات في اليوم (ذهاب وعودة)" data-en="Transport per day (round trip)">مواصلات في اليوم (ذهاب وعودة)</label><input id="a_t" type="number" min="0" value="0" dir="ltr"></div>
+      <div class="fld" style="margin-top:0"><label data-ar="أكل / مصاريف تانية في اليوم" data-en="Food / other per day">أكل / مصاريف تانية في اليوم</label><input id="a_o" type="number" min="0" value="0" dir="ltr"></div></div>
+      <div class="fld" style="margin-top:0"><label data-ar="خصومات شهرية (تأمينات/ضرايب لو في عقدك)" data-en="Monthly deductions (insurance/tax, if in your contract)">خصومات شهرية (تأمينات/ضرايب لو في عقدك)</label><input id="a_x" type="number" min="0" value="0" dir="ltr"></div>
+      <div class="res"><div><div class="hint" data-ar="الصافي بعد المصاريف" data-en="Net after costs">الصافي بعد المصاريف</div><div class="big" id="a_n">-</div></div><div><div class="hint" data-ar="في الساعة" data-en="Per hour">في الساعة</div><div class="big" id="a_p">-</div></div></div></div><div class="card stack" style="margin-top:0"><h2 style="font-size:18px">Job 2</h2>
+      <div class="fld" style="margin-top:0"><label data-ar="المرتب الشهري (جنيه)" data-en="Monthly salary (EGP)">المرتب الشهري (جنيه)</label><input id="b_s" type="number" inputmode="decimal" min="0" dir="ltr"></div>
+      <div class="fld" style="margin-top:0"><label data-ar="بونص / KPIs شهريًا (اختياري)" data-en="Monthly bonus / KPIs (optional)">بونص / KPIs شهريًا (اختياري)</label><input id="b_b" type="number" inputmode="decimal" min="0" dir="ltr"></div>
+      <div class="two"><div class="fld" style="margin-top:0"><label data-ar="أيام الشغل في الشهر" data-en="Work days / month">أيام الشغل في الشهر</label><input id="b_d" type="number" min="1" max="31" value="22" dir="ltr"></div>
+      <div class="fld" style="margin-top:0"><label data-ar="ساعات اليوم" data-en="Hours / day">ساعات اليوم</label><input id="b_h" type="number" min="1" max="16" value="8" dir="ltr"></div></div>
+      <div class="two"><div class="fld" style="margin-top:0"><label data-ar="مواصلات في اليوم (ذهاب وعودة)" data-en="Transport per day (round trip)">مواصلات في اليوم (ذهاب وعودة)</label><input id="b_t" type="number" min="0" value="0" dir="ltr"></div>
+      <div class="fld" style="margin-top:0"><label data-ar="أكل / مصاريف تانية في اليوم" data-en="Food / other per day">أكل / مصاريف تانية في اليوم</label><input id="b_o" type="number" min="0" value="0" dir="ltr"></div></div>
+      <div class="fld" style="margin-top:0"><label data-ar="خصومات شهرية (تأمينات/ضرايب لو في عقدك)" data-en="Monthly deductions (insurance/tax, if in your contract)">خصومات شهرية (تأمينات/ضرايب لو في عقدك)</label><input id="b_x" type="number" min="0" value="0" dir="ltr"></div>
+      <div class="res"><div><div class="hint" data-ar="الصافي بعد المصاريف" data-en="Net after costs">الصافي بعد المصاريف</div><div class="big" id="b_n">-</div></div><div><div class="hint" data-ar="في الساعة" data-en="Per hour">في الساعة</div><div class="big" id="b_p">-</div></div></div></div></div>
+  <p class="hint" id="win" style="margin-top:12px;font-size:15px"></p>
+  <p class="hint" data-ar="الأرقام تقديرية من اللي إنت كتبته. راجع العقد والخصومات الفعلية مع الشركة." data-en="Figures are estimates from what you entered. Check the contract and actual deductions with the company.">الأرقام تقديرية من اللي إنت كتبته. راجع العقد والخصومات الفعلية مع الشركة.</p>
+  <div class="row" style="margin-top:10px"><a class="btn sm p" href="offers"><span data-ar="شوف الوظايف" data-en="See jobs">شوف الوظايف</span></a><a class="btn sm" href="compare"><span data-ar="قارن وظيفتين" data-en="Compare two jobs">قارن وظيفتين</span></a></div>
+</main>
+<div id="foot"></div>
+<script src="tools.js"></script>
+<script>
+(function(){
+  var d=document,A=APEX,$=function(i){return d.getElementById(i)},F=["s","b","d","h","t","o","x"];
+  function v(k,f){var n=parseFloat($(k+"_"+f).value);return isNaN(n)?0:n}
+  function calc(k){var s=v(k,"s"),b=v(k,"b"),dy=v(k,"d")||22,h=v(k,"h")||8,net=s+b-(v(k,"t")+v(k,"o"))*dy-v(k,"x"),hrs=dy*h;
+    return{has:s>0,net:net,ph:hrs?net/hrs:0}}
+  function fmt(n){return Math.round(n).toLocaleString("en-US")}
+  function draw(){var ar=A.lang()==="ar",r={a:calc("a"),b:calc("b")};
+    ["a","b"].forEach(function(k){$(k+"_n").textContent=r[k].has?fmt(r[k].net):"-";$(k+"_p").textContent=r[k].has?fmt(r[k].ph)+(ar?" ج":" EGP"):"-"});
+    var w="";if(r.a.has&&r.b.has){var df=Math.abs(r.a.ph-r.b.ph);
+      if(df<1)w=ar?"الوظيفتين متقاربين في سعر الساعة.":"Both jobs pay about the same per hour.";
+      else w=(ar?"الأعلى في سعر الساعة: وظيفة ":"Higher hourly value: Job ")+(r.a.ph>r.b.ph?"1":"2")+(ar?" بفرق ":" by ")+fmt(df)+(ar?" جنيه في الساعة.":" EGP/hour.")}
+    $("win").textContent=w}
+  ["a","b"].forEach(function(k){F.forEach(function(f){$(k+"_"+f).addEventListener("input",draw)})});
+  A.onLang(function(l){d.title=l==="ar"?"حاسبة المرتب الحقيقي | Apex":"Real Salary Calculator | Apex";draw()});
+  A.start();draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>قارن بين وظيفتين | Apex</title>
+<meta name="description" content="قارن بين وظيفتين من وظايف Apex جنب بعض: المرتب والمواعيد والمكان واللغة.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="canonical" href="https://apex-ra.com/compare">
+<style>
+.pts li{margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font-family:var(--head);font-size:13px;color:var(--accent);margin-bottom:4px}
+.fact span{font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--head);font-weight:800;display:grid;place-items:center}
+details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;font-family:var(--head);font-weight:700}
+details p{margin:8px 0 0;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.two{grid-template-columns:1fr}}
+.q{font-family:var(--head);font-size:22px;font-weight:800;line-height:1.4;margin:6px 0}
+.tip{color:var(--mute);font-size:14px;line-height:1.7;margin-top:8px}
+.chk label{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}.chk input{width:18px;height:18px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}.cmp th,.cmp td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top;text-align:start}.cmp th{width:26%;color:var(--mute);font-weight:600}
+.big{font-family:var(--head);font-size:28px;font-weight:800;color:var(--accent)}.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lq{border-top:1px solid var(--line);padding:12px 0}.lq:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="wrap">
+  <div class="ph anim">
+    <div class="eyebrow" data-ar="مقارنة" data-en="Compare">مقارنة</div>
+    <h1 data-ar="قارن بين وظيفتين" data-en="Compare Two Jobs">قارن بين وظيفتين</h1>
+  </div>
+  <section class="card stack anim" style="margin-top:18px">
+    <div class="two"><div class="fld" style="margin-top:0"><label for="sa" data-ar="وظيفة 1" data-en="Job 1">وظيفة 1</label><select id="sa"></select></div>
+    <div class="fld" style="margin-top:0"><label for="sb" data-ar="وظيفة 2" data-en="Job 2">وظيفة 2</label><select id="sb"></select></div></div>
+    <div id="out"></div>
+  </section>
+  <div class="row" style="margin-top:12px"><a class="btn sm" href="salary-calc"><span data-ar="احسب المرتب الحقيقي" data-en="Real salary calculator">احسب المرتب الحقيقي</span></a></div>
+</main>
+<div id="foot"></div>
+<script src="tools.js"></script>
+<script>
+(function(){
+  var d=document,A=APEX,$=function(i){return d.getElementById(i)},esc=A.esc,O=[];
+  var QS=new URLSearchParams(location.search);
+  var R=[["w","نوع الشغل","Work mode"],["loc","المكان","Location"],["pay","المرتب","Pay"],["sh","المواعيد","Hours"],["lang","اللغة","Language"],["grad","التخرج","Graduation"],["nat","الجنسية","Nationality"],["exp","الخبرة","Experience"],["tr","المواصلات","Transport"],["iv","الإنترفيو","Interview"]];
+  function opt(sel,val){sel.innerHTML='<option value="">-</option>'+O.map(function(o){return'<option value="'+o.id+'"'+(o.id===val?" selected":"")+'>'+esc(o.c+" - "+o.t)+'</option>'}).join("")}
+  function find(id){return O.filter(function(o){return o.id===id})[0]}
+  function draw(){var ar=A.lang()==="ar",a=find($('sa').value),b=find($('sb').value),h="";
+    if(!a||!b){$('out').innerHTML='<p class="hint">'+(ar?"اختار وظيفتين.":"Choose two jobs.")+'</p>';return}
+    h='<table class="cmp"><tr><th></th><th>'+esc(a.t)+'<div class="hint">'+esc(a.c)+'</div></th><th>'+esc(b.t)+'<div class="hint">'+esc(b.c)+'</div></th></tr>';
+    R.forEach(function(r){if(!a[r[0]]&&!b[r[0]])return;h+='<tr><th>'+(ar?r[1]:r[2])+'</th><td>'+esc(a[r[0]]||"-")+'</td><td>'+esc(b[r[0]]||"-")+'</td></tr>'});
+    h+='<tr><th></th><td><a class="btn sm p" href="offers?job='+a.id+'">'+(ar?"قدّم":"Apply")+'</a></td><td><a class="btn sm p" href="offers?job='+b.id+'">'+(ar?"قدّم":"Apply")+'</a></td></tr></table>';
+    $('out').innerHTML=h}
+  A.loadOffers(function(o){O=o;var pa=$('sa').value||QS.get("a")||"",pb=$('sb').value||QS.get("b")||"";opt($('sa'),pa);opt($('sb'),pb);draw()},function(){$('out').textContent="..."});
+  $('sa').onchange=$('sb').onchange=draw;
+  A.onLang(function(l){d.title=l==="ar"?"قارن بين وظيفتين | Apex":"Compare Two Jobs | Apex";draw()});
+  A.start();draw();
+})();
+</script>
+</body>
+</html>

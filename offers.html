@@ -124,6 +124,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--acc)}
     <button class="apply" id="applyBtn">Apply now &middot; قدّم الآن</button>
     <button class="copy" id="copy">Copy full offer</button>
     <a class="copy" id="memp" href="employers/" style="display:none">More jobs at this company</a>
+    <a class="copy" id="mcmp" href="compare">Compare with another job</a>
     <button class="copy" id="msave">&#9825; Save offer</button>
     <button class="copy" id="mimg">Make image card (share on WhatsApp / Facebook)</button>
   </div>
@@ -268,7 +269,7 @@ function open_(i){
     var v=o[r[0]],d=esc(v);
     if(r[0]==="link"&&/^https?:\/\//.test(v))d='<a href="'+esc(v)+'" target="_blank" rel="noopener">Open link</a>';
     return "<dt>"+r[1]+"</dt><dd>"+d+"</dd>"}).join("");
-  var mc=cntOf(o);$("mcnt").textContent=mc?mc+" applications in the last 30 days":"";var me=$("memp"),sl=empSlug(o.c);if(sl){me.href="employers/"+sl;me.style.display=""}else me.style.display="none";
+  var mc=cntOf(o);$("mcnt").textContent=mc?mc+" applications in the last 30 days":"";$("mcmp").href="compare?a="+jobId(o);var me=$("memp"),sl=empSlug(o.c);if(sl){me.href="employers/"+sl;me.style.display=""}else me.style.display="none";
   $("modal").classList.add("open");svLabel();
 }
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800)}

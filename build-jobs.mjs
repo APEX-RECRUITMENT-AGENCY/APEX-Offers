@@ -111,7 +111,7 @@ fs.rmSync("jobs",{recursive:true,force:true});fs.rmSync("employers",{recursive:t
 for(const o of list)fs.writeFileSync(`jobs/${o.id}.html`,page(o));
 const byCo=new Map();for(const o of list){const k=slug(o.c);if(!byCo.has(k))byCo.set(k,{co:o.c,jobs:[]});byCo.get(k).jobs.push(o)}
 for(const [k,v] of byCo)fs.writeFileSync(`employers/${k}.html`,employerPage(v.co,v.jobs));
-const base=[["",1.0],["offers",0.9],["tools",0.6],["companies",0.6],["match",0.5],["english-test",0.5],["cv",0.5],["alerts",0.5],["refer",0.4],["scam-check",0.6],["ambassador",0.5],["workshop",0.5],["workshops",0.5],["cv-templates",0.5],["first-day",0.5],["remote",0.5],["blog",0.5],["blog-call-center-interview",0.5],["blog-cv-mistakes",0.5],["blog-spot-fake-jobs",0.5]];
+const base=[["",1.0],["offers",0.9],["tools",0.6],["companies",0.6],["match",0.5],["english-test",0.5],["cv",0.5],["alerts",0.5],["refer",0.4],["scam-check",0.6],["ambassador",0.5],["workshop",0.5],["workshops",0.5],["interview-practice",0.5],["salary-calc",0.5],["compare",0.4],["interview-bank",0.5],["cv-templates",0.5],["first-day",0.5],["remote",0.5],["blog",0.5],["blog-call-center-interview",0.5],["blog-cv-mistakes",0.5],["blog-spot-fake-jobs",0.5]];
 const urls=base.map(([p,pr])=>`  <url>\n    <loc>${SITE}/${p}</loc>\n    <priority>${pr}</priority>\n  </url>`);
 for(const o of list)urls.push(`  <url>\n    <loc>${SITE}/jobs/${o.id}</loc>\n    <priority>0.7</priority>\n  </url>`);
 for(const k of byCo.keys())urls.push(`  <url>\n    <loc>${SITE}/employers/${k}</loc>\n    <priority>0.6</priority>\n  </url>`);
