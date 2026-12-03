@@ -643,7 +643,7 @@ function unitsHTML(){
 function hiresOf(id){var ids={};ids[id]=1;var ch=true;while(ch){ch=false;S.team.forEach(function(p){if(p.parent_id&&ids[p.parent_id]&&!ids[p.id]){ids[p.id]=1;ch=true}})}return S.apps.filter(function(a){return a.status==="hired"&&a.recruiter_id&&ids[a.recruiter_id]}).length}
 function teamHTML(){
   var tq=(S.tq||"").trim().toLowerCase(),ar0=lang==="ar";
-  var h='<input id="tq" placeholder="'+esc(ar0?"ابحث عن عضو بالاسم أو الدور أو اليونيت":"Search team by name, role or unit")+'" value="'+esc(S.tq||"")+'" style="margin-bottom:10px">'+rfChips()+(tq||S.rf?"":unitsHTML()),owner=S.me.role==="owner";
+  var h='<input id="tq" placeholder="'+esc(ar0?"ابحث عن عضو بالاسم أو الدور أو اليونيت":"Search team by name, role or unit")+'" value="'+esc(S.tq||"")+'" style="margin-bottom:10px">'+rfChips()+(isBoss()&&!tq&&!S.rf?'<div class="row" style="margin-bottom:10px"><button class="btn sm" data-struct="1">&#11015; '+(ar0?"تحميل هيكل التيم (Excel)":"Download team structure (Excel)")+'</button></div>':"")+(tq||S.rf?"":unitsHTML()),owner=S.me.role==="owner";
   var shown=S.team.slice().sort(function(a,b){return RANK[a.role]-RANK[b.role]}).filter(function(p){
     if(S.rf&&p.role!==S.rf)return false;
     if(!tq)return true;
@@ -831,6 +831,22 @@ document.addEventListener("click",async function(e){var b=e.target.closest("[dat
   else if(act==="ok")r=await sb.from("interview_questions").update({approved:true}).eq("id",b.dataset.id);
   else r=await sb.from("interview_questions").delete().eq("id",b.dataset.id);
   b.disabled=false;if(r.error){toast(r.error.message);return}IQ.rows=null;iqLoad()});
+
+
+/* ---- team structure export: Unit manager > Team leader > Recruiter, one row per member ---- */
+function structRows(){
+  var byId={};S.team.forEach(function(p){byId[p.id]=p});
+  var rn={owner:"Owner",admin:"Admin",unit_manager:"Unit Manager",team_leader:"Team Leader",recruiter:"Recruiter"},rk={owner:0,admin:0,unit_manager:1,team_leader:2,recruiter:3};
+  function up(p){var o={um:null,tl:null},x=p,g=0;while(x&&g++<8){if(x.role==="team_leader"&&!o.tl&&x!==p)o.tl=x;if(x.role==="unit_manager"&&!o.um&&x!==p)o.um=x;x=byId[x.parent_id]}return o}
+  var rows=S.team.map(function(p){var u=up(p),um=p.role==="unit_manager"?p:u.um,par=byId[p.parent_id]||{};
+    return{Unit:(um&&um.unit_name)||"",UnitManager:um?um.full_name:"",TeamLeader:p.role==="team_leader"?p.full_name:(u.tl?u.tl.full_name:""),Name:p.full_name,Role:rn[p.role]||p.role,ReportsTo:par.full_name||"",Active:p.active?"Yes":"No",Joined:p.created_at?String(p.created_at).slice(0,10):"",_k:[um?um.full_name:"~",rk[p.role]==null?9:rk[p.role],p.role==="team_leader"?p.full_name:(u.tl?u.tl.full_name:""),p.full_name]}});
+  rows.sort(function(a,b){for(var i=0;i<4;i++){if(a._k[i]<b._k[i])return-1;if(a._k[i]>b._k[i])return 1}return 0});
+  rows.forEach(function(r){delete r._k});return rows}
+async function exportStruct(b){var ar=lang==="ar";b.disabled=true;var o=structRows(),cols=["Unit","UnitManager","TeamLeader","Name","Role","ReportsTo","Active","Joined"],fn="Apex_team_structure_"+new Date().toISOString().slice(0,10);
+  try{await xlLoad();var ws=XLSX.utils.json_to_sheet(o,{header:cols});ws["!cols"]=[16,22,22,24,14,22,8,12].map(function(w){return{wch:w}});var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Structure");XLSX.writeFile(wb,fn+".xlsx")}
+  catch(e){var t=[cols.join(",")].concat(o.map(function(r){return cols.map(function(c){return'"'+String(r[c]).replace(/"/g,'""')+'"'}).join(",")})).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download=fn+".csv";document.body.appendChild(a);a.click();a.remove()}
+  b.disabled=false;toast(ar?"اتحمّل ملف الهيكل":"Structure file downloaded")}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-struct]");if(b)exportStruct(b)});
 
 /* ---- Home: a start screen that changes with the role ---- */
 var HM={fu:[],goal:null,day:null,q:0,ta:0,t:0,busy:false};
