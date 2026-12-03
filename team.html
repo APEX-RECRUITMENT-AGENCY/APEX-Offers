@@ -339,6 +339,7 @@ function appView(){
   (S.me?'<a class="tab" href="commission.html" style="text-decoration:none;color:inherit">&#128176; '+(lang==="ar"?"الكوميشن":"Commission")+'</a><a class="tab" href="ops.html" style="text-decoration:none;color:inherit">&#9881;&#65039; '+(lang==="ar"?"العمليات":"Operations")+(S.fuc?' <b style="background:var(--acc);border-radius:99px;padding:0 7px;font-size:12px">'+S.fuc+'</b>':'')+'</a>':'')+
   (canPanel()?'<button class="tab'+(S.tab==="pn"?" on":"")+'" data-tab="pn">&#128202; '+(lang==="ar"?"تقرير البانل":"Panel daily")+' ('+dTodayCnt()+')</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="wk"?" on":"")+'" data-tab="wk">&#128202; '+(lang==="ar"?"تقرير الأسبوع":"Weekly report")+'</button>':'')+
+  '<a class="tab" href="chat" target="_blank" rel="noopener" style="text-decoration:none">&#128172; '+(lang==="ar"?"الشات":"Chat")+'</a>'+
   (isBoss()?'<button class="tab'+(S.tab==="iq"?" on":"")+'" data-tab="iq">&#10067; '+(lang==="ar"?"بنك الأسئلة":"Questions")+'</button>':'')+
   (isBoss()?'<button class="tab'+(S.tab==="cl"?" on":"")+'" data-tab="cl">&#128279; '+(lang==="ar"?"لينكات الشركات":"Company links")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
