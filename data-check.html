@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apex Data Check</title>
+<script src="config.js"></script>
+<style>
+:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--a:#e11d1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:780px;margin-inline:auto;line-height:1.5}
+h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);margin:0 0 14px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,a.b{background:var(--a);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.g,a.g{background:#26262e}
+.sum{display:flex;gap:10px;margin:12px 0}.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font-size:26px}h2{font-size:15px;color:var(--mute);margin:22px 0 8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.row .h{display:flex;gap:10px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);margin-top:6px;flex:none}.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}.warn .dot{background:var(--warn)}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+details ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#d4d4d8;max-height:260px;overflow:auto}
+details li{margin-bottom:3px;word-break:break-word}
+.fix{margin-top:6px;font-size:12px;color:#fbbf24}
+.nav{margin-top:26px;font-size:13px;color:var(--mute)}.nav a{color:var(--mute)}
+</style>
+</head>
+<body>
+<h1>فحص بيانات شيت العروض</h1>
+<p class="s">بيقرا الشيت زي ما الموقع بيقراه، ويقولك الصفوف الغلط بالرقم.</p>
+<div class="btns"><button id="go">افحص تاني</button><button id="cp" class="g">انسخ التقرير</button><a class="b g" href="checks.html">كل الفحوصات</a></div>
+<div class="sum"><div><b id="n-ok" style="color:var(--ok)">0</b>سليم</div><div><b id="n-warn" style="color:var(--warn)">0</b>تنبيه</div><div><b id="n-bad" style="color:var(--bad)">0</b>مشكلة</div></div>
+<div id="out"></div>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+var C=window.APEX_CONFIG||{},OUT=document.getElementById("out"),cnt,REP;
+var SHEET="1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c";
+function reset(){OUT.innerHTML="";cnt={ok:0,warn:0,bad:0};REP=[document.title+" - "+new Date().toLocaleString("ar-EG")]}
+function sec(t){var h=document.createElement("h2");h.textContent=t;OUT.appendChild(h);REP.push("","## "+t)}
+function item(st,title,detail,lines,fix){cnt[st]++;
+ var d=document.createElement("div");d.className="row "+st;d.innerHTML='<div class="h"><span class="dot"></span><div class="t"></div></div>';
+ var t=d.querySelector(".t");t.appendChild(document.createTextNode(title));
+ if(detail){var s=document.createElement("small");s.textContent=detail;t.appendChild(s)}
+ if(fix){var f=document.createElement("div");f.className="fix";f.textContent="الحل: "+fix;t.appendChild(f)}
+ if(lines&&lines.length){var dt=document.createElement("details"),sm=document.createElement("summary");sm.textContent="اعرض التفاصيل ("+lines.length+")";dt.appendChild(sm);
+  var ul=document.createElement("ul");lines.slice(0,300).forEach(function(l){var li=document.createElement("li");li.textContent=l;ul.appendChild(li)});
+  if(lines.length>300){var li=document.createElement("li");li.textContent="... و"+(lines.length-300)+" كمان";ul.appendChild(li)}dt.appendChild(ul);t.appendChild(dt)}
+ OUT.appendChild(d);
+ REP.push((st=="ok"?"[سليم] ":st=="warn"?"[تنبيه] ":"[مشكلة] ")+title+(detail?" - "+detail:"")+(fix?" | الحل: "+fix:""));
+ if(lines)lines.slice(0,60).forEach(function(l){REP.push("   - "+l)});
+ ["ok","warn","bad"].forEach(function(k){document.getElementById("n-"+k).textContent=cnt[k]})}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error("timeout"))},ms)})])}
+function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;for(i=0;i<t.length;i++){ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+ else if(ch==='"')q=true;else if(ch===","){r.push(f);f=""}
+ else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=ch}
+ if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+var MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note"};
+async function loadSheet(){var r=await tmo(fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Offers"),12000);
+ if(!r.ok)throw new Error("الشيت رجّع "+r.status);var rows=parseCSV(await r.text());
+ var hd=rows[0].map(function(x){return MAP[x.trim().toLowerCase()]||null}),out=[];
+ for(var i=1;i<rows.length;i++){var o={_row:i+1};rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
+  if(Object.keys(o).length>1&&(o.c||o.t||o.status))out.push(o)}
+ return {rows:out,unknown:rows[0].filter(function(x){return x.trim()&&!MAP[x.trim().toLowerCase()]})}}
+function hash(s){var x=5381,i;for(i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
+document.getElementById("cp").onclick=function(){var tx=REP.join("\n"),b=this;
+ function done(){b.textContent="اتنسخ";setTimeout(function(){b.textContent="انسخ التقرير"},1500)}
+ if(navigator.clipboard)navigator.clipboard.writeText(tx).then(done,function(){prompt("انسخ:",tx)});else{prompt("انسخ:",tx)}};
+document.getElementById("go").onclick=function(){run()};
+
+async function run(){reset();
+ var S;try{S=await loadSheet()}catch(e){item("bad","الشيت مش بيتقري",e.message,null,"اتأكد إن الشيت Anyone with the link وإن اسم التاب Offers");return}
+ var all=S.rows,act=all.filter(function(o){return /^active$/i.test(o.status||"")});
+ sec("نظرة عامة");
+ item("ok","عدد الصفوف: "+all.length+" | وظايف Active: "+act.length);
+ if(!act.length)item("bad","مفيش ولا وظيفة Active","الموقع هيطلع فاضي","حط Active في عمود Status للوظايف اللي شغالة");
+ if(S.unknown.length)item("warn","أعمدة الموقع مش بيقراها",S.unknown.join(" | "),null,"لو العمود ده مهم قولي أضيفه، ولو اسمه اتغيّر رجّعه زي ما كان");
+ sec("مشاكل في الوظايف الـ Active");
+ function need(field,label,level,fix){var bad=act.filter(function(o){return !o[field]||/^(n\/a|-|not stated)$/i.test(o[field])});
+  if(bad.length)item(level,label+" ("+bad.length+")",null,bad.map(function(o){return "صف "+o._row+": "+(o.c||"؟")+" - "+(o.t||"؟")}),fix);else item("ok",label+": تمام")}
+ need("c","شركة من غير اسم","bad","اكتب اسم الشركة");
+ need("t","وظيفة من غير اسم Position","bad","اكتب اسم الوظيفة");
+ need("loc","وظيفة من غير مكان","warn","اكتب المنطقة أو Remote");
+ need("pay","وظيفة من غير مرتب","warn","اكتب المرتب أو Not stated");
+ need("link","وظيفة من غير لينك تقديم","bad","حط لينك التقديم وإلا الزائر مش هيعرف يقدّم");
+ var wm=act.filter(function(o){return o.w&&!/^(wfs|hybrid|wfh)$/i.test(o.w)});
+ if(wm.length)item("warn","طريقة شغل مش معروفة ("+wm.length+")","المسموح: WFS أو Hybrid أو WFH",wm.map(function(o){return "صف "+o._row+": "+o.w}),"وحّد الكتابة");else item("ok","طرق الشغل مكتوبة صح");
+ var bl=act.filter(function(o){return o.link&&!/^https?:\/\//i.test(o.link)});
+ if(bl.length)item("bad","لينك مش بيبدأ بـ http ("+bl.length+")",null,bl.map(function(o){return "صف "+o._row+": "+o.link}),"ابدأ اللينك بـ https://");
+ sec("تكرار");
+ var seen={},dup=[];act.forEach(function(o){var k=hash((o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase());if(seen[k])dup.push("صف "+seen[k]+" وصف "+o._row+": "+o.c+" - "+o.t);else seen[k]=o._row});
+ if(dup.length)item("bad","وظايف مكررة ("+dup.length+")","نفس الشركة والوظيفة والمكان، والموقع هيعرض واحدة بس",dup,"امسح أو عدّل الصف التاني");else item("ok","مفيش وظايف مكررة");
+ function variants(field,label){var g={};all.forEach(function(o){var v=(o[field]||"").trim();if(!v)return;var k=v.toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g,"");g[k]=g[k]||{};g[k][v]=(g[k][v]||[]).concat(o._row)});
+  var out=[];Object.keys(g).forEach(function(k){var vs=Object.keys(g[k]);if(vs.length>1)out.push(vs.map(function(v){return '"'+v+'" (صف '+g[k][v].join("،")+")"}).join("  ≠  "))});
+  if(out.length)item("warn",label+" مكتوبة بأكتر من شكل ("+out.length+")","ده بيعمل صفحة شركة مكررة وبيلخبط البحث",out,"اختار شكل واحد واستخدمه في كل الصفوف");else item("ok",label+": الكتابة موحّدة")}
+ variants("c","أسماء الشركات");variants("loc","الأماكن");
+ sec("مسافات وشكل");
+ var ws=all.filter(function(o){return ["c","t","loc","link"].some(function(k){return o[k]&&/\s{2,}/.test(o[k])})});
+ if(ws.length)item("warn","مسافات زيادة جوه النص ("+ws.length+")",null,ws.map(function(o){return "صف "+o._row+": "+o.c}),"امسح المسافات الزيادة");else item("ok","مفيش مسافات زيادة");
+ var st={};all.forEach(function(o){var s=(o.status||"(فاضي)");st[s]=(st[s]||0)+1});
+ var odd=Object.keys(st).filter(function(s){return !/^(active|inactive|closed|paused|on hold)$/i.test(s)});
+ item(odd.length?"warn":"ok","قيم عمود Status",Object.keys(st).map(function(s){return s+": "+st[s]}).join(" | "),odd.length?odd.map(function(s){return "\""+s+"\" شكلها غلط"}):null,odd.length?"الموقع بيعرض Active بس، فأي كتابة تانية بتخفي الوظيفة":null);
+}
+
+reset();run();
+</script>
+</body>
+</html>

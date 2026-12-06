@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apex System Check</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--a:#e11d1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:780px;margin-inline:auto;line-height:1.5}
+h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);margin:0 0 14px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,a.b{background:var(--a);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.g,a.g{background:#26262e}
+.sum{display:flex;gap:10px;margin:12px 0}.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font-size:26px}h2{font-size:15px;color:var(--mute);margin:22px 0 8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.row .h{display:flex;gap:10px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);margin-top:6px;flex:none}.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}.warn .dot{background:var(--warn)}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+details ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#d4d4d8;max-height:260px;overflow:auto}
+details li{margin-bottom:3px;word-break:break-word}
+.fix{margin-top:6px;font-size:12px;color:#fbbf24}
+.nav{margin-top:26px;font-size:13px;color:var(--mute)}.nav a{color:var(--mute)}
+</style>
+</head>
+<body>
+<h1>فحص السيستم الداخلي</h1>
+<p class="s">للأونر والأدمن: بيدوّر على أخطاء في الهيكل والمرشحين. لازم تكون مسجّل دخول في team.html الأول.</p>
+<div class="btns"><button id="go">افحص تاني</button><button id="cp" class="g">انسخ التقرير</button><a class="b g" href="checks.html">كل الفحوصات</a></div>
+<div class="sum"><div><b id="n-ok" style="color:var(--ok)">0</b>سليم</div><div><b id="n-warn" style="color:var(--warn)">0</b>تنبيه</div><div><b id="n-bad" style="color:var(--bad)">0</b>مشكلة</div></div>
+<div id="out"></div>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+var C=window.APEX_CONFIG||{},OUT=document.getElementById("out"),cnt,REP;
+var SHEET="1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c";
+function reset(){OUT.innerHTML="";cnt={ok:0,warn:0,bad:0};REP=[document.title+" - "+new Date().toLocaleString("ar-EG")]}
+function sec(t){var h=document.createElement("h2");h.textContent=t;OUT.appendChild(h);REP.push("","## "+t)}
+function item(st,title,detail,lines,fix){cnt[st]++;
+ var d=document.createElement("div");d.className="row "+st;d.innerHTML='<div class="h"><span class="dot"></span><div class="t"></div></div>';
+ var t=d.querySelector(".t");t.appendChild(document.createTextNode(title));
+ if(detail){var s=document.createElement("small");s.textContent=detail;t.appendChild(s)}
+ if(fix){var f=document.createElement("div");f.className="fix";f.textContent="الحل: "+fix;t.appendChild(f)}
+ if(lines&&lines.length){var dt=document.createElement("details"),sm=document.createElement("summary");sm.textContent="اعرض التفاصيل ("+lines.length+")";dt.appendChild(sm);
+  var ul=document.createElement("ul");lines.slice(0,300).forEach(function(l){var li=document.createElement("li");li.textContent=l;ul.appendChild(li)});
+  if(lines.length>300){var li=document.createElement("li");li.textContent="... و"+(lines.length-300)+" كمان";ul.appendChild(li)}dt.appendChild(ul);t.appendChild(dt)}
+ OUT.appendChild(d);
+ REP.push((st=="ok"?"[سليم] ":st=="warn"?"[تنبيه] ":"[مشكلة] ")+title+(detail?" - "+detail:"")+(fix?" | الحل: "+fix:""));
+ if(lines)lines.slice(0,60).forEach(function(l){REP.push("   - "+l)});
+ ["ok","warn","bad"].forEach(function(k){document.getElementById("n-"+k).textContent=cnt[k]})}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error("timeout"))},ms)})])}
+function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;for(i=0;i<t.length;i++){ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+ else if(ch==='"')q=true;else if(ch===","){r.push(f);f=""}
+ else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=ch}
+ if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+var MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note"};
+async function loadSheet(){var r=await tmo(fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Offers"),12000);
+ if(!r.ok)throw new Error("الشيت رجّع "+r.status);var rows=parseCSV(await r.text());
+ var hd=rows[0].map(function(x){return MAP[x.trim().toLowerCase()]||null}),out=[];
+ for(var i=1;i<rows.length;i++){var o={_row:i+1};rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
+  if(Object.keys(o).length>1&&(o.c||o.t||o.status))out.push(o)}
+ return {rows:out,unknown:rows[0].filter(function(x){return x.trim()&&!MAP[x.trim().toLowerCase()]})}}
+function hash(s){var x=5381,i;for(i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
+document.getElementById("cp").onclick=function(){var tx=REP.join("\n"),b=this;
+ function done(){b.textContent="اتنسخ";setTimeout(function(){b.textContent="انسخ التقرير"},1500)}
+ if(navigator.clipboard)navigator.clipboard.writeText(tx).then(done,function(){prompt("انسخ:",tx)});else{prompt("انسخ:",tx)}};
+document.getElementById("go").onclick=function(){run()};
+
+var RANK={owner:5,admin:4,unit_manager:3,team_leader:2,recruiter:1},sb=null;
+try{if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
+function days(d){return (Date.now()-new Date(d).getTime())/86400000}
+function nm(p){return p?(p.full_name||"؟")+" ("+(p.title||p.role)+")":"؟"}
+async function run(){reset();
+ if(!sb){item("bad","مش قادر أتصل بالداتابيز","config.js أو مكتبة Supabase مش اتحمّلت");return}
+ var ss=await sb.auth.getSession(),ses=ss&&ss.data&&ss.data.session;
+ if(!ses){item("warn","لازم تسجّل دخول الأول","افتح team.html وسجّل دخول بحساب الأونر أو الأدمن، وبعدين ارجع للصفحة دي.");return}
+ var pr=await sb.from("profiles").select("id,full_name,role,parent_id,active,title,phone,created_at");
+ if(pr.error){item("bad","مقدرتش أقرا الفريق",pr.error.message);return}
+ var P=pr.data||[],by={};P.forEach(function(p){by[p.id]=p});
+ var me=by[ses.user.id];
+ if(!me||!/^(owner|admin)$/.test(me.role)){item("warn","الصفحة دي للأونر والأدمن","حسابك ("+(me?me.role:"؟")+") مش هيشوف كل الفريق، فالنتيجة ممكن تبقى ناقصة.")}
+ sec("الفريق ("+P.length+" حساب)");
+ var act=P.filter(function(p){return p.active});
+ item("ok","حسابات شغالة: "+act.length+" | موقوفة: "+(P.length-act.length));
+ var noParent=act.filter(function(p){return p.role!=="owner"&&p.role!=="admin"&&!p.parent_id});
+ if(noParent.length)item("bad","ناس من غير مسؤول فوقهم ("+noParent.length+")","مرشحينهم ممكن ما يظهروش لحد",noParent.map(nm),"من تاب الفريق في team.html اختار لكل واحد مسؤول");else item("ok","كل واحد ليه مسؤول");
+ var inactParent=act.filter(function(p){var q=by[p.parent_id];return q&&!q.active});
+ if(inactParent.length)item("bad","ناس مسؤولهم موقوف ("+inactParent.length+")",null,inactParent.map(function(p){return nm(p)+" ← تحت "+nm(by[p.parent_id])}),"انقلهم لمسؤول شغال");else item("ok","مفيش حد تحت مسؤول موقوف");
+ var badRank=act.filter(function(p){var q=by[p.parent_id];return q&&(RANK[q.role]||0)<=(RANK[p.role]||0)&&q.role!=="owner"&&q.role!=="admin"});
+ if(badRank.length)item("warn","مسؤول رتبته مش أعلى ("+badRank.length+")",null,badRank.map(function(p){return nm(p)+" ← تحت "+nm(by[p.parent_id])}),"راجع الهيكل");else item("ok","ترتيب الهيكل منطقي");
+ var kids={};act.forEach(function(p){if(p.parent_id)kids[p.parent_id]=(kids[p.parent_id]||0)+1});
+ var empty=act.filter(function(p){return (p.role==="team_leader"||p.role==="unit_manager")&&!kids[p.id]});
+ if(empty.length)item("warn","مسؤولين من غير فريق ("+empty.length+")",null,empty.map(nm));else item("ok","كل مسؤول معاه ناس");
+ var cyc=[];P.forEach(function(p){var s=0,c=p;while(c&&c.parent_id&&s<20){c=by[c.parent_id];s++;if(c&&c.id===p.id){cyc.push(nm(p));break}}});
+ if(cyc.length)item("bad","دايرة في الهيكل ("+cyc.length+")","كل واحد بيرجع لنفسه",cyc,"صلّح المسؤول");
+ var nph=act.filter(function(p){return !p.phone});
+ if(nph.length)item("warn","حسابات من غير رقم موبايل ("+nph.length+")",null,nph.map(nm));
+ var names={};act.forEach(function(p){var k=(p.full_name||"").trim().toLowerCase();if(k)names[k]=(names[k]||0)+1});
+ var dn=Object.keys(names).filter(function(k){return names[k]>1});
+ if(dn.length)item("warn","أسماء مكررة ("+dn.length+")",null,dn,"ممكن حساب مكرر");
+ sec("المرشحين");
+ var ap=await sb.from("applications").select("id,full_name,phone,status,recruiter_id,created_at,interview_at,followup_done_at").order("created_at",{ascending:false}).limit(5000);
+ if(ap.error){item("bad","مقدرتش أقرا المرشحين",ap.error.message);return}
+ var A=ap.data||[];item("ok","عدد المرشحين اللي قدرت أشوفهم: "+A.length+(A.length>=5000?" (وقفت عند 5000)":""));
+ var noR=A.filter(function(a){return !a.recruiter_id});
+ if(noR.length)item("warn","مرشحين من غير ريكروتر ("+noR.length+")",null,noR.map(function(a){return a.full_name+" - "+a.phone}),"وزّعهم على الفريق");else item("ok","كل مرشح معاه ريكروتر");
+ var onI=A.filter(function(a){var r=by[a.recruiter_id];return r&&!r.active&&!/^(hired|rejected)$/.test(a.status)});
+ if(onI.length)item("bad","مرشحين شغالين مع ريكروتر موقوف ("+onI.length+")","محدش بيتابعهم",onI.map(function(a){return a.full_name+" ← "+nm(by[a.recruiter_id])+" ("+a.status+")"}),"اعمل لهم نقل لريكروتر شغال");else item("ok","مفيش مرشحين متروكين عند حساب موقوف");
+ var stN=A.filter(function(a){return a.status==="new"&&days(a.created_at)>3});
+ if(stN.length)item("warn","مرشحين لسه \"جديد\" بقالهم أكتر من 3 أيام ("+stN.length+")",null,stN.map(function(a){return a.full_name+" - "+Math.floor(days(a.created_at))+" يوم - "+nm(by[a.recruiter_id])}),"اتصل بيهم أو غيّر الحالة");else item("ok","مفيش مرشح جديد متنسي");
+ var stC=A.filter(function(a){return a.status==="contacted"&&days(a.created_at)>10&&!a.followup_done_at});
+ if(stC.length)item("warn","اتكلمنا معاهم من أكتر من 10 أيام ومفيش متابعة ("+stC.length+")",null,stC.map(function(a){return a.full_name+" - "+nm(by[a.recruiter_id])}));
+ var pastI=A.filter(function(a){return a.interview_at&&new Date(a.interview_at)<Date.now()&&/^(new|contacted|interview)$/.test(a.status)});
+ if(pastI.length)item("warn","إنترفيو عدّى ميعاده والحالة لسه زي ما هي ("+pastI.length+")",null,pastI.map(function(a){return a.full_name+" - "+new Date(a.interview_at).toLocaleDateString("ar-EG")+" - "+a.status}),"حدّث الحالة بعد الإنترفيو");else item("ok","كل إنترفيو عدّى اتحدّثت حالته");
+ var badPh=A.filter(function(a){var p=(a.phone||"").replace(/\D/g,"");return !/^(01\d{9}|201\d{9})$/.test(p)});
+ if(badPh.length)item("warn","أرقام موبايل شكلها غلط ("+badPh.length+")",null,badPh.map(function(a){return a.full_name+": "+a.phone}),"كلّمهم من وسيلة تانية أو صلّح الرقم");else item("ok","أرقام الموبايل شكلها سليم");
+ var ph={};A.forEach(function(a){var p=(a.phone||"").replace(/\D/g,"").slice(-10);if(p)(ph[p]=ph[p]||[]).push(a)});
+ var dups=Object.keys(ph).filter(function(k){return ph[k].length>1&&new Set(ph[k].map(function(a){return a.recruiter_id})).size>1});
+ if(dups.length)item("warn","نفس الرقم عند أكتر من ريكروتر ("+dups.length+")","ممكن اتنين يتصلوا بنفس الشخص",dups.map(function(k){return ph[k][0].full_name+": "+ph[k].map(function(a){return (by[a.recruiter_id]||{}).full_name||"؟"}).join(" و ")}),"سيب واحد بس");else item("ok","مفيش مرشح متوزع على اتنين ريكروتر");
+}
+
+reset();run();
+</script>
+</body>
+</html>

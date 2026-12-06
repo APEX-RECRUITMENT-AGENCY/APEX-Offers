@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apex Speed Check</title>
+<script src="config.js"></script>
+<style>
+:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--a:#e11d1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:780px;margin-inline:auto;line-height:1.5}
+h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);margin:0 0 14px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,a.b{background:var(--a);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.g,a.g{background:#26262e}
+.sum{display:flex;gap:10px;margin:12px 0}.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font-size:26px}h2{font-size:15px;color:var(--mute);margin:22px 0 8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.row .h{display:flex;gap:10px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);margin-top:6px;flex:none}.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}.warn .dot{background:var(--warn)}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+details ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#d4d4d8;max-height:260px;overflow:auto}
+details li{margin-bottom:3px;word-break:break-word}
+.fix{margin-top:6px;font-size:12px;color:#fbbf24}
+.nav{margin-top:26px;font-size:13px;color:var(--mute)}.nav a{color:var(--mute)}
+</style>
+</head>
+<body>
+<h1>فحص سرعة وشكل الصفحات</h1>
+<p class="s">بيقيس تحميل صفحات الموقع ويقولك أنهي صفحة تقيلة أو ناقصها حاجة.</p>
+<div class="btns"><button id="go">افحص تاني</button><button id="cp" class="g">انسخ التقرير</button><a class="b g" href="checks.html">كل الفحوصات</a></div>
+<div class="sum"><div><b id="n-ok" style="color:var(--ok)">0</b>سليم</div><div><b id="n-warn" style="color:var(--warn)">0</b>تنبيه</div><div><b id="n-bad" style="color:var(--bad)">0</b>مشكلة</div></div>
+<div id="out"></div>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+var C=window.APEX_CONFIG||{},OUT=document.getElementById("out"),cnt,REP;
+var SHEET="1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c";
+function reset(){OUT.innerHTML="";cnt={ok:0,warn:0,bad:0};REP=[document.title+" - "+new Date().toLocaleString("ar-EG")]}
+function sec(t){var h=document.createElement("h2");h.textContent=t;OUT.appendChild(h);REP.push("","## "+t)}
+function item(st,title,detail,lines,fix){cnt[st]++;
+ var d=document.createElement("div");d.className="row "+st;d.innerHTML='<div class="h"><span class="dot"></span><div class="t"></div></div>';
+ var t=d.querySelector(".t");t.appendChild(document.createTextNode(title));
+ if(detail){var s=document.createElement("small");s.textContent=detail;t.appendChild(s)}
+ if(fix){var f=document.createElement("div");f.className="fix";f.textContent="الحل: "+fix;t.appendChild(f)}
+ if(lines&&lines.length){var dt=document.createElement("details"),sm=document.createElement("summary");sm.textContent="اعرض التفاصيل ("+lines.length+")";dt.appendChild(sm);
+  var ul=document.createElement("ul");lines.slice(0,300).forEach(function(l){var li=document.createElement("li");li.textContent=l;ul.appendChild(li)});
+  if(lines.length>300){var li=document.createElement("li");li.textContent="... و"+(lines.length-300)+" كمان";ul.appendChild(li)}dt.appendChild(ul);t.appendChild(dt)}
+ OUT.appendChild(d);
+ REP.push((st=="ok"?"[سليم] ":st=="warn"?"[تنبيه] ":"[مشكلة] ")+title+(detail?" - "+detail:"")+(fix?" | الحل: "+fix:""));
+ if(lines)lines.slice(0,60).forEach(function(l){REP.push("   - "+l)});
+ ["ok","warn","bad"].forEach(function(k){document.getElementById("n-"+k).textContent=cnt[k]})}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error("timeout"))},ms)})])}
+function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;for(i=0;i<t.length;i++){ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+ else if(ch==='"')q=true;else if(ch===","){r.push(f);f=""}
+ else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=ch}
+ if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+var MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note"};
+async function loadSheet(){var r=await tmo(fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Offers"),12000);
+ if(!r.ok)throw new Error("الشيت رجّع "+r.status);var rows=parseCSV(await r.text());
+ var hd=rows[0].map(function(x){return MAP[x.trim().toLowerCase()]||null}),out=[];
+ for(var i=1;i<rows.length;i++){var o={_row:i+1};rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
+  if(Object.keys(o).length>1&&(o.c||o.t||o.status))out.push(o)}
+ return {rows:out,unknown:rows[0].filter(function(x){return x.trim()&&!MAP[x.trim().toLowerCase()]})}}
+function hash(s){var x=5381,i;for(i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
+document.getElementById("cp").onclick=function(){var tx=REP.join("\n"),b=this;
+ function done(){b.textContent="اتنسخ";setTimeout(function(){b.textContent="انسخ التقرير"},1500)}
+ if(navigator.clipboard)navigator.clipboard.writeText(tx).then(done,function(){prompt("انسخ:",tx)});else{prompt("انسخ:",tx)}};
+document.getElementById("go").onclick=function(){run()};
+
+var EXTRA=["index.html","offers.html","tools.html","team.html"];
+function kb(n){return Math.round(n/1024)}
+async function run(){reset();
+ var paths=EXTRA.slice();
+ try{var sm=await tmo(fetch("sitemap.xml",{cache:"no-store"}),8000);if(sm.ok){var tx=await sm.text(),re=/<loc>([^<]+)<\/loc>/g,m;
+  while((m=re.exec(tx))){try{var u=new URL(m[1]);var p=u.pathname.replace(/^\//,"")||"index.html";if(paths.indexOf(p)<0)paths.push(p)}catch(e){}}}}catch(e){}
+ paths=paths.filter(function(p){return !/^jobs\//.test(p)&&!/^employers\//.test(p)}).slice(0,60);
+ sec("فحص "+paths.length+" صفحة");
+ var res=[],q=paths.slice();
+ async function one(p){var t0=performance.now();
+  try{var r=await tmo(fetch(p,{cache:"no-store"}),10000);var ms=Math.round(performance.now()-t0);
+   if(!r.ok){res.push({p:p,err:"رجّع "+r.status});return}
+   var h=await r.text(),size=new Blob([h]).size,b64=0,mm,re=/data:[a-z\/+\-]+;base64,[A-Za-z0-9+\/=]{500,}/g;
+   while((mm=re.exec(h)))b64+=mm[0].length;
+   var extra=0,files=[],reF=/(?:src|href)="([^"#?:]+\.(?:js|css))(?:\?[^"]*)?"/g;
+   while((mm=reF.exec(h))){files.push(mm[1])}
+   for(var i=0;i<files.length;i++){try{var rr=await tmo(fetch(files[i]),6000);if(rr.ok)extra+=new Blob([await rr.text()]).size}catch(e){}}
+   var imgs=(h.match(/<img\b/g)||[]).length,noalt=(h.match(/<img\b(?![^>]*\balt=)/g)||[]).length;
+   res.push({p:p,ms:ms,size:size+extra,b64:b64,vp:/name="viewport"/.test(h),title:/<title>[^<]+/.test(h),desc:/name="description"/.test(h),h1:/<h1\b/.test(h),noalt:noalt,imgs:imgs})}
+  catch(e){res.push({p:p,err:e.message})}}
+ await Promise.all([1,2,3,4].map(async function(){while(q.length)await one(q.shift())}));
+ var okr=res.filter(function(r){return !r.err}),errs=res.filter(function(r){return r.err});
+ if(errs.length)item("bad","صفحات مفتحتش ("+errs.length+")",null,errs.map(function(r){return r.p+": "+r.err}));
+ var heavy=okr.filter(function(r){return r.size>300*1024}).sort(function(a,b){return b.size-a.size});
+ if(heavy.length)item("bad","صفحات تقيلة (أكتر من 300KB) ("+heavy.length+")","بتتحمّل ببطء على النت الضعيف",heavy.map(function(r){return r.p+": "+kb(r.size)+"KB"+(r.b64?" (منها صور مدمجة "+kb(r.b64)+"KB)":"")}),"فصل الصور والأكواد في ملفات، قولي وأنا أعملها");else item("ok","مفيش صفحة أكبر من 300KB");
+ var mid=okr.filter(function(r){return r.size>150*1024&&r.size<=300*1024}).sort(function(a,b){return b.size-a.size});
+ if(mid.length)item("warn","صفحات متوسطة (150-300KB) ("+mid.length+")",null,mid.map(function(r){return r.p+": "+kb(r.size)+"KB"}));
+ var slow=okr.filter(function(r){return r.ms>1500}).sort(function(a,b){return b.ms-a.ms});
+ if(slow.length)item("warn","صفحات بطيئة في التحميل (أكتر من 1.5 ثانية) ("+slow.length+")",null,slow.map(function(r){return r.p+": "+r.ms+"ms"}));else item("ok","كل الصفحات بتتحمّل بسرعة من عندك");
+ var nov=okr.filter(function(r){return !r.vp});
+ if(nov.length)item("bad","صفحات من غير إعداد الموبايل ("+nov.length+")","هتظهر صغيرة وملخبطة على الموبايل",nov.map(function(r){return r.p}),"إضافة سطر viewport");else item("ok","كل الصفحات فيها إعداد الموبايل");
+ var nt=okr.filter(function(r){return !r.title||!r.desc});
+ if(nt.length)item("warn","صفحات من غير عنوان أو وصف لجوجل ("+nt.length+")",null,nt.map(function(r){return r.p+": "+(!r.title?"من غير عنوان ":"")+(!r.desc?"من غير وصف":"")}),"بيأثر على ظهور الموقع في جوجل");else item("ok","كل الصفحات فيها عنوان ووصف");
+ var na=okr.filter(function(r){return r.noalt>0});
+ if(na.length)item("warn","صور من غير وصف alt ("+na.length+" صفحة)",null,na.map(function(r){return r.p+": "+r.noalt+" صورة"}));
+ item("warn","ملحوظة","الأرقام بتتقاس من النت والجهاز اللي إنت فاتح منه، وبتقيس حجم الصفحة وملفات JS وCSS بتاعتها بس. جرّبها على موبايلك بنت عادي عشان تعرف تجربة الزبون.");
+}
+
+reset();run();
+</script>
+</body>
+</html>

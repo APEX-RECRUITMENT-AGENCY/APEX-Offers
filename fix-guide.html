@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Apex Fix Guide</title><style>:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--a:#e11d1d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:780px;margin-inline:auto;line-height:1.6}h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);font-size:14px;margin:0 0 14px}input{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;margin-bottom:12px}.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.c h3{margin:0 0 6px;font-size:16px}.c b{color:#fbbf24;font-size:13px}.c p{margin:4px 0;font-size:14px;color:#d4d4d8}.c code{background:#0b0b0e;padding:1px 6px;border-radius:6px;font-size:12px;direction:ltr;unicode-bidi:embed}.nav{margin-top:24px;font-size:13px}.nav a{color:var(--mute)}.d{color:var(--mute);font-size:12px}.cat{font-size:12px;color:var(--a);font-weight:700}</style></head>
+<body><h1>دليل الأعطال</h1><p class="s">اكتب جزء من المشكلة (مثلًا 404 أو شات أو SQL) وهتلاقي السبب والحل.</p>
+<input id="q" placeholder="ابحث..." autocomplete="off"><div id="list"></div>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+var G=[
+["الموقع بيعرض صفحة قديمة بعد ما رفعت ملف جديد","المتصفح محتفظ بنسخة قديمة، وGitHub Pages أحيانًا بياخد دقيقة أو اتنين.","اضغط Ctrl+Shift+R (على الموبايل: امسح بيانات الموقع من إعدادات المتصفح). لو لسه، استنى 2 دقيقة وجرّب تاني.","الموقع"],
+["أضفت وظيفة في الشيت ومش ظاهرة في الموقع","الموقع بيعرض الوظايف اللي Status بتاعتها Active بس، والشيت لازم يكون Anyone with the link.","افتح data-check وشوف الصف. اتأكد إن Status مكتوبة Active بالظبط، وإن فيه شركة ووظيفة. الشيت بيتحدّث بعد دقيقة تقريبًا.","الشيت"],
+["صفحة الشركة أو الوظيفة بتديني 404 (مثلًا /employers/win-global-solutions)","الصفحات دي بتتعمل أوتوماتيك من GitHub Action، ولو الأكشن فشل أو متشغّلش الصفحات مش بتتكوّن.","في GitHub افتح تاب Actions وشوف آخر تشغيل. لو أحمر افتحه واقرا الرسالة. لو مفيش تشغيل دوس Run workflow. وتأكد إن مجلد tools-build/ ومجلد .github/workflows/ مرفوعين.","GitHub"],
+["GitHub Action بيفشل برسالة Cannot find module","ملف tools-build/build-jobs.mjs مش مرفوع أو مكانه غلط.","ارفع الملف في المسار tools-build/build-jobs.mjs بالظبط، وشغّل الـ workflow تاني من Actions.","GitHub"],
+["رسالة permission denied for table ... أو 401/403 عند الحفظ","الجدول محتاج صلاحية GRANT أو سياسة RLS.","شغّل ملف الـ SQL الخاص بالجدول ده في Supabase > SQL Editor، وبعده شغّل: notify pgrst, 'reload schema'. جدول company_links محتاج fix_company_links_grant.sql.","Supabase"],
+["رسالة Could not find the table / function in the schema cache","الجدول أو الدالة مش متعملة، أو Supabase لسه مش شايفها.","افتح sql-check وشوف أنهي ملف ناقص وشغّله. بعده شغّل: notify pgrst, 'reload schema' وانتظر دقيقة.","Supabase"],
+["الشات مفيهوش غرف أو الرسائل مش بتوصل","ملف team_chat.sql ما اتشغّلش، أو chat.html مش مرفوع جنب team.html.","شغّل team_chat.sql، وتأكد إن chat.html في نفس مكان team.html، وسجّل خروج ودخول.","الشات"],
+["عضو جديد في الفريق مش شايف مرشحينه","ممكن مفيش له مسؤول (parent) أو حسابه موقوف.","افتح system-check وشوف قسم الفريق. اربطه بمسؤول وفعّل الحساب من تاب الفريق.","الفريق"],
+["مرشح اتسجّل من غير ريكروتر","التقديم اتعمل من غير لينك الريكروتر.","من system-check شوف المرشحين من غير ريكروتر، ووزّعهم. وعلّم الفريق يستخدم لينكاته.","الفريق"],
+["الصفحة بتفتح فاضية أو بيضاء","غالبًا ملف JS ناقص أو config.js مش مرفوع.","افتح الصفحة، دوس F12 > Console وشوف الخطأ الأحمر. وبعد تقسيم team.html تأكد إن كل ملفات team-*.js وteam.css مرفوعة.","الموقع"],
+["لينك تقديم بيفتح صفحة غلط","اللينك في الشيت غلط أو قديم.","افتح link-check، وصلّح اللينك في الشيت.","الشيت"],
+["الموقع بطيء على الموبايل","صفحة تقيلة (صور أو كود كتير).","افتح speed-check وشوف أثقل الصفحات، وابعتلي الاسم أقسّمها.","الأداء"],
+["اسم شركة بيظهر مرتين بأشكال مختلفة","كتابة مختلفة في الشيت (حروف كبيرة أو مسافة).","data-check بيعرض الأشكال، وحّد الكتابة في الشيت.","الشيت"],
+["الحالة لسه بتتحدّث للمرشح بعد إنترفيو قديم","ما اتغيّرتش يدويًا بعد الإنترفيو.","من system-check شوف قائمة إنترفيو عدّى ميعاده، وحدّث الحالة.","الفريق"],
+["نسيت أنا شغّلت ملف SQL ولا لأ","مفيش سجل بيقولك.","افتح sql-check، وهو بيقولك الناقص.","Supabase"]
+];
+function draw(q){var o=document.getElementById("list");o.innerHTML="";var n=0;G.forEach(function(g){if(q&&(g.join(" ")).toLowerCase().indexOf(q.toLowerCase())<0)return;n++;
+ var d=document.createElement("div");d.className="c";d.innerHTML='<div class="cat"></div><h3></h3><p></p><p></p>';
+ d.children[0].textContent=g[3];d.children[1].textContent=g[0];d.children[2].innerHTML="<b>السبب:</b> ";d.children[2].appendChild(document.createTextNode(g[1]));
+ d.children[3].innerHTML="<b>الحل:</b> ";d.children[3].appendChild(document.createTextNode(g[2]));o.appendChild(d)});
+ if(!n)o.innerHTML='<p class="s">مفيش نتيجة. جرّب كلمة تانية.</p>'}
+document.getElementById("q").oninput=function(){draw(this.value)};draw("");
+</script></body></html>

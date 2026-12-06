@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Apex Changelog</title><style>:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--a:#e11d1d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:780px;margin-inline:auto;line-height:1.6}h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);font-size:14px;margin:0 0 14px}input{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;margin-bottom:12px}.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.c h3{margin:0 0 6px;font-size:16px}.c b{color:#fbbf24;font-size:13px}.c p{margin:4px 0;font-size:14px;color:#d4d4d8}.c code{background:#0b0b0e;padding:1px 6px;border-radius:6px;font-size:12px;direction:ltr;unicode-bidi:embed}.nav{margin-top:24px;font-size:13px}.nav a{color:var(--mute)}.d{color:var(--mute);font-size:12px}.cat{font-size:12px;color:var(--a);font-weight:700}</style></head>
+<body><h1>سجل التغييرات</h1><p class="s">كل تعديل اتعمل في الموقع والسيستم وإمتى. لو حاجة بوظت، شوف إيه اللي اتغيّر قبلها.</p>
+<div id="list"></div>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+/* لإضافة تعديل جديد: انسخ سطر وغيّر التاريخ والنوع والوصف. النوع: جديد | تحسين | إصلاح */
+var LOG=[
+{d:"2026-12-06",t:"جديد",x:"صفحات الفحص: صحة الموقع، بيانات الشيت، اللينكات، SQL، السيستم، السرعة، التقرير الأسبوعي، دليل الأعطال"},
+{d:"2026-12-06",t:"تحسين",x:"تقسيم team.html لملفات (team.css و8 ملفات team-*.js) واللوجو في ملف مستقل. نفس الشكل والسلوك"},
+{d:"2026-12-04",t:"جديد",x:"صور صفحة الفيسبوك (الصورة الشخصية والغلاف) وملف خطة السوشيال ميديا لـ Instinct"},
+{d:"2026-12",t:"جديد",x:"الشات الداخلي بين الفريق (chat.html) مع غرف الفرق والرسائل الخاصة"},
+{d:"2026-12",t:"جديد",x:"تحميل هيكل الفريق كملف Excel، وتاب أسئلة الإنترفيو في team.html"},
+{d:"2026-12",t:"جديد",x:"أدوات الموقع: نشرة الواتساب، الورش الأونلاين، تمرين الإنترفيو، حاسبة المرتب، مقارنة الوظايف، بنك أسئلة الإنترفيو"},
+{d:"2026-12",t:"تحسين",x:"زرار \"قارن مع وظيفة تانية\" في صفحة الوظايف"}
+];
+var tc={"جديد":"#22c55e","تحسين":"#60a5fa","إصلاح":"#f59e0b"};
+var o=document.getElementById("list");
+LOG.forEach(function(e){var d=document.createElement("div");d.className="c";d.innerHTML='<span class="d"></span> <b></b><p></p>';
+ d.querySelector(".d").textContent=e.d;var b=d.querySelector("b");b.textContent=e.t;b.style.color=tc[e.t]||"#fbbf24";d.querySelector("p").textContent=e.x;o.appendChild(d)});
+</script></body></html>

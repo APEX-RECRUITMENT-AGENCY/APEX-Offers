@@ -44,7 +44,7 @@ async function run(){
  if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)row("ok","ملف config.js فيه بيانات الداتابيز");else row("bad","ملف config.js ناقص","SUPABASE_URL أو SUPABASE_ANON_KEY مش موجودين");
  sec("الداتابيز (Supabase)");
  if(C.SUPABASE_URL){
-  var H={apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY};
+  var H={apikey:C.SUPABASE_ANON_KEY};
   try{var r=await tmo(fetch(C.SUPABASE_URL+"/auth/v1/settings",{headers:H}),8000);
    if(!r.ok)row("bad","الداتابيز مش بترد صح","الرد "+r.status+" (اتأكد من مفتاح anon في config.js)");
    else{row("ok","الداتابيز شغالة والمفتاح سليم");
