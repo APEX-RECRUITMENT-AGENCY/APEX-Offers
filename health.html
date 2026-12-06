@@ -44,11 +44,13 @@ async function run(){
  if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)row("ok","ملف config.js فيه بيانات الداتابيز");else row("bad","ملف config.js ناقص","SUPABASE_URL أو SUPABASE_ANON_KEY مش موجودين");
  sec("الداتابيز (Supabase)");
  if(C.SUPABASE_URL){
-  try{var r=await tmo(fetch(C.SUPABASE_URL+"/rest/v1/",{headers:{apikey:C.SUPABASE_ANON_KEY}}),8000);
-   if(!r.ok)row("bad","الداتابيز مش بترد صح","الرد "+r.status);
-   else{row("ok","الداتابيز شغالة");var j=await r.json(),paths=Object.keys(j.paths||{});
-    [["/interview_questions","جدول أسئلة الإنترفيو (interview_bank.sql)"],["/rpc/submit_interview_question","إرسال سؤال إنترفيو (interview_bank.sql)"]].forEach(function(x){
-     if(paths.indexOf(x[0])>=0)row("ok",x[1]);else row("bad",x[1]+" مش ظاهر","شغّل ملف الـ SQL ده في Supabase، وبعدها: notify pgrst, 'reload schema'")});
+  var H={apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY};
+  try{var r=await tmo(fetch(C.SUPABASE_URL+"/auth/v1/settings",{headers:H}),8000);
+   if(!r.ok)row("bad","الداتابيز مش بترد صح","الرد "+r.status+" (اتأكد من مفتاح anon في config.js)");
+   else{row("ok","الداتابيز شغالة والمفتاح سليم");
+    var q=await tmo(fetch(C.SUPABASE_URL+"/rest/v1/interview_questions?select=id&limit=1",{headers:H}),8000);
+    if(q.ok)row("ok","بنك أسئلة الإنترفيو متركّب (interview_bank.sql)");
+    else row("bad","بنك أسئلة الإنترفيو مش متركّب","الرد "+q.status+": شغّل interview_bank.sql في Supabase وبعدها: notify pgrst, 'reload schema'");
     row("warn","فحص الشات والفريق بيحتاج تسجيل دخول","الجداول دي مقفولة عن الزوار، ودي حاجة سليمة. لو الشات مش شغال افتح team.html وجرّب.")}
   }catch(e){row("bad","مش قادر أوصل للداتابيز",e.message)}}
  sec("صفحات الموقع");
