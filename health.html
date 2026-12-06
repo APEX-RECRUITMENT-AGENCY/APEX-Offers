@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apex Health Check</title>
+<script src="config.js"></script>
+<style>
+:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--a:#e11d1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);margin:0 0 14px;font-size:14px}
+.sum{display:flex;gap:10px;margin:12px 0}.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font-size:26px}h2{font-size:15px;color:var(--mute);margin:22px 0 8px}
+.row{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);margin-top:5px;flex:none}.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}.warn .dot{background:var(--warn)}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word;direction:ltr;text-align:right}
+button{background:var(--a);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>فحص صحة Apex</h1>
+<p class="s">بيفحص الموقع والداتابيز في ثواني، ويقولك إيه اللي شغال وإيه اللي محتاج تصليح.</p>
+<button id="go">افحص تاني</button>
+<div class="sum"><div><b id="n-ok" style="color:var(--ok)">0</b>سليم</div><div><b id="n-warn" style="color:var(--warn)">0</b>تنبيه</div><div><b id="n-bad" style="color:var(--bad)">0</b>مشكلة</div></div>
+<div id="out"></div>
+<script>
+var C=window.APEX_CONFIG||{},OUT=document.getElementById("out"),cnt={ok:0,warn:0,bad:0};
+var SHEET="1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c";
+function sec(t){var h=document.createElement("h2");h.textContent=t;OUT.appendChild(h)}
+function row(st,title,detail){cnt[st]++;var d=document.createElement("div");d.className="row "+st;
+ d.innerHTML='<span class="dot"></span><div class="t"></div>';var t=d.lastChild;t.appendChild(document.createTextNode(title));
+ if(detail){var s=document.createElement("small");s.textContent=detail;t.appendChild(s)}OUT.appendChild(d);
+ ["ok","warn","bad"].forEach(function(k){document.getElementById("n-"+k).textContent=cnt[k]})}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error("timeout"))},ms)})])}
+async function page(path,label,must){
+ try{var r=await tmo(fetch(path,{cache:"no-store"}),8000);
+  if(r.ok){var tx=must?await r.text():"";if(must&&tx.indexOf(must)<0)row("warn",label,path+" بيفتح بس المحتوى مش زي المتوقع");else row("ok",label,path)}
+  else row("bad",label,path+" رجّع "+r.status)}
+ catch(e){row("bad",label,path+" مفتحش ("+e.message+")")}}
+async function run(){
+ OUT.innerHTML="";cnt={ok:0,warn:0,bad:0};
+ sec("الإعدادات");
+ if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY)row("ok","ملف config.js فيه بيانات الداتابيز");else row("bad","ملف config.js ناقص","SUPABASE_URL أو SUPABASE_ANON_KEY مش موجودين");
+ sec("الداتابيز (Supabase)");
+ if(C.SUPABASE_URL){
+  try{var r=await tmo(fetch(C.SUPABASE_URL+"/rest/v1/",{headers:{apikey:C.SUPABASE_ANON_KEY}}),8000);
+   if(!r.ok)row("bad","الداتابيز مش بترد صح","الرد "+r.status);
+   else{row("ok","الداتابيز شغالة");var j=await r.json(),paths=Object.keys(j.paths||{});
+    [["/interview_questions","جدول أسئلة الإنترفيو (interview_bank.sql)"],["/rpc/submit_interview_question","إرسال سؤال إنترفيو (interview_bank.sql)"]].forEach(function(x){
+     if(paths.indexOf(x[0])>=0)row("ok",x[1]);else row("bad",x[1]+" مش ظاهر","شغّل ملف الـ SQL ده في Supabase، وبعدها: notify pgrst, 'reload schema'")});
+    row("warn","فحص الشات والفريق بيحتاج تسجيل دخول","الجداول دي مقفولة عن الزوار، ودي حاجة سليمة. لو الشات مش شغال افتح team.html وجرّب.")}
+  }catch(e){row("bad","مش قادر أوصل للداتابيز",e.message)}}
+ sec("صفحات الموقع");
+ var P=[["index.html","الصفحة الرئيسية","Apex"],["offers.html","الوظايف"],["tools.html","الأدوات"],["workshops.html","الورش الأونلاين"],["interview-practice.html","تمرين الإنترفيو"],["interview-bank.html","بنك أسئلة الإنترفيو"],["salary-calc.html","حاسبة المرتب"],["compare.html","مقارنة الوظايف"],["newsletter.html","نشرة الواتساب"],["team.html","سيستم الفريق"],["sitemap.xml","خريطة الموقع"],["robots.txt","robots.txt"]];
+ for(var i=0;i<P.length;i++)await page(P[i][0],P[i][1],P[i][2]);
+ sec("صفحات بتتولّد أوتوماتيك (GitHub Action)");
+ await page("employers/win-global-solutions/","مثال: صفحة شركة Win Global");
+ sec("شيت العروض");
+ try{var g=await tmo(fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv"),9000);
+  if(g.ok){var tx=await g.text();var n=tx.split("\n").length-1;row(n>1?"ok":"warn","الشيت بيتقري","عدد الصفوف تقريبًا: "+n)}else row("bad","الشيت مش بيتقري","الرد "+g.status+" (اتأكد إنه Anyone with the link)")}
+ catch(e){row("bad","الشيت مش بيتقري",e.message)}
+}
+document.getElementById("go").onclick=run;run();
+</script>
+</body>
+</html>
