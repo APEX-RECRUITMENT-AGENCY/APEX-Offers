@@ -184,7 +184,7 @@ function unitsHTML(){
   ums.forEach(function(u,i){
     var tls=kids(u.id,"team_leader"),direct=kids(u.id,"recruiter"),n=direct.length;tls.forEach(function(t){n+=kids(t.id,"recruiter").length});
     h+='<div class="card"><div class="row"><span class="name" style="flex:1">'+esc(u.unit_name||((ar?"يونيت ":"Unit ")+(i+1)))+' · '+esc(u.full_name)+'</span>'+(S.me.role==="owner"?'<button class="btn sm" data-ren="'+u.id+'">&#9998; '+(ar?"تغيير الاسم":"Rename")+'</button>':'')+'<span class="badge">'+T("ro").unit_manager+'</span></div><div class="mute">'+tls.length+' '+(ar?"تيم ليدر":"team leaders")+' · '+n+' '+(ar?"ريكروتر":"recruiters")+'</div>';
-    tls.forEach(function(t){h+='<div style="margin-top:8px;padding-inline-start:12px;border-inline-start:2px solid var(--acc)"><b>'+esc(t.full_name)+'</b> <span class="mute">('+T("ro").team_leader+')</span>'+kids(t.id,"recruiter").map(function(r){return'<div class="mute" style="padding-inline-start:14px">· '+esc(r.full_name)+'</div>'}).join("")+'</div>'});
+    tls.forEach(function(t){h+='<div style="margin-top:8px;padding-inline-start:12px;border-inline-start:2px solid var(--acc)"><b>'+esc(t.full_name)+'</b> <span class="mute">('+T("ro").team_leader+')</span>'+kids(t.id,"recruiter").map(function(r){return'<div class="mute" data-mem="'+r.id+'" style="padding-inline-start:14px;cursor:pointer">· '+esc(r.full_name)+' &#8250;</div>'}).join("")+'</div>'});
     if(direct.length)h+='<div style="margin-top:8px;padding-inline-start:12px"><span class="mute">'+(ar?"ريكروتر مباشر:":"Direct recruiters:")+'</span>'+direct.map(pill).join("")+'</div>';
     h+='</div>';
   });
