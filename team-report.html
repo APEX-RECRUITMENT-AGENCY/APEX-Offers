@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Apex Team Report</title>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--a:#e11d1d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:820px;margin-inline:auto;line-height:1.5}
+h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);font-size:14px;margin:0 0 12px}.mute{color:var(--mute);font-size:13px}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;cursor:pointer}.seg button.on{background:var(--a);border-color:var(--a);font-weight:700}
+.all{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.all b{font-size:28px}
+.nd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}.tot{font-size:22px;font-weight:700}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ch{font-size:12px;padding:3px 9px;border-radius:99px;background:#26262e}.ch.hired{background:#14532d}.ch.accepted,.ch.validated{background:#1e3a5f}.ch.interview{background:#4a3a0d}.ch.rejected{background:#4a1414}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;max-height:240px;overflow:auto}li{margin-bottom:3px}
+.btns2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.btns2 button{background:var(--a);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}.btns2 button.g{background:#26262e}
+.nav{margin-top:22px;font-size:13px}.nav a{color:var(--mute)}</style></head>
+<body><h1>هيكل الفريق والتقارير</h1><p class="s">كل مسؤول وتحته مرشحينه. دوس "ابعت على واتساب" وهيتفتح واتساب برسالة فيها حالة كل مرشحينه مرة واحدة.</p>
+<div class="seg"><button data-per="w" class="on">أسبوعي</button><button data-per="m">شهري</button><button data-per="a">كل الفترة</button></div>
+<div class="all"><div><b id="tot">0</b><div class="mute">مرشح في الفترة دي</div></div><div class="chs" id="tc"></div></div>
+<div class="mute" id="note"></div>
+<div id="tree"><p class="mute">بيتحمّل...</p></div>
+<p class="mute" style="margin-top:14px">المرشح بيتحسب في الفترة لو اتقدّم فيها أو ميعاد إنترفيوه كان فيها. الحالة المعروضة هي الحالة الحالية.</p>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+var C=window.APEX_CONFIG||{},sb=null;try{if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
+var ST=[["hired","اتعيّن"],["accepted","مقبول"],["validated","تم التحقق"],["interview","إنترفيو"],["contacted","اتكلمنا"],["new","جديد"],["no_answer","مردّش"],["rejected","مرفوض"]];
+var SL={};ST.forEach(function(s){SL[s[0]]=s[1]});
+var RL={owner:"أونر",admin:"أدمن",unit_manager:"يونيت مانجر",team_leader:"تيم ليدر",recruiter:"ريكروتر"};
+var PER={w:["آخر 7 أيام",7],m:["آخر 30 يوم",30],a:["كل الفترة",99999]};
+var D={team:[],apps:[],kids:{},by:{}},per="w",msgs={};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function waNum(p){var d=String(p||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);else if(d.charAt(0)==="0")d="20"+d.slice(1);return d}
+function inP(a){var days=PER[per][1],now=Date.now(),W=days*864e5;return now-new Date(a.created_at)<=W||(a.interview_at&&Math.abs(now-new Date(a.interview_at))<=W)}
+function recIds(n){var out=[],st=[n.id],g=0;while(st.length&&g++<500){var id=st.pop(),p=D.by[id];if(p&&p.role==="recruiter")out.push(id);(D.kids[id]||[]).forEach(function(k){st.push(k.id)})}return out}
+function nodeApps(n){var ids={};recIds(n).forEach(function(i){ids[i]=1});return D.apps.filter(function(a){return ids[a.recruiter_id]&&inP(a)})}
+function counts(list){var c={};list.forEach(function(a){c[a.status]=(c[a.status]||0)+1});return c}
+function buildMsg(n,list){
+ var first=(n.full_name||"").trim().split(/\s+/)[0]||"",c=counts(list),isRec=n.role==="recruiter",L=[];
+ L.push("أهلًا "+first+"،");L.push("تقرير "+PER[per][0]+(isRec?" لمرشحينك":" لفريقك")+" ("+list.length+" مرشح):");
+ ST.forEach(function(s){if(c[s[0]])L.push("• "+s[1]+": "+c[s[0]])});
+ L.push("");
+ ST.forEach(function(s){var g=list.filter(function(a){return a.status===s[0]});if(!g.length)return;L.push("["+s[1]+"]");
+  g.forEach(function(a){var r=!isRec&&a.recruiter_id&&D.by[a.recruiter_id]?" - "+D.by[a.recruiter_id].full_name:"";L.push("- "+(a.full_name||"؟")+(a.job_company?" ("+a.job_company+(a.job_title?" / "+a.job_title:"")+")":"")+r)});L.push("")});
+ L.push("Apex Recruitment Agency");return L.join("\n")}
+function cut(m,n){if(m.length<=n)return m;var t=m.slice(0,n),i=t.lastIndexOf("\n");return t.slice(0,i>0?i:n)+"\n... (باقي القايمة في الرسالة المنسوخة كاملة)"}
+function card(n,depth){
+ var list=nodeApps(n),c=counts(list),id=n.id,chips=ST.filter(function(s){return c[s[0]]}).map(function(s){return '<span class="ch '+s[0]+'">'+s[1]+" "+c[s[0]]+"</span>"}).join("")||'<span class="mute">مفيش مرشحين في الفترة دي</span>';
+ msgs[id]=buildMsg(n,list);
+ var h='<div class="nd" style="margin-inline-start:'+depth*14+'px"><div class="top"><div><b>'+esc(n.full_name)+'</b> <span class="mute">'+esc(n.title||RL[n.role]||n.role)+(n.active?"":" (موقوف)")+'</span></div><div class="tot">'+list.length+'</div></div><div class="chs">'+chips+'</div>';
+ if(list.length){h+='<details><summary>المرشحين ('+list.length+')</summary><ul>'+ST.map(function(s){var g=list.filter(function(a){return a.status===s[0]});return g.map(function(a){var r=n.role!=="recruiter"&&D.by[a.recruiter_id]?" · "+esc(D.by[a.recruiter_id].full_name):"";return "<li><b>"+s[1]+":</b> "+esc(a.full_name)+(a.job_company?" - "+esc(a.job_company):"")+r+"</li>"}).join("")}).join("")+'</ul></details>';
+  h+='<div class="btns2"><button data-wa="'+id+'">ابعت على واتساب</button><button class="g" data-cp="'+id+'">انسخ الرسالة كاملة</button></div>'+(n.phone?"":'<div class="mute" style="margin-top:4px">مفيش رقم موبايل للشخص ده. استخدم النسخ.</div>')}
+ return h+"</div>"+(D.kids[id]||[]).map(function(k){return card(k,depth+1)}).join("")}
+function draw(){msgs={};var roots=D.team.filter(function(p){return !p.parent_id||!D.by[p.parent_id]});
+ var all=D.apps.filter(inP);$("tot").textContent=all.length;var c=counts(all);$("tc").innerHTML=ST.filter(function(s){return c[s[0]]}).map(function(s){return '<span class="ch '+s[0]+'">'+s[1]+" "+c[s[0]]+"</span>"}).join("");
+ $("tree").innerHTML=roots.map(function(r){return card(r,0)}).join("")||'<p class="mute">مفيش بيانات</p>'}
+async function load(){
+ if(!sb){$("tree").innerHTML='<p class="mute">مش قادر أتصل بالداتابيز.</p>';return}
+ var ss=await sb.auth.getSession(),ses=ss&&ss.data&&ss.data.session;
+ if(!ses){$("tree").innerHTML='<p class="mute">لازم تسجّل دخول الأول من team.html وبعدين ارجع هنا.</p>';return}
+ var a=await Promise.all([sb.from("profiles").select("id,full_name,role,parent_id,active,title,phone").order("created_at"),sb.from("applications").select("id,full_name,status,recruiter_id,created_at,interview_at,job_company,job_title").order("created_at",{ascending:false}).limit(5000)]);
+ if(a[0].error||a[1].error){$("tree").innerHTML='<p class="mute">خطأ: '+esc((a[0].error||a[1].error).message)+'</p>';return}
+ D.team=a[0].data||[];D.apps=a[1].data||[];D.by={};D.kids={};D.team.forEach(function(p){D.by[p.id]=p});
+ D.team.forEach(function(p){if(p.parent_id&&D.by[p.parent_id])(D.kids[p.parent_id]=D.kids[p.parent_id]||[]).push(p)});
+ $("note").textContent=D.apps.length>=5000?"تنبيه: القايمة وقفت عند 5000 مرشح.":"";draw()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-per]");
+ if(b){per=b.dataset.per;document.querySelectorAll("[data-per]").forEach(function(x){x.classList.toggle("on",x===b)});draw();return}
+ var w=e.target.closest("[data-wa]");if(w){var n=D.by[w.dataset.wa],num=waNum(n.phone);var url="https://wa.me/"+(num.length>=8?num:"")+"?text="+encodeURIComponent(cut(msgs[n.id],1500));window.open(url,"_blank");return}
+ var c=e.target.closest("[data-cp]");if(c){var t=msgs[c.dataset.cp];function ok(){c.textContent="اتنسخت"}if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){prompt("انسخ:",t)});else prompt("انسخ:",t)}});
+load();
+</script></body></html>
