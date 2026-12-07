@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apex Error Log</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#09090b;--card:#14141a;--ink:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--a:#e11d1d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px;max-width:780px;margin-inline:auto;line-height:1.5}
+h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);margin:0 0 14px;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,a.b{background:var(--a);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.g,a.g{background:#26262e}
+.sum{display:flex;gap:10px;margin:12px 0}.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum b{display:block;font-size:26px}h2{font-size:15px;color:var(--mute);margin:22px 0 8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.row .h{display:flex;gap:10px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mute);margin-top:6px;flex:none}.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}.warn .dot{background:var(--warn)}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+details ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#d4d4d8;max-height:260px;overflow:auto}
+details li{margin-bottom:3px;word-break:break-word}
+.fix{margin-top:6px;font-size:12px;color:#fbbf24}
+.nav{margin-top:26px;font-size:13px;color:var(--mute)}.nav a{color:var(--mute)}
+</style>
+</head>
+<body>
+<h1>سجل الأخطاء</h1>
+<p class="s">أي خطأ بيحصل في صفحات السيستم عند حد من الفريق بيتسجّل هنا، عشان تعرفه قبل ما حد يشتكي. للأونر والأدمن.</p>
+<div class="btns"><button id="go">افحص تاني</button><button id="cp" class="g">انسخ التقرير</button><a class="b g" href="checks.html">كل الفحوصات</a></div>
+<div class="sum"><div><b id="n-ok" style="color:var(--ok)">0</b>سليم</div><div><b id="n-warn" style="color:var(--warn)">0</b>تنبيه</div><div><b id="n-bad" style="color:var(--bad)">0</b>مشكلة</div></div>
+<div id="out"></div>
+<div class="nav"><a href="checks.html">كل الفحوصات</a></div>
+<script>
+var C=window.APEX_CONFIG||{},OUT=document.getElementById("out"),cnt,REP;
+var SHEET="1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c";
+function reset(){OUT.innerHTML="";cnt={ok:0,warn:0,bad:0};REP=[document.title+" - "+new Date().toLocaleString("ar-EG")]}
+function sec(t){var h=document.createElement("h2");h.textContent=t;OUT.appendChild(h);REP.push("","## "+t)}
+function item(st,title,detail,lines,fix){cnt[st]++;
+ var d=document.createElement("div");d.className="row "+st;d.innerHTML='<div class="h"><span class="dot"></span><div class="t"></div></div>';
+ var t=d.querySelector(".t");t.appendChild(document.createTextNode(title));
+ if(detail){var s=document.createElement("small");s.textContent=detail;t.appendChild(s)}
+ if(fix){var f=document.createElement("div");f.className="fix";f.textContent="الحل: "+fix;t.appendChild(f)}
+ if(lines&&lines.length){var dt=document.createElement("details"),sm=document.createElement("summary");sm.textContent="اعرض التفاصيل ("+lines.length+")";dt.appendChild(sm);
+  var ul=document.createElement("ul");lines.slice(0,300).forEach(function(l){var li=document.createElement("li");li.textContent=l;ul.appendChild(li)});
+  if(lines.length>300){var li=document.createElement("li");li.textContent="... و"+(lines.length-300)+" كمان";ul.appendChild(li)}dt.appendChild(ul);t.appendChild(dt)}
+ OUT.appendChild(d);
+ REP.push((st=="ok"?"[سليم] ":st=="warn"?"[تنبيه] ":"[مشكلة] ")+title+(detail?" - "+detail:"")+(fix?" | الحل: "+fix:""));
+ if(lines)lines.slice(0,60).forEach(function(l){REP.push("   - "+l)});
+ ["ok","warn","bad"].forEach(function(k){document.getElementById("n-"+k).textContent=cnt[k]})}
+function tmo(p,ms){return Promise.race([p,new Promise(function(_,r){setTimeout(function(){r(new Error("timeout"))},ms)})])}
+function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;for(i=0;i<t.length;i++){ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+ else if(ch==='"')q=true;else if(ch===","){r.push(f);f=""}
+ else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=ch}
+ if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+var MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note"};
+async function loadSheet(){var r=await tmo(fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&sheet=Offers"),12000);
+ if(!r.ok)throw new Error("الشيت رجّع "+r.status);var rows=parseCSV(await r.text());
+ var hd=rows[0].map(function(x){return MAP[x.trim().toLowerCase()]||null}),out=[];
+ for(var i=1;i<rows.length;i++){var o={_row:i+1};rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
+  if(Object.keys(o).length>1&&(o.c||o.t||o.status))out.push(o)}
+ return {rows:out,unknown:rows[0].filter(function(x){return x.trim()&&!MAP[x.trim().toLowerCase()]})}}
+function hash(s){var x=5381,i;for(i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
+document.getElementById("cp").onclick=function(){var tx=REP.join("\n"),b=this;
+ function done(){b.textContent="اتنسخ";setTimeout(function(){b.textContent="انسخ التقرير"},1500)}
+ if(navigator.clipboard)navigator.clipboard.writeText(tx).then(done,function(){prompt("انسخ:",tx)});else{prompt("انسخ:",tx)}};
+document.getElementById("go").onclick=function(){run()};
+
+var sb=null;try{if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
+async function run(){reset();
+ if(!sb){item("bad","مش قادر أتصل بالداتابيز");return}
+ var ss=await sb.auth.getSession();if(!(ss.data&&ss.data.session)){item("warn","لازم تسجّل دخول الأول","افتح team.html وسجّل دخول بحساب الأونر أو الأدمن، وارجع هنا.");return}
+ var r=await sb.from("client_errors").select("*").order("at",{ascending:false}).limit(500);
+ if(r.error){item("bad","مقدرتش أقرا الأخطاء",r.error.message,null,/relation|schema|find the table/i.test(r.error.message)?"شغّل ملف error_log.sql في Supabase":"الصفحة دي للأونر والأدمن بس");return}
+ var E=r.data||[];
+ sec("آخر 30 يوم");
+ if(!E.length){item("ok","مفيش أخطاء متسجّلة","ده كويس، أو الصفحات لسه ما فيهاش سكريبت التسجيل (apex-errors.js).");return}
+ var g={};E.forEach(function(e){var k=e.message+"|"+(e.page||"");(g[k]=g[k]||[]).push(e)});
+ var keys=Object.keys(g).sort(function(a,b){return g[b].length-g[a].length});
+ item("warn","عدد الأخطاء: "+E.length+" ("+keys.length+" نوع)","مرتبين من الأكتر تكرارًا");
+ keys.slice(0,40).forEach(function(k){var l=g[k],f=l[0],ua=/Android/.test(f.ua||"")?"أندرويد":/iPhone|iPad/.test(f.ua||"")?"آيفون":/Windows|Macintosh|Linux/.test(f.ua||"")?"كمبيوتر":"؟";
+  item(l.length>5?"bad":"warn",f.message,(f.page||"؟")+" · "+l.length+" مرة · آخر مرة "+new Date(f.at).toLocaleString("ar-EG")+" · "+ua,
+   [(f.source||"")+(f.line?":"+f.line+":"+f.col:""),(f.stack||"").split("\n").slice(0,4).join(" / ")].filter(Boolean),"ابعت لي الرسالة دي وأصلّحها")});
+ var b=document.createElement("button");b.textContent="امسح كل الأخطاء";b.style.marginTop="14px";b.onclick=async function(){var d=await sb.from("client_errors").delete().gt("id",0);if(d.error)alert(d.error.message);else run()};OUT.appendChild(b);
+}
+
+reset();run();
+</script>
+</body>
+</html>
