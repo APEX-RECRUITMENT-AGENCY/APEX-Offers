@@ -258,6 +258,14 @@ footer a:hover{color:var(--ink)}
   .hero .bgsvg path,.peak .t{stroke-dashoffset:0}
   .peak .f{opacity:.14}.peak .flag{opacity:1;transform:none}.step::before{transform:scaleX(1)}
 }
+
+/* a11y fixes: tap targets 44px, readable red text */
+:root{--accent-t:#ff5a5a}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--accent-t:var(--accent)}}
+.eyebrow,.door .tag,.menu a.m small{color:var(--accent-t)}
+.lang{min-height:44px}.burger{height:44px}
+footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:900px){.menu a.m{min-height:44px;display:inline-flex;align-items:center}}
 </style>
 <link rel="canonical" href="https://apex-ra.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EmploymentAgency", "name": "Apex Recruitment Agency", "alternateName": "Apex Recruitment Agency Egypt", "url": "https://apex-ra.com/", "logo": "https://apex-ra.com/logo.png", "telephone": "+201115634954", "areaServed": {"@type": "Country", "name": "Egypt"}, "address": {"@type": "PostalAddress", "addressLocality": "Cairo", "addressCountry": "EG"}, "description": "Recruitment agency in Cairo connecting candidates with call center, sales and customer service jobs in Egypt, and supplying candidates to companies."}</script>

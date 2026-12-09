@@ -14,7 +14,7 @@
 .grid2{display:grid;gap:22px;margin-top:20px}
 @media(min-width:960px){.grid2{grid-template-columns:420px 1fr;align-items:start}.stickyp{position:sticky;top:76px}}
 .rep{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:var(--bg)}
-.rep .rm{float:inline-end;font:inherit;font-size:13px;color:var(--accent);background:none;border:0;cursor:pointer;font-weight:600}
+.rep .rm{float:inline-end;font:inherit;font-size:13px;color:var(--accent-t);background:none;border:0;cursor:pointer;font-weight:600;min-height:44px;padding:0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two>*{min-width:0}
 h2.s{font-size:18px;font-weight:800;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
@@ -23,7 +23,7 @@ h2.s:first-of-type{border:0;margin-top:0;padding-top:0}
 /* the CV sheet: always black on white */
 .paper{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:#e9eaec;padding:14px}
 .sheet{background:#fff;color:#16171a;width:100%;max-width:794px;min-height:520px;margin:0 auto;padding:36px 38px;font-family:Inter,"IBM Plex Sans Arabic",Arial,sans-serif;font-size:13.5px;line-height:1.55;box-shadow:0 10px 30px -14px rgba(0,0,0,.4)}
-.sheet h1{font-family:Inter,"Cairo",Arial,sans-serif;font-size:28px;font-weight:800;margin:0;line-height:1.15}
+.sheet .nm{font-family:Inter,"Cairo",Arial,sans-serif;font-size:28px;font-weight:800;margin:0;line-height:1.15}
 .sheet .jt{font-size:15px;color:#c91414;font-weight:600;margin-top:2px}
 .sheet .ct{margin-top:8px;color:#444;font-size:12.5px;display:flex;flex-wrap:wrap;gap:2px 14px}
 .sheet h2{font-family:Inter,"Cairo",Arial,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1.5px solid #16171a;padding-bottom:3px;margin:18px 0 8px;font-weight:800}
@@ -41,6 +41,7 @@ h2.s:first-of-type{border:0;margin-top:0;padding-top:0}
   @page{margin:14mm}
 }
 </style>
+<link rel="canonical" href="https://apex-ra.com/cv">
 </head>
 <body>
 <div id="bar"></div>
@@ -126,7 +127,7 @@ h2.s:first-of-type{border:0;margin-top:0;padding-top:0}
 
   function render(){
     var v=function(k){return $(k).value.trim()},h='';
-    h+='<h1 dir="auto">'+(v('name')?A.esc(v('name')):'<span class="empty">Your Name</span>')+'</h1>';
+    h+='<div class="nm" dir="auto">'+(v('name')?A.esc(v('name')):'<span class="empty">Your Name</span>')+'</div>';
     if(v('title'))h+='<div class="jt" dir="auto">'+A.esc(v('title'))+'</div>';
     var ct=[v('phone'),v('email'),v('city')].filter(Boolean);
     if(ct.length)h+='<div class="ct">'+ct.map(function(x){return '<span dir="auto">'+A.esc(x)+'</span>'}).join('')+'</div>';

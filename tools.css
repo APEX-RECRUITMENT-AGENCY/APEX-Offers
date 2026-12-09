@@ -91,3 +91,14 @@ footer a{font-weight:600;text-decoration:none}
 .anim{animation:up .6s var(--ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.bar,.fab,footer,.noprint{display:none!important}body{background:#fff!important}}
+
+/* a11y fixes: tap targets 44px, readable red text */
+:root{--accent-t:#ff5a5a}
+@media (prefers-color-scheme: light){:root{--accent-t:var(--accent)}}
+.eyebrow{color:var(--accent-t)}
+.pillbtn{min-height:44px;display:inline-flex;align-items:center}
+.brand{min-height:44px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+.tool h2{font-size:19px;font-weight:800}
+.btn.sm{min-height:44px}
+.hint a{display:inline-block;padding:12px 0}
