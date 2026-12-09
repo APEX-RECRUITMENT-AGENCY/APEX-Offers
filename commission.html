@@ -81,10 +81,12 @@ function setLang(l){try{localStorage.setItem("apexLang",l)}catch(e){}location.re
 </script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="apex-ratesync.js?v=1"></script>
 <script>
 var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+window.APEX_RATESYNC_MANUAL=1;
 var S={me:null,rows:[],rates:[],tab:"rec",mo:""};
-var COLS=[{k:"rec",t:"Recruiter",ar:"كوميشن الريكروتر",c:"#2ecc71"},{k:"sen",t:"Senior Recruiter",ar:"كوميشن السينيور",c:"#f5b942"},{k:"tl",t:"Team Leader",ar:"كوميشن التيم ليدر",c:"#4da3ff"},{k:"um",t:"Unit Manager",ar:"كوميشن اليونيت مانجر",c:"#b57bff"}];
+var COLS=[{k:"rec",t:"Recruiter",ar:"كوميشن الريكروتر",c:"#2ecc71"},{k:"sen",t:"Senior Recruiter",ar:"كوميشن السينيور",c:"#f5b942"}];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function $(i){return document.getElementById(i)}
 function fm(n){return (Number(n)||0).toLocaleString("en-US")+" EGP"}
@@ -97,13 +99,14 @@ async function boot(){
   var p=await sb.from("profiles").select("id,full_name,role").eq("id",s.data.session.user.id).single();
   if(p.error||!p.data){$("app").innerHTML='<div class="empty">الحساب مش متسجل في السيستم.</div>';return}
   S.me=p.data;
+  if(S.me.role==="owner"&&window.apexRateSync){try{var sy=await apexRateSync(sb,false);S.syncMsg=sy.error?(sy.error==="sheet"?"مش قادر يقرا الشيت. اتأكد إن مشاركته 'أي حد معاه اللينك: مشاهد'.":sy.error):""}catch(e){}}
   await load();
 }
 async function load(){
   var r=await sb.rpc("commission_report");
   if(r.error){$("app").innerHTML='<div class="empty">تعذر التحميل: '+esc(r.error.message)+'<br>اتأكد إن comm_1.sql اتشغّل.</div>';return}
   S.rows=r.data||[];
-  if(S.me.role==="owner"){var q=await sb.from("offer_rates").select("*").order("grp").order("label");S.rates=q.data||[]}
+  if(S.me.role==="owner"){var q=await sb.from("offer_rates").select("*").order("grp").order("label");S.rates=q.data||[];var mt=await sb.from("rates_meta").select("synced_at,row_count").eq("id",1).maybeSingle();S.meta=mt&&mt.data||null}
   var ms={};S.rows.forEach(function(x){ms[mkey(x)]=1});
   var keys=Object.keys(ms).sort().reverse();
   $("mo").innerHTML='<option value="">كل الشهور</option>'+keys.map(function(k){return'<option value="'+k+'"'+(S.mo===k?" selected":"")+'>'+k+'</option>'}).join("");
@@ -144,18 +147,22 @@ function logHTML(rows){
   }).join("");
 }
 function ratesHTML(){
-  var h='<div class="mu">التعديل هنا بيأثر على الـ Hires الجديدة بس (الأرقام المتسجلة قبل كده مش بتتغير).</div>',last="";
+  var h='<div class="card" style="--c:#2ecc71"><div class="nm">&#128279; مربوط بشيت Apex Commission</div><div class="mu">الأسعار بتتنسخ من الشيت (تاب Recruiters) تلقائي لما تفتح السيستم. عدّل في الشيت مش هنا. الأرقام الجديدة بتأثر على الـ Hires الجديدة بس، والمتسجل قبل كده مش بيتغير.</div>'+
+    '<div class="mu" style="margin-top:6px">آخر تحديث: '+(S.meta&&S.meta.synced_at?esc(new Date(S.meta.synced_at).toLocaleString("en-GB")+" · "+S.meta.row_count+" أوفر"):"لسه")+'</div>'+
+    (S.syncMsg?'<div class="mu" style="color:#ff6b6b;margin-top:6px">'+esc(S.syncMsg)+'</div>':'')+
+    '<div style="margin-top:8px"><button class="b p" data-syncnow="1">&#128260; حدّث من الشيت دلوقتي</button></div></div>',last="";
   S.rates.forEach(function(r){
     if(r.grp!==last){h+='<h3>'+esc(r.grp)+'</h3>';last=r.grp}
-    h+='<div class="card"><div class="nm">'+esc(r.label)+(r.after_test?' *':'')+'</div><div class="g2" style="grid-template-columns:repeat(3,1fr)">'+
-    [["rec","Recruiter"],["sen","Senior"],["tl","Team Leader"],["um","Unit Manager"],["terms_days","أيام (Terms)"]].map(function(f){return'<div><label>'+f[1]+'</label><input type="number" inputmode="numeric" data-rk="'+esc(r.key)+'" data-rf="'+f[0]+'" value="'+r[f[0]]+'"></div>'}).join("")+
-    '</div><div style="margin-top:8px"><button class="b p" data-rsave="'+esc(r.key)+'">حفظ</button></div></div>';
+    h+='<div class="card"><div class="row"><span class="nm">'+esc(r.label)+(r.after_test?' *':'')+'</span><span class="tt" style="font-size:15px">'+fm(r.rec)+' &middot; '+fm(r.sen)+'</span></div><div class="mu">Recruiter &middot; Senior</div>'+
+    '<div class="g2" style="grid-template-columns:1fr auto;align-items:end"><div><label>أيام الاستلام (Terms)</label><input type="number" inputmode="numeric" data-rk="'+esc(r.key)+'" data-rf="terms_days" value="'+r.terms_days+'"></div>'+
+    '<button class="b p" data-rsave="'+esc(r.key)+'">حفظ</button></div></div>';
   });
   return h;
 }
 document.addEventListener("click",async function(e){
-  var b=e.target.closest("[data-tab],[data-save],[data-del],[data-rsave],[data-clr]");if(!b)return;
+  var b=e.target.closest("[data-tab],[data-save],[data-del],[data-rsave],[data-clr],[data-syncnow]");if(!b)return;
   if(b.dataset.tab){S.tab=b.dataset.tab;draw();return}
+  if(b.dataset.syncnow){b.disabled=true;b.textContent="...";var sy=await apexRateSync(sb,true);S.syncMsg=sy.error?(sy.error==="sheet"?"مش قادر يقرا الشيت. اتأكد إن مشاركته 'أي حد معاه اللينك: مشاهد'.":sy.error):"";await load();return}
   if(b.dataset.save){
     var id=b.dataset.save,p={};
     document.querySelectorAll('[data-id="'+id+'"]').forEach(function(i){var f=i.dataset.f,v=i.value.trim();p[f]=f==="due_date"?(v||null):(v===""?null:parseInt(v,10))});
