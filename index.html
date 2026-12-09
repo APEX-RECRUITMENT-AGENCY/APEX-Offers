@@ -266,6 +266,18 @@ footer a:hover{color:var(--ink)}
 .lang{min-height:44px}.burger{height:44px}
 footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 @media(min-width:900px){.menu a.m{min-height:44px;display:inline-flex;align-items:center}}
+
+/* Hallmark-style cleanup: fewer decorations, plain lists instead of card grids */
+@media(min-width:820px){.about{grid-template-columns:1fr;max-width:760px}}
+.card::before,.card:hover::before{display:none}
+.card:hover{transform:none}
+.step .n{color:var(--accent-t);-webkit-text-stroke:0;font-size:40px}
+#why .grid,#services .grid{gap:0}
+#why .card,#services .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0;overflow:visible}
+#why .card .ic,#services .card .ic{display:none}
+#why .card h3,#services .card h3{margin-bottom:6px}
+#services .tags{margin-top:10px}
+@media(min-width:700px){#why .grid,#services .grid{column-gap:48px}}
 </style>
 <link rel="canonical" href="https://apex-ra.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EmploymentAgency", "name": "Apex Recruitment Agency", "alternateName": "Apex Recruitment Agency Egypt", "url": "https://apex-ra.com/", "logo": "https://apex-ra.com/logo.png", "telephone": "+201115634954", "areaServed": {"@type": "Country", "name": "Egypt"}, "address": {"@type": "PostalAddress", "addressLocality": "Cairo", "addressCountry": "EG"}, "description": "Recruitment agency in Cairo connecting candidates with call center, sales and customer service jobs in Egypt, and supplying candidates to companies."}</script>
@@ -317,11 +329,9 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
   </div>
 </header>
 
-<div class="strip" aria-hidden="true"><div class="track" id="track"></div></div>
 
 <section id="about"><div class="wrap about">
   <div class="txt rv">
-    <div class="eyebrow" data-ar="مين إحنا" data-en="Who we are">مين إحنا</div>
     <h2 data-ar="ايجينسي توظيف بتشتغل مع الناس، مش على الورق." data-en="A recruitment agency that works with people, not paperwork.">ايجينسي توظيف بتشتغل مع الناس، مش على الورق.</h2>
     <p style="margin-top:20px" data-ar="بدأنا Apex في القاهرة عشان نسهّل رحلة الشغل على الطرفين. الباحث عن شغل بيلاقي عروض واضحة ويقدّم من موبايله. والشركة بتستلم مرشحين اتقيّم مستواهم في اللغة قبل ما يوصلولها." data-en="We started Apex in Cairo to make hiring easier for both sides. Job seekers find clear offers and apply from their phone. Companies receive candidates whose language level has already been assessed.">بدأنا Apex في القاهرة عشان نسهّل رحلة الشغل على الطرفين. الباحث عن شغل بيلاقي عروض واضحة ويقدّم من موبايله. والشركة بتستلم مرشحين اتقيّم مستواهم في اللغة قبل ما يوصلولها.</p>
     <p data-ar="بنستخدم نظام بنيناه بنفسنا يتابع كل طلب من أول التقديم لحد التعيين، ومعاه فريق ريكروترز بيكلّم كل مرشح بنفسه." data-en="We use a system we built ourselves that tracks every application from first submission to hiring, backed by a team of recruiters who speak to each candidate personally.">بنستخدم نظام بنيناه بنفسنا يتابع كل طلب من أول التقديم لحد التعيين، ومعاه فريق ريكروترز بيكلّم كل مرشح بنفسه.</p>
@@ -330,19 +340,10 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
       <div class="fp"><div class="av">H</div><div><b>Mohamed Hagag</b><small data-ar="شريك مؤسس" data-en="Co Founder">شريك مؤسس</small></div></div>
     </div>
   </div>
-  <div class="peak rv" style="--d:.15s" id="peak" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <path class="f" d="M40 330 L200 90 L260 190 L300 140 L360 330 Z"/>
-      <path class="t" pathLength="1" d="M40 330 L200 90 L260 190 L300 140 L360 330"/>
-      <g class="flag"><path d="M200 90 V58" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><path d="M200 58 L228 68 L200 78 Z"/></g>
-    </svg>
-    <div class="cap"><span>APEX</span><span data-ar="القمة" data-en="THE PEAK">القمة</span></div>
-  </div>
 </div></section>
 
 <section id="services" class="alt"><div class="wrap">
   <div class="rv">
-    <div class="eyebrow" data-ar="الخدمات" data-en="Services">الخدمات</div>
     <h2 data-ar="بنوظّف في الشغل اللي بنفهمه" data-en="We hire for the work we know">بنوظّف في الشغل اللي بنفهمه</h2>
     <p class="sub" data-ar="عروضنا الحالية من شركات كتير في القاهرة، وأغلبها وظايف بتليفون وبلغات." data-en="Our current offers come from many companies in Cairo, mostly phone-based and language roles.">عروضنا الحالية من شركات كتير في القاهرة، وأغلبها وظايف بتليفون وبلغات.</p>
   </div>
@@ -358,7 +359,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
 <section id="why"><div class="wrap">
   <div class="rv">
-    <div class="eyebrow" data-ar="ليه Apex" data-en="Why Apex">ليه Apex</div>
     <h2 data-ar="أربع حاجات بنهتم بيها" data-en="Four things we care about">أربع حاجات بنهتم بيها</h2>
   </div>
   <div class="grid c2">
@@ -371,7 +371,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
 <section id="tech" class="alt"><div class="wrap tech">
   <div class="rv">
-    <div class="eyebrow" data-ar="التكنولوجيا" data-en="Technology">التكنولوجيا</div>
     <h2 data-ar="كل مرشح متتابع من التقديم لحد القرار" data-en="Every candidate tracked from application to decision">كل مرشح متتابع من التقديم لحد القرار</h2>
     <p class="sub" data-ar="بنينا نظام داخلي بيجمع الريكروترز والمديرين في مكان واحد. كل طلب له حالة، وكل تغيير بيتسجّل، ومفيش حاجة بتضيع في رسايل أو شيتات." data-en="We built an internal system that puts recruiters and managers in one place. Every application has a status, every change is logged, and nothing gets lost in chats or spreadsheets.">بنينا نظام داخلي بيجمع الريكروترز والمديرين في مكان واحد. كل طلب له حالة، وكل تغيير بيتسجّل، ومفيش حاجة بتضيع في رسايل أو شيتات.</p>
     <ul class="checks">
@@ -392,7 +391,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
 <section id="how"><div class="wrap">
   <div class="rv">
-    <div class="eyebrow" data-ar="طريقة الشغل" data-en="How it works">طريقة الشغل</div>
     <h2 data-ar="من أول ضغطة لحد أول يوم شغل" data-en="From first tap to first day at work">من أول ضغطة لحد أول يوم شغل</h2>
   </div>
   <div class="steps">
@@ -405,7 +403,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
 <section id="paths" class="alt"><div class="wrap">
   <div class="rv">
-    <div class="eyebrow" data-ar="ابدأ دلوقتي" data-en="Start now">ابدأ دلوقتي</div>
     <h2 data-ar="انت جاي لأنهي واحدة؟" data-en="Which one are you?">انت جاي لأنهي واحدة؟</h2>
   </div>
   <div class="grid c3" style="margin-top:40px">
@@ -433,7 +430,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
 <section id="recruiters"><div class="wrap two">
   <div class="rv">
-    <div class="eyebrow" data-ar="للريكروترز" data-en="For recruiters">للريكروترز</div>
     <h2 data-ar="اشتغل ريكروتر، وإحنا نوريك الطريق" data-en="Work as a recruiter, we show you the way">اشتغل ريكروتر، وإحنا نوريك الطريق</h2>
     <p class="sub" data-ar="عندنا دليل بالعربي بيشرح الشغل من أول يوم، ولوحة تتابع منها كل مرشح." data-en="We have a step-by-step guide that explains the job from day one, and a dashboard to follow every candidate.">عندنا دليل بالعربي بيشرح الشغل من أول يوم، ولوحة تتابع منها كل مرشح.</p>
     <div class="cta" style="animation:none"><a class="btn p" href="join"><span data-ar="قدّم كريكروتر" data-en="Apply as recruiter">قدّم كريكروتر</span></a><a class="btn" href="recruiter-guide"><span data-ar="اقرا الدليل" data-en="Read the guide">اقرا الدليل</span></a></div>
@@ -449,7 +445,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 <!-- Testimonials: stays hidden until REAL ones are added in the script below (TESTIMONIALS array). -->
 <section id="tools" class="alt"><div class="wrap">
   <div class="rv">
-    <div class="eyebrow" data-ar="أدوات مجانية" data-en="Free tools">أدوات مجانية</div>
     <h2 data-ar="أدوات بتساعدك تتقبل في الشغل" data-en="Tools to help you get hired">أدوات بتساعدك تتقبل في الشغل</h2>
     <p class="sub" data-ar="كلها ببلاش ومن غير تسجيل." data-en="All free, no sign-up.">كلها ببلاش ومن غير تسجيل.</p>
   </div>
@@ -465,14 +460,12 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 </div></section>
 
 <section id="voices" class="alt" hidden><div class="wrap">
-  <div class="rv"><div class="eyebrow" data-ar="آراء الناس" data-en="What people say">آراء الناس</div>
-  <h2 data-ar="اللي اتعاملوا معانا" data-en="People who worked with us">اللي اتعاملوا معانا</h2></div>
+  <div class="rv">  <h2 data-ar="اللي اتعاملوا معانا" data-en="People who worked with us">اللي اتعاملوا معانا</h2></div>
   <div class="grid c3" id="voicelist"></div>
 </div></section>
 
 <section id="faq"><div class="wrap">
   <div class="rv">
-    <div class="eyebrow" data-ar="أسئلة شائعة" data-en="FAQ">أسئلة شائعة</div>
     <h2 data-ar="ممكن تكون بتسأل" data-en="You might be asking">ممكن تكون بتسأل</h2>
   </div>
   <div class="rv" style="margin-top:24px;max-width:760px">
@@ -487,7 +480,6 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
 <section id="contact" class="alt"><div class="wrap two" style="align-items:start">
   <div class="rv">
-    <div class="eyebrow" data-ar="للشركات" data-en="For companies">للشركات</div>
     <h2 data-ar="خلّينا نبني فريقك" data-en="Let's build your team">خلّينا نبني فريقك</h2>
     <p class="sub" data-ar="قولنا محتاج إيه، وإحنا نرد عليك على واتساب. الرسالة بتتجهز لوحدها وانت بس بتبعتها." data-en="Tell us what you need and we reply on WhatsApp. The message is prepared for you; you just send it.">قولنا محتاج إيه، وإحنا نرد عليك على واتساب. الرسالة بتتجهز لوحدها وانت بس بتبعتها.</p>
     <ul class="checks">
@@ -576,7 +568,7 @@ footer a,.sublinks a{display:inline-flex;align-items:center;min-height:44px}
 
   function buildTrack(){
     var w=lang==="ar"?["كول سنتر","خدمة عملاء","مبيعات","دعم فني","وظايف بالإنجليزي","تيليسيلز","Back Office"]:["Call centre","Customer service","Sales","Tech support","English-speaking roles","Telesales","Back office"];
-    d.getElementById('track').innerHTML=w.concat(w).concat(w).concat(w).map(function(x){return "<span>"+x+"</span>"}).join("");
+    var tk=d.getElementById('track');if(!tk)return;tk.innerHTML=w.concat(w).concat(w).concat(w).map(function(x){return "<span>"+x+"</span>"}).join("");
   }
   function buildVoices(){
     var sec=d.getElementById('voices');
