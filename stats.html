@@ -81,7 +81,7 @@ th.n{text-align:end}
 (function(){
   var d=document,A=APEX,$=function(i){return d.getElementById(i)},CF=window.APEX_CONFIG||{},sb=null,DATA=null;
   try{if(CF.SUPABASE_URL&&CF.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_ANON_KEY)}catch(e){}
-  var ST={new:["جديد","New"],contacted:["تم التواصل","Contacted"],interview:["انترفيو","Interview"],accepted:["مقبول","Accepted"],validated:["تم التحقق","Validated"],hired:["اتعيّن","Hired"],rejected:["مرفوض","Rejected"],no_answer:["مردش","No answer"]};
+  var ST={new:["جديد","New"],contacted:["تم التواصل","Contacted"],interview:["انترفيو","Interview"],accepted:["مقبول","Accepted"],awaiting_client:["مستني تأكيد العميل","Awaiting client validation"],validated:["تم التحقق","Validated"],hired:["اتعيّن","Hired"],rejected:["مرفوض","Rejected"],no_answer:["مردش","No answer"]};
   var RL={owner:["مالك","Owner"],admin:["أدمن","Admin"],unit_manager:["يونت مانجر","Unit manager"],team_leader:["تيم ليدر","Team leader"],senior_recruiter:["سينيور","Senior"],recruiter:["ريكروتر","Recruiter"]};
   function n(v){return Number(v||0).toLocaleString(A.lang()==="ar"?"ar-EG":"en-US")}
   function days(){var e=d.querySelector('#range input:checked');return +(e?e.value:30)}

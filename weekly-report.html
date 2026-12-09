@@ -71,7 +71,7 @@ document.getElementById("cp").onclick=function(){var tx=REP.join("\n"),b=this;
 document.getElementById("go").onclick=function(){run()};
 
 var sb=null;try{if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
-var ST={new:"جديد",contacted:"اتكلمنا",interview:"إنترفيو",accepted:"مقبول",hired:"اتعيّن",rejected:"مرفوض",no_answer:"مردّش"};
+var ST={new:"جديد",contacted:"اتكلمنا",interview:"إنترفيو",accepted:"مقبول",awaiting_client:"مستني العميل",hired:"اتعيّن",rejected:"مرفوض",no_answer:"مردّش"};
 function inR(a,from,to){var t=new Date(a.created_at).getTime();return t>=from&&t<to}
 function cntBy(arr,fn){var m={};arr.forEach(function(a){var k=fn(a);m[k]=(m[k]||0)+1});return Object.keys(m).map(function(k){return [k,m[k]]}).sort(function(a,b){return b[1]-a[1]})}
 function arrow(n,p){var d=n-p;return d>0?"▲ +"+d:d<0?"▼ "+d:"="}

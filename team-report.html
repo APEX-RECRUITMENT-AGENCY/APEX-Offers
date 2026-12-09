@@ -6,7 +6,7 @@ h1{font-size:22px;margin:8px 0 4px}p.s{color:var(--mute);font-size:14px;margin:0
 .seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;cursor:pointer}.seg button.on{background:var(--a);border-color:var(--a);font-weight:700}
 .all{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.all b{font-size:28px}
 .nd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}.tot{font-size:22px;font-weight:700}
-.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ch{font-size:12px;padding:3px 9px;border-radius:99px;background:#26262e}.ch.hired{background:#14532d}.ch.accepted,.ch.validated{background:#1e3a5f}.ch.interview{background:#4a3a0d}.ch.rejected{background:#4a1414}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ch{font-size:12px;padding:3px 9px;border-radius:99px;background:#26262e}.ch.hired{background:#14532d}.ch.accepted,.ch.awaiting_client,.ch.validated{background:#1e3a5f}.ch.interview{background:#4a3a0d}.ch.rejected{background:#4a1414}
 details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;max-height:240px;overflow:auto}li{margin-bottom:3px}
 .btns2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.btns2 button{background:var(--a);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}.btns2 button.g{background:#26262e}
 .nav{margin-top:22px;font-size:13px}.nav a{color:var(--mute)}</style></head>
@@ -19,7 +19,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}u
 <div class="nav"><a href="checks.html">كل الفحوصات</a></div>
 <script>
 var C=window.APEX_CONFIG||{},sb=null;try{if(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
-var ST=[["hired","اتعيّن"],["accepted","مقبول"],["validated","تم التحقق"],["interview","إنترفيو"],["contacted","اتكلمنا"],["new","جديد"],["no_answer","مردّش"],["rejected","مرفوض"]];
+var ST=[["hired","اتعيّن"],["accepted","مقبول"],["awaiting_client","مستني العميل"],["validated","تم التحقق"],["interview","إنترفيو"],["contacted","اتكلمنا"],["new","جديد"],["no_answer","مردّش"],["rejected","مرفوض"]];
 var SL={};ST.forEach(function(s){SL[s[0]]=s[1]});
 var RL={owner:"أونر",admin:"أدمن",unit_manager:"يونيت مانجر",team_leader:"تيم ليدر",recruiter:"ريكروتر"};
 var PER={w:["آخر 7 أيام",7],m:["آخر 30 يوم",30],a:["كل الفترة",99999]};

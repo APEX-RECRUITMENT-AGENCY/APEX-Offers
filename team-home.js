@@ -124,7 +124,7 @@ async function xlExport(co,per){
   var sheets=cos.map(function(c){return[c,S.apps.filter(function(a){return a.job_company===c&&inR(a)})]}).filter(function(x){return x[1].length});
   if(!sheets.length){toast(ar?"مفيش مرشحين في الفترة دي":"No candidates in that period");return}
   try{await xlLoad()}catch(e){toast(ar?"ماقدرتش أحمّل مكتبة الإكسل (النت؟)":"Could not load the Excel library");return}
-  var wb=XLSX.utils.book_new(),sum=sheets.map(function(x){var l=x[1];return{Company:x[0],Candidates:l.length,Interview:l.filter(function(a){return a.interview_at||["interview","accepted","validated","hired"].indexOf(a.status)>-1}).length,Accepted:l.filter(function(a){return["accepted","validated","hired"].indexOf(a.status)>-1}).length,Hired:l.filter(function(a){return a.status==="hired"}).length}});
+  var wb=XLSX.utils.book_new(),sum=sheets.map(function(x){var l=x[1];return{Company:x[0],Candidates:l.length,Interview:l.filter(function(a){return a.interview_at||["interview","accepted","awaiting_client","validated","hired"].indexOf(a.status)>-1}).length,Accepted:l.filter(function(a){return["accepted","awaiting_client","validated","hired"].indexOf(a.status)>-1}).length,Hired:l.filter(function(a){return a.status==="hired"}).length}});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),"Summary");
   var used={Summary:1};
   sheets.forEach(function(x){var n=x[0].replace(/[\\\/\?\*\[\]:]/g," ").slice(0,28)||"Sheet",k=n,i=2;while(used[k])k=n.slice(0,26)+" "+(i++);used[k]=1;var ws=XLSX.utils.json_to_sheet(xlRows(x[1]));ws["!cols"]=[{wch:24},{wch:15},{wch:26},{wch:12},{wch:20},{wch:12},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,k)});

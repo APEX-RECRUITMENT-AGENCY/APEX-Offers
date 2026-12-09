@@ -49,7 +49,7 @@ a{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .bad{color:var(--bad)}.ok{color:var(--ok)}
-.stc-new{--sc:#4da3ff}.stc-contacted{--sc:#f5b942}.stc-interview{--sc:#b57bff}.stc-accepted{--sc:#2ecc71}.stc-validated{--sc:#1abc9c}.stc-hired{--sc:#ffd24d}.stc-rejected{--sc:#ff5a5a}.stc-no_answer{--sc:#9aa0a6}
+.stc-new{--sc:#4da3ff}.stc-contacted{--sc:#f5b942}.stc-interview{--sc:#b57bff}.stc-accepted{--sc:#2ecc71}.stc-awaiting_client{--sc:#e67e22}.stc-validated{--sc:#1abc9c}.stc-hired{--sc:#ffd24d}.stc-rejected{--sc:#ff5a5a}.stc-no_answer{--sc:#9aa0a6}
 .chip[class*=stc-]{border-color:color-mix(in srgb,var(--sc) 55%,transparent)}.chip[class*=stc-].on{background:color-mix(in srgb,var(--sc) 22%,transparent);border-color:var(--sc)}
 .badge[class*=stc-]{background:color-mix(in srgb,var(--sc) 20%,transparent);color:var(--sc);border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);font-weight:600}
 .rc-owner{--sc:#ffd24d}.rc-admin{--sc:#ff8a3d}.rc-unit_manager{--sc:#b57bff}.rc-team_leader{--sc:#4da3ff}.rc-senior_recruiter{--sc:#f5b942}.rc-recruiter{--sc:#2ecc71}

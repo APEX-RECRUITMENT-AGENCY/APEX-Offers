@@ -57,8 +57,8 @@ function startPoll(){
     setNtCount();
   },20000);
 }
-function vlabel(k){var ar=lang==="ar",m={pending:ar?"في الانتظار":"Pending",accepted:ar?"مقبول":"Accepted",rejected:ar?"مرفوض":"Rejected",repeat:ar?"إعادة":"Repeat",dup_lang:ar?"تكرار ولغة معلّقة":"Duplicate and language pending",duplicate:ar?"مكرر":"Duplicate",lang_pending:ar?"لغة معلّقة":"Language pending"};return m[k]||k}
-function nTitle(n){var ar=lang==="ar",k=n.kind;if(k&&k.indexOf("st_")===0){var sk=k.slice(3);return(SI[sk]||"\ud83d\udd14")+" "+(ar?"حالة ":"Status of ")+(n.cand_name||"")+": "+(T("st")[sk]||sk)}if(k==="announcement")return"\ud83d\udce2 "+(n.cand_name||"");return(k==="accepted"?"\u2705 ":k==="rejected"?"\u274c ":(k==="dup_lang"||k==="lang_pending")?"\u23f3 ":"\ud83d\udd01 ")+(ar?"الفويس نوت بتاع ":"Voice note of ")+(n.cand_name||"")+": "+vlabel(k)}
+function vlabel(k){var ar=lang==="ar",m={pending:ar?"في الانتظار":"Pending",accepted:ar?"مقبول":"Accepted",rejected:ar?"مرفوض":"Rejected",repeat:ar?"إعادة":"Repeat",dup_lang:ar?"تكرار ولغة معلّقة":"Duplicate and language pending",duplicate:ar?"مكرر":"Duplicate",lang_pending:ar?"لغة معلّقة":"Language pending",awaiting_client:ar?"مستني تأكيد العميل":"Awaiting client validation"};return m[k]||k}
+function nTitle(n){var ar=lang==="ar",k=n.kind;if(k&&k.indexOf("st_")===0){var sk=k.slice(3);return(SI[sk]||"\ud83d\udd14")+" "+(ar?"حالة ":"Status of ")+(n.cand_name||"")+": "+(T("st")[sk]||sk)}if(k==="announcement")return"\ud83d\udce2 "+(n.cand_name||"");return(k==="accepted"?"\u2705 ":k==="rejected"?"\u274c ":(k==="dup_lang"||k==="lang_pending"||k==="awaiting_client")?"\u23f3 ":"\ud83d\udd01 ")+(ar?"الفويس نوت بتاع ":"Voice note of ")+(n.cand_name||"")+": "+vlabel(k)}
 function voiceBtn1(a,lbl){var ar=lang==="ar";if(a.voice_link&&/^https:\/\/(www\.)?(vocaroo\.com|voca\.ro)\//i.test(a.voice_link))return'<a class="btn sm" href="'+esc(a.voice_link)+'" target="_blank" rel="noopener noreferrer">&#127908; '+(ar?"افتح لينك Vocaroo":"Open Vocaroo link")+'</a>';if(a.voice_path)return'<button class="btn sm" data-voice="'+esc(a.voice_path)+'" data-vid="'+a.id+'">&#127908; '+lbl+(a.voice_secs?" ("+a.voice_secs+"s)":"")+'</button> <button class="btn sm" data-pdl="'+esc(a.voice_path)+'">&#11015; '+(ar?"تحميل":"Download")+'</button>';return''}
 function voiceBtn(a,lbl){var h=voiceBtn1(a,lbl);if(!(a.voice_path2||a.voice_link2))return h;var ar=lang==="ar",L=a.voice_lang||"2",b2;
   if(a.voice_link2&&/^https:\/\/(www\.)?(vocaroo\.com|voca\.ro)\//i.test(a.voice_link2))b2='<a class="btn sm" href="'+esc(a.voice_link2)+'" target="_blank" rel="noopener noreferrer">&#127908; '+esc(L)+' Vocaroo</a>';
@@ -132,7 +132,7 @@ function panelHTML(){
 function voiceHTML(){
   var ar=lang==="ar",list=(S.vq||[]).slice(),cnt={};
   list.forEach(function(a){var vs0=a.voice_status||"pending";cnt[vs0]=(cnt[vs0]||0)+1});
-  var h='<div class="chips">'+["pending","duplicate","lang_pending","accepted","rejected","repeat"].concat((cnt.dup_lang||S.vf==="dup_lang")?["dup_lang"]:[]).map(function(k){return'<button class="chip'+(S.vf===k?" on":"")+'" data-vf="'+k+'">'+vlabel(k)+' '+(cnt[k]||0)+'</button>'}).join("")+'</div>';
+  var h='<div class="chips">'+["pending","duplicate","lang_pending","awaiting_client","accepted","rejected","repeat"].concat((cnt.dup_lang||S.vf==="dup_lang")?["dup_lang"]:[]).map(function(k){return'<button class="chip'+(S.vf===k?" on":"")+'" data-vf="'+k+'">'+vlabel(k)+' '+(cnt[k]||0)+'</button>'}).join("")+'</div>';
   var rows=list.filter(function(a){return(a.voice_status||"pending")===S.vf});
   if(!rows.length)return h+'<p class="mute">'+(ar?"مفيش فويس نوت هنا.":"No voice notes here.")+'</p>';
   rows.sort(function(a,b){return S.vf==="pending"?new Date(a.created_at)-new Date(b.created_at):new Date(b.voice_reviewed_at||b.created_at)-new Date(a.voice_reviewed_at||a.created_at)});
@@ -144,7 +144,7 @@ function voiceHTML(){
     aiBox(a)+
     (a.experience?'<div class="mute">'+(ar?"الخبرة: ":"Experience: ")+esc(a.experience)+'</div>':'')+
     '<textarea data-vn="'+a.id+'" placeholder="'+(ar?"ملاحظة للريكروتر (اختياري)":"Note for the recruiter (optional)")+'" style="margin-top:8px">'+esc(a.voice_note||"")+'</textarea>'+
-    '<div class="row" style="margin-top:8px"><button class="btn sm" data-vst="accepted" data-vid="'+a.id+'">&#9989; '+vlabel("accepted")+'</button><button class="btn sm" data-vst="rejected" data-vid="'+a.id+'">&#10060; '+vlabel("rejected")+'</button><button class="btn sm" data-vst="repeat" data-vid="'+a.id+'">&#128257; '+vlabel("repeat")+'</button><button class="btn sm" data-vst="duplicate" data-vid="'+a.id+'">&#128101; '+vlabel("duplicate")+'</button><button class="btn sm" data-vst="lang_pending" data-vid="'+a.id+'">&#9203; '+vlabel("lang_pending")+'</button></div></div>';
+    '<div class="row" style="margin-top:8px"><button class="btn sm" data-vst="accepted" data-vid="'+a.id+'">&#9989; '+vlabel("accepted")+'</button><button class="btn sm" data-vst="rejected" data-vid="'+a.id+'">&#10060; '+vlabel("rejected")+'</button><button class="btn sm" data-vst="repeat" data-vid="'+a.id+'">&#128257; '+vlabel("repeat")+'</button><button class="btn sm" data-vst="duplicate" data-vid="'+a.id+'">&#128101; '+vlabel("duplicate")+'</button><button class="btn sm" data-vst="lang_pending" data-vid="'+a.id+'">&#9203; '+vlabel("lang_pending")+'</button><button class="btn sm" data-vst="awaiting_client" data-vid="'+a.id+'">&#9203; '+vlabel("awaiting_client")+'</button></div></div>';
   });
   return h;
 }
