@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إعلانات اليوم - Apex</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#d91616">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0b0b0d;--surface:#141417;--surface2:#1c1d21;--ink:#f2f3f4;--mute:#a3a7ad;--line:#2a2c31;--accent:#e11d1d;--accent-t:#ff5a5a;--ok:#4fd08f;--warn:#e8b25a}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f6f7;--surface:#fff;--surface2:#ececee;--ink:#16171a;--mute:#5b6067;--line:#dcdde1;--accent:#c91414;--accent-t:#c91414;--ok:#0f7a4a;--warn:#9a5b00}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;padding-block:16px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.w{max-width:720px;margin:0 auto}h1,h2,h3{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif;line-height:1.3;margin:0;text-wrap:balance}
+h1{font-size:24px}h2{font-size:18px}.mu{color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.b{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:none;color:var(--ink);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.b.p{background:var(--accent);border-color:var(--accent);color:#fff}.b:disabled{opacity:.5}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.slot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.tm{font-family:"Cairo",sans-serif;font-weight:800;color:var(--accent-t);direction:ltr}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute)}
+.pv{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:var(--surface2);aspect-ratio:1080/1350;object-fit:contain}
+.pv.st{aspect-ratio:1080/1920;max-width:300px;margin-inline:auto}
+textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);min-height:170px;line-height:1.6;direction:auto}
+select,input{font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);min-height:44px;max-width:100%}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.ad{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;white-space:pre-wrap;direction:auto}
+.lbl{font-size:12px;color:var(--mute);margin-top:8px}
+.empty{text-align:center;color:var(--mute);padding:26px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="w">
+<div class="top"><div><h1>&#128227; إعلانات اليوم</h1><div class="mu" id="sub"></div></div><a class="b" href="checks.html">&rarr; الأدوات</a></div>
+<div class="card"><div class="slot"><label for="dt" class="mu">اليوم</label><input id="dt" type="date"><label for="cl" class="mu">الكابشن</label><select id="cl"><option value="en">English</option><option value="ar">عربي</option><option value="both">الاتنين</option></select><button class="b" id="reroll">&#128260; غيّر الاختيارات</button></div>
+<div class="mu">الأوفرات بتتقرا من نفس الشيت اللي بيشتغل عليه الموقع. المواعيد بتوقيت القاهرة، وهي مقترحة تجرّبها وتعدّلها حسب Insights بتاع الصفحة.</div></div>
+<main id="app"><div class="empty">بحمّل الأوفرات...</div></main></div>
+<script>
+var SHEET_URL="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers";
+var SITE="https://apex-ra.com/",WA="01115634954";
+var LANGS=["English","French","Spanish","Dutch","Portuguese","Italian","German"];
+function shown(v){return !!v&&!/^(not stated|not specified)$/i.test(v)}
+function langs(o){var s=(o.lang||"").toLowerCase();return LANGS.filter(function(l){return s.indexOf(l.toLowerCase())>-1})}
+function lvls(o){var s=String(o.lang||""),r=[],m,re=/\b([ABC][12])(\+?)/gi;while((m=re.exec(s))){var t=m[1].toUpperCase()+m[2];if(t==="C2")t="C2 / Native";if(r.indexOf(t)<0)r.push(t)}if(/native|fluent/i.test(s)&&r.indexOf("C2 / Native")<0)r.push("C2 / Native");return r}
+function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;
+  for(i=0;i<t.length;i++){ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===","){r.push(f);f=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}
+    else f+=ch}
+  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+var MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note","priority":"pr","الأولوية":"pr","الاولوية":"pr"};
+function fromCSV(t){
+  var rows=parseCSV(t);if(rows.length<2)return [];
+  var hd=rows[0].map(function(h){return MAP[h.trim().toLowerCase()]||null}),out=[];
+  for(var i=1;i<rows.length;i++){var o={};
+    rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
+    if(/^active$/i.test(o.status||"")&&o.t&&o.c){var w=(o.w||"").toUpperCase();o.w=w==="HYBRID"?"Hybrid":(w==="WFH"?"WFH":"WFS");out.push(o)}}
+  return out}
+function jobId(o){var x=5381,i,k=(o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase();for(i=0;i<k.length;i++)x=((x<<5)+x+k.charCodeAt(i))>>>0;return x.toString(36)}
+function wrapTxt(c,t,x,y,w,lh,max){var words=String(t).split(/\s+/),line="",n=0;for(var i=0;i<words.length;i++){var tt=line?line+" "+words[i]:words[i];if(c.measureText(tt).width>w&&line){if(++n>=max){c.fillText(line.replace(/[;,.]?$/,"")+"…",x,y);return y+lh}c.fillText(line,x,y);y+=lh;line=words[i]}else line=tt}if(line){c.fillText(line,x,y);y+=lh}return y}
+
+var OFFERS=[],SLOTS=[],SHIFT=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var F='"Cairo","IBM Plex Sans Arabic","Segoe UI",Arial,sans-serif';
+var DAYS=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
+/* weekly rhythm: [time, type] type: offer | story | tip | round */
+var PLAN={0:[["09:00","story"],["12:30","offer"],["20:30","offer"]],1:[["09:00","story"],["12:30","offer"],["20:30","offer"]],2:[["09:00","story"],["12:30","offer"],["20:30","offer"]],
+ 3:[["09:00","story"],["12:30","offer"],["20:30","offer"]],4:[["09:00","story"],["12:30","offer"],["20:30","offer"]],5:[["18:00","tip"]],6:[["13:00","round"],["20:30","tip"]]};
+var TIPS=[
+["Match your CV to the job","اظبط الـ CV على الوظيفة اللي بتقدم عليها","Read the offer, then put the matching skills and your English level at the top of your CV.","اقرا الأوفر وحط المهارات المطابقة ومستوى الإنجليزي بتاعك في أول الـ CV."],
+["Test your connection before an online interview","جرّب النت والمايك قبل الإنترفيو الأونلاين","Check your internet, microphone and a quiet spot 15 minutes before the call.","اتأكد من النت والمايك ومكان هادي قبل المكالمة بـ 15 دقيقة."],
+["Practise English out loud","اتكلم إنجليزي بصوت عالي","Record yourself for 5 minutes a day. Listening back is the fastest way to find what to fix.","سجّل صوتك 5 دقايق كل يوم. سماع نفسك أسرع طريقة تعرف بيها تحسّن إيه."],
+["Read the whole offer","اقرا الأوفر كله","Shifts, location, transportation and working hours are in the offer. Check them before you apply.","المواعيد والمكان والمواصلات وساعات الشغل مكتوبين في الأوفر. اتأكد منهم قبل ما تقدم."],
+["Keep your phone reachable","خلي موبايلك متاح","Recruiters call the number you applied with. Save our number and answer on working days.","الريكروتر بيكلمك على الرقم اللي قدمت بيه. احفظ رقمنا ورد في أيام الشغل."],
+["Be honest about your English level","كن صريح في مستوى الإنجليزي","You will be tested. Choosing the right job for your level gives you a better chance.","هتتختبر. اختيار الوظيفة المناسبة لمستواك بيدّيك فرصة أحسن."],
+["Prepare 3 short stories","جهّز 3 مواقف قصيرة","Be ready to talk about a time you solved a problem, worked in a team and handled pressure.","جهّز نفسك تحكي عن موقف حليت فيه مشكلة، وموقف اشتغلت فيه مع فريق، وموقف اتعاملت فيه مع ضغط."],
+["Smile when you speak on the phone","ابتسم وإنت بتتكلم في التليفون","Customers can hear it in your voice. It works in the interview too.","العميل بيحس بيها في صوتك. وبتفرق في الإنترفيو كمان."],
+["Ask about shifts and pay","اسأل عن المواعيد والمرتب","Before you accept, ask about the shifts, the contract and when the pay is transferred.","قبل ما توافق، اسأل عن المواعيد والعقد وميعاد تحويل المرتب."],
+["Keep your documents ready","جهّز أوراقك","ID, graduation certificate and military status papers. Having them ready saves days.","البطاقة وشهادة التخرج وورقة الموقف من التجنيد. جاهزيتهم بتوفر أيام."],
+["Follow up politely","تابع بأدب","If you did not hear back after the interview, send one short, polite message. Do not spam.","لو ما جالكش رد بعد الإنترفيو، ابعت رسالة واحدة قصيرة ومحترمة. من غير إزعاج."],
+["Practise typing","اتمرن على الكتابة","Many offers include a typing test. 10 minutes a day makes a visible difference.","كتير من الأوفرات فيها اختبار كتابة. 10 دقايق كل يوم بتفرق."],
+["Choose a quiet place","اختار مكان هادي","For calls and online interviews, pick a quiet place with a plain background.","للمكالمات والإنترفيو الأونلاين اختار مكان هادي وخلفية بسيطة."],
+["Check the transportation","اتأكد من المواصلات","A great offer is only great if you can reach it on time. Check the route before you apply.","الأوفر الحلو بيبقى حلو لو تقدر توصله في معادك. اتأكد من الطريق قبل ما تقدم."]];
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)}
+function pickOffers(n,seed){
+  var list=OFFERS.slice().sort(function(a,b){return jobId(a)<jobId(b)?-1:1}),out=[],cos={},i=0,guard=0;
+  while(out.length<n&&guard<list.length*2+n){var o=list[(seed*3+SHIFT*7+i)%list.length];i++;guard++;if(!o)break;
+    if(cos[o.c]&&Object.keys(cos).length<list.length&&guard<list.length)continue;cos[o.c]=1;if(out.indexOf(o)<0)out.push(o)}
+  return out}
+function link(o){return SITE+"offers?job="+jobId(o)+"&src=fb"}
+function whereTxt(o){return[shown(o.loc)?o.loc:"",o.w==="WFH"?"Work from home":(o.w==="Hybrid"?"Hybrid":"On-site")].filter(Boolean).join(" | ")}
+function capEN(o){
+  var l=["🚨 We're hiring: "+o.t+" at "+o.c,"","📍 "+whereTxt(o)];
+  if(shown(o.pay))l.push("💰 "+o.pay);if(shown(o.sh))l.push("🕒 "+o.sh);
+  var lg=langs(o).concat(lvls(o));if(lg.length)l.push("🗣 "+lg.join(", "));if(shown(o.exp))l.push("💼 Experience: "+o.exp);
+  l.push("","Apply here 👉 "+link(o),"Questions? WhatsApp "+WA,"","#hiring #jobsinEgypt #Cairo #Apex");return l.join("\n")}
+function capAR(o){
+  var l=["🚨 فرصة شغل: "+o.t+" في "+o.c,"","📍 "+whereTxt(o)];
+  if(shown(o.pay))l.push("💰 "+o.pay);if(shown(o.sh))l.push("🕒 "+o.sh);
+  var lg=langs(o).concat(lvls(o));if(lg.length)l.push("🗣 "+lg.join("، "));
+  l.push("","قدّم من هنا 👉 "+link(o),"أي استفسار؟ واتساب "+WA,"","#وظائف_مصر #وظائف_خالية #Apex");return l.join("\n")}
+function capOf(o,m){return m==="ar"?capAR(o):m==="both"?capEN(o)+"\n\n————\n\n"+capAR(o):capEN(o)}
+function adCopy(o){
+  var h=(o.t+" – "+o.c);if(h.length>40)h=o.t.slice(0,40);
+  var p="Hiring now: "+o.t+" at "+o.c+(shown(o.loc)?" ("+o.loc+")":"")+". "+(shown(o.pay)?o.pay+". ":"")+"Tap to see the details and apply.";
+  return{p:p,h:h,d:(shown(o.loc)?o.loc+" | ":"")+"Apply now",cta:"Apply Now",url:link(o)}}
+function ensureFonts(){return Promise.all(['800 40px Cairo','700 28px Cairo','600 30px "IBM Plex Sans Arabic"'].map(function(f){return document.fonts.load(f).catch(function(){})}))}
+function logoImg(){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src="icon-192.png"})}
+function base(H,draw){
+  return Promise.all([ensureFonts(),logoImg()]).then(function(r){
+    var W=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d"),off=(H-1350)/2;
+    var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b0b0d");g.addColorStop(1,"#2a0a0f");c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle="#d0141e";c.fillRect(0,0,W,12);c.fillRect(0,H-12,W,12);
+    c.textBaseline="alphabetic";c.save();c.translate(0,off);
+    if(r[1]){c.save();c.beginPath();c.roundRect?c.roundRect(60,50,76,76,16):c.rect(60,50,76,76);c.clip();c.drawImage(r[1],60,50,76,76);c.restore()}
+    c.fillStyle="#fff";c.font="800 44px "+F;c.fillText("APEX",150,110);c.fillStyle="#e11d2a";c.font="700 26px "+F;c.fillText("RECRUITMENT AGENCY",150,146);
+    draw(c,W,1350);c.restore();
+    return new Promise(function(res){cv.toBlob(function(b){res(b)},"image/png")})})}
+function offerImg(o,H){return base(H,function(c,W,HH){
+  c.fillStyle="#e11d2a";c.font="800 34px "+F;c.fillText("WE'RE HIRING",70,260);
+  c.fillStyle="#c9c9cf";c.font="700 40px "+F;c.fillText(String(o.c||"").toUpperCase().slice(0,32),70,330);
+  c.fillStyle="#fff";c.font="800 76px "+F;var y=wrapTxt(c,o.t,70,430,W-140,88,3);
+  var chips=[o.w==="WFH"?"Work from home":(o.w==="Hybrid"?"Hybrid":"On-site"),shown(o.loc)?o.loc:""].concat(langs(o)).concat(lvls(o)).filter(Boolean).slice(0,5),x=70;y+=14;c.font="700 28px "+F;
+  chips.forEach(function(t){t=String(t).slice(0,28);var w=c.measureText(t).width+36;if(x+w>W-70){x=70;y+=64}c.fillStyle="#2b1114";c.strokeStyle="#d0141e";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(x,y-34,w,50,25):c.rect(x,y-34,w,50);c.fill();c.stroke();c.fillStyle="#fff";c.fillText(t,x+18,y);x+=w+14});
+  y+=90;
+  [["PAY",o.pay],["HOURS",o.sh],["EXPERIENCE",o.exp]].forEach(function(r){if(!shown(r[1]))return;c.fillStyle="#e11d2a";c.font="800 26px "+F;c.fillText(r[0],70,y);y+=40;c.fillStyle="#f1f1f3";c.font="600 34px "+F;y=wrapTxt(c,r[1],70,y,W-140,46,r[0]==="PAY"?4:3)+22});
+  c.fillStyle="#d0141e";c.fillRect(70,HH-250,W-140,3);
+  c.fillStyle="#fff";c.font="800 40px "+F;c.fillText("Apply now: apex-ra.com/offers",70,HH-180);
+  c.fillStyle="#c9c9cf";c.font="600 30px "+F;c.fillText("Search: "+(o.t||"").slice(0,40),70,HH-128);c.fillText("WhatsApp: "+WA,70,HH-80)})}
+function tipImg(t,H){return base(H,function(c,W,HH){
+  c.fillStyle="#e11d2a";c.font="800 34px "+F;c.fillText("CAREER TIP",70,260);
+  c.fillStyle="#fff";c.font="800 78px "+F;var y=wrapTxt(c,t[0],70,380,W-140,92,4)+30;
+  c.fillStyle="#f1f1f3";c.font="600 40px "+F;wrapTxt(c,t[2],70,y+20,W-140,56,7);
+  c.fillStyle="#d0141e";c.fillRect(70,HH-250,W-140,3);
+  c.fillStyle="#fff";c.font="800 40px "+F;c.fillText("Find your next job: apex-ra.com/offers",70,HH-180);
+  c.fillStyle="#c9c9cf";c.font="600 30px "+F;c.fillText("WhatsApp: "+WA,70,HH-128)})}
+function roundImg(list,H){return base(H,function(c,W,HH){
+  c.fillStyle="#e11d2a";c.font="800 34px "+F;c.fillText("THIS WEEK'S OPENINGS",70,260);
+  c.fillStyle="#fff";c.font="800 64px "+F;c.fillText("Jobs you can apply to now",70,350);
+  var y=450;list.slice(0,5).forEach(function(o){c.fillStyle="#2b1114";c.strokeStyle="#d0141e";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(70,y-52,W-140,128,22):c.rect(70,y-52,W-140,128);c.fill();c.stroke();
+    c.fillStyle="#fff";c.font="800 36px "+F;c.fillText(String(o.t).slice(0,34),96,y+2);c.fillStyle="#c9c9cf";c.font="600 28px "+F;c.fillText((o.c+(shown(o.loc)?" | "+o.loc:"")).slice(0,46),96,y+46);y+=150});
+  c.fillStyle="#d0141e";c.fillRect(70,HH-250,W-140,3);
+  c.fillStyle="#fff";c.font="800 40px "+F;c.fillText("All openings: apex-ra.com/offers",70,HH-180);
+  c.fillStyle="#c9c9cf";c.font="600 30px "+F;c.fillText("WhatsApp: "+WA,70,HH-128)})}
+function capTip(t,m){var en="💡 Career tip: "+t[0]+"\n\n"+t[2]+"\n\nBrowse current openings 👉 "+SITE+"offers?src=fb\n\n#careertips #jobsinEgypt #Apex";
+  var ar="💡 نصيحة شغل: "+t[1]+"\n\n"+t[3]+"\n\nشوف الوظايف المتاحة 👉 "+SITE+"offers?src=fb\n\n#نصايح_شغل #وظائف_مصر #Apex";return m==="ar"?ar:m==="both"?en+"\n\n————\n\n"+ar:en}
+function capRound(list,m){var en="📋 This week's openings:\n"+list.slice(0,5).map(function(o){return"• "+o.t+" – "+o.c+(shown(o.loc)?" ("+o.loc+")":"")}).join("\n")+"\n\nSee details and apply 👉 "+SITE+"offers?src=fb\nQuestions? WhatsApp "+WA+"\n\n#hiring #jobsinEgypt #Apex";
+  var ar="📋 وظايف الأسبوع:\n"+list.slice(0,5).map(function(o){return"• "+o.t+" – "+o.c+(shown(o.loc)?" ("+o.loc+")":"")}).join("\n")+"\n\nشوف التفاصيل وقدّم 👉 "+SITE+"offers?src=fb\nأي استفسار؟ واتساب "+WA+"\n\n#وظائف_مصر #وظائف_خالية #Apex";return m==="ar"?ar:m==="both"?en+"\n\n————\n\n"+ar:en}
+var URLS=[];
+function build(){
+  var d=$("dt").value||ymd(new Date()),dow=new Date(d+"T12:00:00").getDay(),n=dayNum(d),mode=$("cl").value,plan=PLAN[dow];
+  $("sub").textContent=DAYS[dow]+" "+d;
+  URLS.forEach(function(u){URL.revokeObjectURL(u)});URLS=[];
+  var needOffers=plan.filter(function(p){return p[1]==="offer"||p[1]==="story"}).length,offs=pickOffers(Math.max(needOffers,5),n),oi=0,ti=((n+SHIFT)%TIPS.length+TIPS.length)%TIPS.length;
+  if(!OFFERS.length){$("app").innerHTML='<div class="empty">مفيش أوفرات Active في الشيت دلوقتي.</div>';return}
+  SLOTS=plan.map(function(p,k){
+    var s={time:p[0],type:p[1],id:"s"+k};
+    if(p[1]==="offer"||p[1]==="story"){s.o=offs[oi++%offs.length];s.cap=capOf(s.o,mode);s.ad=adCopy(s.o)}
+    else if(p[1]==="tip"){s.t=TIPS[ti++%TIPS.length];s.cap=capTip(s.t,mode)}
+    else{s.list=offs.slice(0,5);s.cap=capRound(s.list,mode)}
+    return s});
+  var h="";SLOTS.forEach(function(s){
+    var lab={offer:"بوست وظيفة",story:"ستوري وظيفة",tip:"نصيحة",round:"وظايف الأسبوع"}[s.type];
+    h+='<div class="card"><div class="slot"><span class="tm">'+s.time+'</span><span class="tag">'+lab+'</span>'+(s.o?'<span class="tag">'+esc(s.o.c)+'</span>':'')+'</div>'+
+      '<img class="pv'+(s.type==="story"?" st":"")+'" id="im_'+s.id+'" alt="'+lab+'">'+
+      '<div class="lbl">الكابشن</div><textarea id="cp_'+s.id+'">'+esc(s.cap)+'</textarea>'+
+      '<div class="acts"><button class="b p" data-dl="'+s.id+'">&#11015;&#65039; حمّل الصورة</button><button class="b" data-sh="'+s.id+'">&#128228; شارك</button><button class="b" data-cc="'+s.id+'">&#128203; انسخ الكابشن</button>'+(s.o?'<button class="b" data-cl="'+s.id+'">&#128279; انسخ اللينك</button>':'')+'</div>'+
+      (s.ad?'<details><summary>نص إعلان مدفوع (Boost / Ads Manager)</summary><div class="lbl">Primary text</div><div class="ad">'+esc(s.ad.p)+'</div><div class="lbl">Headline (حد أقصى 40 حرف)</div><div class="ad">'+esc(s.ad.h)+'</div><div class="lbl">Description</div><div class="ad">'+esc(s.ad.d)+'</div><div class="lbl">زرار / لينك</div><div class="ad">'+esc(s.ad.cta)+'\n'+esc(s.ad.url)+'</div></details>':'')+'</div>'});
+  $("app").innerHTML=h;
+  SLOTS.forEach(function(s){
+    var H=s.type==="story"?1920:1350,pr=s.type==="offer"||s.type==="story"?offerImg(s.o,H):(s.type==="tip"?tipImg(s.t,H):roundImg(s.list,H));
+    pr.then(function(b){s.blob=b;if(b){var u=URL.createObjectURL(b);URLS.push(u);var im=$("im_"+s.id);if(im)im.src=u}})})}
+function slotOf(id){return SLOTS.filter(function(x){return x.id===id})[0]}
+function fname(s){return"apex-"+($("dt").value||ymd(new Date()))+"-"+s.time.replace(":","")+"-"+s.type+".png"}
+function toast(m){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:12px;z-index:9;font-size:14px";document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+function copyT(t){try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ")},function(){fb(t)})}catch(e){fb(t)}}
+function fb(t){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("اتنسخ")}catch(e){prompt("انسخ:",t)}a.remove()}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+  if(d.dl||d.sh){var s=slotOf(d.dl||d.sh);if(!s||!s.blob){toast("الصورة لسه بتتعمل");return}
+    if(d.sh&&navigator.canShare){var f=new File([s.blob],fname(s),{type:"image/png"});if(navigator.canShare({files:[f]})){navigator.share({files:[f],text:$("cp_"+s.id).value}).catch(function(){});return}}
+    var u=URL.createObjectURL(s.blob),a=document.createElement("a");a.href=u;a.download=fname(s);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);return}
+  if(d.cc){copyT($("cp_"+d.cc).value);return}
+  if(d.cl){copyT(link(slotOf(d.cl).o));return}
+});
+$("dt").value=ymd(new Date());
+$("dt").onchange=function(){SHIFT=0;build()};$("cl").onchange=build;$("reroll").onclick=function(){SHIFT++;build()};
+function load(){
+  try{var c=localStorage.getItem("apexCSV");if(c){var co=fromCSV(c);if(co.length){OFFERS=co;build()}}}catch(e){}
+  fetch(SHEET_URL+"&t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var out=fromCSV(t);if(!out.length)throw 0;OFFERS=out;try{localStorage.setItem("apexCSV",t)}catch(e){}build()}).catch(function(){if(!OFFERS.length)$("app").innerHTML='<div class="empty">مش قادر أقرا الأوفرات. جرّب تاني.</div>'})}
+load();
+</script></body></html>
