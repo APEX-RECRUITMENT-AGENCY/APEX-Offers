@@ -67,8 +67,6 @@ th.n{text-align:end}
     <div class="sect"><h2 data-ar="التقديمات يوم بيوم" data-en="Applications per day">التقديمات يوم بيوم</h2><div class="card"><div id="days"></div></div></div>
     <div class="sect"><h2 data-ar="حالة الطلبات" data-en="Application status">حالة الطلبات</h2><div class="card"><div class="fun" id="st"></div></div></div>
     <div class="sect"><h2 data-ar="الريكروترز" data-en="Recruiters">الريكروترز</h2><div class="tw" id="rec"></div></div>
-    <div class="sect" id="sec_silent"><h2 data-ar="مين ساكت النهاردة" data-en="Inactive today">مين ساكت النهاردة</h2><div class="card" id="silent"></div></div>
-    <div class="sect" id="sec_stuck"><h2 data-ar="مرشحين واقفين من أيام" data-en="Stalled candidates">مرشحين واقفين من أيام</h2><div class="tw" id="stuck"></div></div>
     <div class="sect"><h2 data-ar="أكتر العروض تقديماً" data-en="Most applied offers">أكتر العروض تقديماً</h2><div class="tw" id="off"></div></div>
     <div class="sect"><h2 data-ar="تقييم الفويس" data-en="Voice assessment">تقييم الفويس</h2><div class="kpis" id="vc"></div></div>
     <p class="upd" id="upd"></p>
@@ -103,9 +101,7 @@ th.n{text-align:end}
       else if(/function .*owner_stats|schema cache/i.test(r.error.message||""))show("none",A.t("لازم تشغّل ملف owner_stats.sql في Supabase الأول.","Run the owner_stats.sql file in Supabase first."));
       else show("none",A.t("حصلت مشكلة في تحميل الأرقام: ","Could not load the numbers: ")+(r.error.message||""));
       return}
-    DATA=r.data;
-    try{var cA=new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});var d2=await sb.rpc("daily_report",{p_day:cA});DATA.daily=d2.error?null:d2.data}catch(e){}
-    show("dash");render();
+    DATA=r.data;show("dash");render();
   }
 
   function dayChart(rows){
@@ -128,12 +124,7 @@ th.n{text-align:end}
     $('days').innerHTML=dayChart(DATA.by_day||[]);
     var mx=Math.max.apply(null,(DATA.by_status||[]).map(function(s){return s.n}).concat([1]));
     $('st').innerHTML=(DATA.by_status||[]).map(function(s){return '<div><span>'+A.esc((ST[s.status]||[s.status,s.status])[L])+'</span><i><b style="width:'+(s.n/mx*100)+'%"></b></i><em>'+n(s.n)+'</em></div>'}).join('')||'<p class="hint">'+A.t("مفيش بيانات في الفترة دي.","No data in this period.")+'</p>';
-    $('rec').innerHTML=(DATA.by_recruiter||[]).length?table([A.t("الاسم","Name"),A.t("الدور","Role"),A.t("متقدمين","Applicants"),A.t("إنترفيو","Interviews"),A.t("اتعيّنوا","Hired"),A.t("متوسط أيام للتعيين","Avg days to hire")],DATA.by_recruiter.map(function(r){return [r.name,(RL[r.role]||[r.role,r.role])[L],n(r.applicants),n(r.interviews),n(r.hired),r.avg_days_to_hire==null?"-":n(r.avg_days_to_hire)]})):'<p class="hint" style="padding:14px">'+A.t("مفيش بيانات.","No data.")+'</p>';
-    var inact=(DATA.daily&&DATA.daily.inactive)||[];
-    $('sec_silent').style.display=inact.length?"":"none";
-    $('silent').innerHTML=inact.length?(inact.map(function(s){return '<div class="row" style="margin-bottom:8px"><b>'+A.esc(s)+'</b></div>'}).join("")+'<p class="hint">'+A.t("اللي فوق معملوش أي حاجة النهاردة.","The above recruiters have done nothing today.")+'</p>'):'<p class="hint">'+A.t("الكل اشتغل النهاردة. 🎉","Everyone is working today. 🎉")+'</p>';
-    $('sec_stuck').style.display=(DATA.stuck_candidates&&DATA.stuck_candidates.length)?"":"none";
-    $('stuck').innerHTML=(DATA.stuck_candidates&&DATA.stuck_candidates.length)?table([A.t("الاسم","Name"),A.t("الحالة","Status"),A.t("الشركة","Company"),A.t("الريكروتر","Recruiter"),A.t("أيام واقف","Days waiting")],DATA.stuck_candidates.map(function(c){return [c.name,(ST[c.status]||[c.status,c.status])[L],c.company||"-",c.recruiter||"-",n(c.days_stuck)]})):'<p class="hint" style="padding:14px">'+A.t("مفيش مرشحين واقفين.","No stalled candidates.")+'</p>';
+    $('rec').innerHTML=(DATA.by_recruiter||[]).length?table([A.t("الاسم","Name"),A.t("الدور","Role"),A.t("متقدمين","Applicants"),A.t("إنترفيو","Interviews"),A.t("اتعيّنوا","Hired")],DATA.by_recruiter.map(function(r){return [r.name,(RL[r.role]||[r.role,r.role])[L],n(r.applicants),n(r.interviews),n(r.hired)]})):'<p class="hint" style="padding:14px">'+A.t("مفيش بيانات.","No data.")+'</p>';
     $('off').innerHTML=(DATA.by_offer||[]).length?table([A.t("الشركة","Company"),A.t("الوظيفة","Position"),A.t("الطلبات","Applications")],DATA.by_offer.map(function(o){return [o.company||"-",o.title||"-",n(o.n)]})):'<p class="hint" style="padding:14px">'+A.t("مفيش بيانات.","No data.")+'</p>';
     var v=DATA.voice||{};
     $('vc').innerHTML=[[v.with_ai,A.t("اتقيّموا بالـAI","AI-assessed")],[v.avg_ai_score==null?"-":v.avg_ai_score,A.t("متوسط الدرجة","Average score")],[v.pending_review,A.t("مستنيين مراجعة","Awaiting review")],[v.ai_errors,A.t("أخطاء تقييم","Assessment errors")]]
