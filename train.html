@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Training</title><meta name="theme-color" content="#d91616"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--ink:#e6e8ea;--mute:#9a9ea3;--line:#2b2d31;--acc:#d91616;--ok:#6fd08c;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+.w{max-width:560px;margin:0 auto}
+header{text-align:center;margin:6px 0 16px}header img{width:64px;height:64px;border-radius:16px}header h1{font-size:22px;margin:8px 0 2px}header p{margin:0;color:var(--mute);font-size:14px}
+.top{display:flex;justify-content:flex-end}.lg{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}.mu{color:var(--mute);font-size:14px}
+.info{display:grid;gap:8px;margin-top:8px}.info div{background:#101012;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0f0f11;color:var(--ink);min-height:44px}
+.btn{width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(180deg,#f02a2a,#a50f0f);cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.6}.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+.done{text-align:center}.big{font-size:44px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="w">
+<div class="top"><button class="lg" id="lg"></button></div>
+<header><img src="apex-logo-144.png" alt="Apex" onerror="this.style.display='none'"><h1>APEX</h1><p id="sub"></p></header>
+<main id="app"></main></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+var CODE=(new URLSearchParams(location.search).get("b")||"").trim().toLowerCase();
+var LANG=(function(){try{return localStorage.getItem("apexTrainLang")||"ar"}catch(e){return"ar"}})();
+var INFO=null,DONE=false;
+var T={
+ sub:["تدريب الريكروتر الجداد","Training for new recruiters"],
+ missing:["اللينك ده مش صحيح. اطلب لينك الدفعة من ايجينسي Apex.","This link is not valid. Ask Apex for the batch link."],
+ closed:["التسجيل في الدفعة دي اتقفل أو الأماكن خلصت. هنبلّغك لما تفتح دفعة جديدة.","Registration for this batch is closed or full. We will tell you when a new batch opens."],
+ start:["بداية الدفعة","Starts"],end:["نهاية الدفعة","Ends"],trainer:["المدرّب","Trainer"],seats:["الأماكن المتاحة","Seats left"],
+ det:["سجّل بياناتك","Your details"],name:["الاسم بالكامل","Full name"],phone:["رقم الموبايل (واتساب)","Mobile (WhatsApp)"],email:["الإيميل (اختياري)","Email (optional)"],city:["المدينة (اختياري)","City (optional)"],age:["السن (اختياري)","Age (optional)"],
+ send:["سجّلني في الدفعة","Register me"],bad:["اكتب الاسم ورقم موبايل صحيح، مثلاً 01012345678","Enter your name and a valid mobile number, e.g. 01012345678"],
+ fail:["حصلت مشكلة، حاول تاني","Something went wrong, please try again"],
+ ok:["اتسجلت في الدفعة!","You are registered!"],ok2:["هنتواصل معاك على الواتساب بمواعيد التدريب. بعد ما تخلّص وتنجح هتاخد لينك خاص بيك.","We will message you on WhatsApp with the schedule. After you finish and pass, you will get your own personal link."],
+ dup:["رقمك متسجل في الدفعة دي قبل كده.","This number is already registered in this batch."]};
+function t(k){var x=T[k];return x?x[LANG==="ar"?0:1]:k}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function paint(){
+  document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+  $("lg").textContent=LANG==="ar"?"English":"عربي";$("sub").textContent=t("sub");
+  if(!INFO){$("app").innerHTML='<div class="card mu">...</div>';return}
+  if(INFO.missing){$("app").innerHTML='<div class="card"><div class="mu">'+t("missing")+'</div></div>';return}
+  if(DONE){$("app").innerHTML='<div class="card done"><div class="big">&#127881;</div><h2>'+t(DONE==="dup"?"dup":"ok")+'</h2><div class="mu">'+t("ok2")+'</div></div>';return}
+  var h='<div class="card"><h2>'+esc(INFO.name)+'</h2><div class="info">'+
+    (INFO.start_date?'<div>&#128197; '+t("start")+': <b>'+esc(INFO.start_date)+'</b></div>':'')+
+    (INFO.end_date?'<div>&#128197; '+t("end")+': <b>'+esc(INFO.end_date)+'</b></div>':'')+
+    (INFO.trainer?'<div>&#127891; '+t("trainer")+': <b>'+esc(INFO.trainer)+'</b></div>':'')+
+    '<div>&#128186; '+t("seats")+': <b>'+INFO.seats_left+'</b></div></div></div>';
+  if(!INFO.open){h+='<div class="card"><div class="mu">'+t("closed")+'</div></div>';$("app").innerHTML=h;return}
+  var keep={};document.querySelectorAll("#app input").forEach(function(i){keep[i.id]=i.value});
+  h+='<div class="card"><h2>'+t("det")+'</h2>'+
+   '<label for="f_n">'+t("name")+'</label><input id="f_n" autocomplete="name">'+
+   '<label for="f_p">'+t("phone")+'</label><input id="f_p" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="01012345678">'+
+   '<label for="f_e">'+t("email")+'</label><input id="f_e" type="email" dir="ltr" autocomplete="email">'+
+   '<label for="f_c">'+t("city")+'</label><input id="f_c">'+
+   '<label for="f_a">'+t("age")+'</label><input id="f_a" type="number" min="16" max="80" inputmode="numeric">'+
+   '<div class="err" id="err"></div><button class="btn" id="go">'+t("send")+'</button></div>';
+  $("app").innerHTML=h;Object.keys(keep).forEach(function(k){if($(k))$(k).value=keep[k]});
+  $("go").onclick=submit;
+}
+async function submit(){
+  var name=$("f_n").value.trim(),dg=$("f_p").value.replace(/\D/g,"").replace(/^(0020|20)/,"0");if(dg.length===10&&dg[0]==="1")dg="0"+dg;
+  if(name.length<2||!/^01[0125]\d{8}$/.test(dg)){$("err").textContent=t("bad");return}
+  var a=parseInt($("f_a").value,10);$("go").disabled=true;$("err").textContent="";
+  var r=await sb.rpc("join_batch",{p_code:CODE,p_name:name,p_phone:dg,p_email:$("f_e").value.trim(),p_city:$("f_c").value.trim(),p_age:isNaN(a)?null:a});
+  if(r.error||!r.data||!r.data.ok){$("go").disabled=false;$("err").textContent=(r.data&&r.data.error==="closed")?t("closed"):t("fail");return}
+  DONE=r.data.duplicate?"dup":"ok";paint();
+}
+$("lg").onclick=function(){LANG=LANG==="ar"?"en":"ar";try{localStorage.setItem("apexTrainLang",LANG)}catch(e){}paint()};
+(async function(){paint();var r=await sb.rpc("batch_info",{p_code:CODE});INFO=r.error?{missing:true}:(r.data||{missing:true});paint()})();
+</script></body></html>

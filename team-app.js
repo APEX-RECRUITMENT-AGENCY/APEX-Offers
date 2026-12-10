@@ -33,6 +33,7 @@ function appView(){
   (isBoss()?'<button class="tab'+(S.tab==="pri"?" on":"")+'" data-tab="pri">&#11088; '+(lang==="ar"?"الأولوية":"Priority")+'</button>':'')+
   (isRev()?'<button class="tab'+(S.tab==="vr"?" on":"")+'" data-tab="vr">&#127908; '+(lang==="ar"?"مراجعة الفويس":"Voice review")+' ('+(S.vq||[]).filter(function(a){return(a.voice_status||"pending")==="pending"}).length+')</button>':'')+
   (S.me?'<a class="tab" href="commission.html" style="text-decoration:none;color:inherit">&#128176; '+(lang==="ar"?"الكوميشن":"Commission")+'</a><a class="tab" href="ops.html" style="text-decoration:none;color:inherit">&#9881;&#65039; '+(lang==="ar"?"العمليات":"Operations")+(S.fuc?' <b style="background:var(--acc);border-radius:99px;padding:0 7px;font-size:12px">'+S.fuc+'</b>':'')+'</a>':'')+
+  (S.me&&(S.me.role==="owner"||S.me.role==="admin")?'<a class="tab" href="training.html" style="text-decoration:none;color:inherit">&#127891; '+(lang==="ar"?"التدريب":"Training")+'</a>':'')+
   (canPanel()?'<button class="tab'+(S.tab==="pn"?" on":"")+'" data-tab="pn">&#128202; '+(lang==="ar"?"تقرير البانل":"Panel daily")+' ('+dTodayCnt()+')</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="wk"?" on":"")+'" data-tab="wk">&#128202; '+(lang==="ar"?"تقرير الأسبوع":"Weekly report")+'</button>':'')+
   '<a class="tab" href="chat" target="_blank" rel="noopener" style="text-decoration:none">&#128172; '+(lang==="ar"?"الشات":"Chat")+'</a>'+

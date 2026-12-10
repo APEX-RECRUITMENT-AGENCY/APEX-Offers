@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التدريب - Apex</title><meta name="theme-color" content="#d91616"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--tx:#f2f2f3;--mu:#a5a5ab;--acc:#d91616;--bd:#2a2a2e;--ok:#2ecc71;--bad:#ff6b6b;--warn:#f5b942}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6;padding:16px 12px 60px}
+.w{max-width:720px;margin:0 auto}
+header{text-align:center;border-bottom:2px solid var(--acc);padding-bottom:12px;margin-bottom:14px}header h1{margin:6px 0 0;font-size:22px}header p{margin:0;color:var(--mu);font-size:13px}
+a.lk,.b{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.b.p{background:linear-gradient(180deg,#f02a2a,#a50f0f);border:0;font-weight:700}.b.d{color:var(--bad)}.b.g{border-color:var(--ok);color:var(--ok)}
+input,select,textarea{font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:#0f0f11;color:var(--tx);max-width:100%;min-height:44px;width:100%}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.nm{font-weight:700;font-size:17px}.mu{color:var(--mu);font-size:13px}.empty{text-align:center;color:var(--mu);padding:30px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1px solid var(--bd);border-radius:10px;font-size:13px;cursor:pointer;background:none;color:var(--tx);padding:0 8px}
+.chip.y{background:rgba(46,204,113,.2);border-color:var(--ok)}.chip.n{background:rgba(255,107,107,.18);border-color:var(--bad)}
+.badge{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--bd);color:var(--mu)}.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}.badge.w{color:var(--warn);border-color:var(--warn)}
+.link{direction:ltr;text-align:left;word-break:break-all;background:#0f0f11;border:1px dashed var(--bd);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="w">
+<header><h1>&#127891; التدريب</h1><p>دفعات تدريب الريكروتر الجداد</p></header>
+<div class="row" style="margin-bottom:12px"><a class="lk" href="team.html">&rarr; رجوع للتيم</a><span id="topbtn"></span></div>
+<main id="app"><div class="empty">...</div></main></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+var S={me:null,list:[],cur:null,days:[],tr:[],leaders:[],form:null,grad:null,sent:{}};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function base(){return location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"")}
+function bLink(b){return base()+"train.html?b="+b.code}
+function sLink(code){return base()+"team.html?code="+code}
+function waNum(p){var d=String(p||"").replace(/\D/g,"");return d.charAt(0)==="0"?"2"+d:d}
+function copy(t){try{navigator.clipboard.writeText(t).then(function(){alert("اتنسخ")},function(){prompt("انسخ:",t)})}catch(e){prompt("انسخ:",t)}}
+function today(){return new Date().toISOString().slice(0,10)}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!s.data.session){$("app").innerHTML='<div class="empty">سجّل دخول من صفحة التيم الأول.<br><br><a class="b p" href="team.html">فتح صفحة التيم</a></div>';return}
+  var p=await sb.from("profiles").select("id,full_name,role").eq("id",s.data.session.user.id).single();
+  if(p.error||!p.data||["owner","admin"].indexOf(p.data.role)<0){$("app").innerHTML='<div class="empty">الصفحة دي للأونر والأدمن بس.</div>';return}
+  S.me=p.data;
+  var l=await sb.from("profiles").select("id,full_name,role").in("role",["team_leader","unit_manager","owner"]).eq("active",true).order("full_name");S.leaders=l.data||[];
+  await loadList();
+}
+async function loadList(){
+  var r=await sb.rpc("training_overview");
+  if(r.error){$("app").innerHTML='<div class="empty">تعذر التحميل: '+esc(r.error.message)+'<br>اتأكد إن training_1.sql اتشغّل.</div>';return}
+  S.list=r.data||[];S.cur=null;draw();
+}
+async function openBatch(id){
+  var r=await sb.rpc("training_batch",{p_id:id});if(r.error){alert(r.error.message);return}
+  S.cur=S.list.find(function(x){return x.id===id});S.days=r.data.days||[];S.tr=r.data.trainees||[];S.grad=null;draw();
+}
+function pct(t){var m=0,p=0;S.days.forEach(function(d){if(t.att[d.id]===true){m++;p++}else if(t.att[d.id]===false)m++});return m?Math.round(p*100/m):null}
+function draw(){
+  var h="";
+  $("topbtn").innerHTML=S.cur?'<button class="b" data-back="1">كل الدفعات</button>':'<button class="b p" data-newb="1">+ دفعة جديدة</button>';
+  if(S.form){h+=formHTML()}
+  if(S.cur)h+=batchHTML();else h+=listHTML();
+  $("app").innerHTML=h;
+}
+function formHTML(){
+  var b=S.form;
+  return'<div class="card"><div class="nm">'+(b.id?"تعديل الدفعة":"دفعة جديدة")+'</div>'+
+  '<label>اسم الدفعة</label><input id="fb_n" value="'+esc(b.name||"")+'" placeholder="مثلاً: دفعة يناير">'+
+  '<div class="g2"><div><label>تبدأ</label><input id="fb_s" type="date" value="'+esc(b.start_date||"")+'"></div><div><label>تنتهي</label><input id="fb_e" type="date" value="'+esc(b.end_date||"")+'"></div></div>'+
+  '<div class="g2"><div><label>المدرّب</label><input id="fb_t" value="'+esc(b.trainer||"")+'"></div><div><label>عدد الأماكن</label><input id="fb_c" type="number" inputmode="numeric" value="'+(b.capacity||15)+'"></div></div>'+
+  '<label>ملاحظات</label><input id="fb_o" value="'+esc(b.notes||"")+'">'+
+  '<div class="acts"><button class="b p" data-saveb="1">حفظ</button><button class="b" data-cancelf="1">إلغاء</button></div></div>';
+}
+function listHTML(){
+  if(!S.list.length)return'<div class="empty">مفيش دفعات لسه. دوس "+ دفعة جديدة".</div>';
+  return S.list.map(function(b){
+    return'<div class="card"><div class="row"><span class="nm">'+esc(b.name)+'</span><span class="badge '+(b.is_open?"ok":"bad")+'">'+(b.is_open?"التسجيل مفتوح":"مقفول")+'</span></div>'+
+    '<div class="mu">'+esc(b.start_date||"?")+" &rarr; "+esc(b.end_date||"?")+(b.trainer?" &middot; "+esc(b.trainer):"")+'</div>'+
+    '<div class="mu">المسجلين: <b style="color:var(--tx)">'+b.enrolled+'/'+b.capacity+'</b> &middot; نجحوا: <b style="color:var(--tx)">'+b.passed+'</b></div>'+
+    '<div class="link">'+esc(bLink(b))+'</div>'+
+    '<div class="acts"><button class="b p" data-open="'+b.id+'">فتح الدفعة</button><button class="b" data-copy="'+esc(bLink(b))+'">نسخ لينك الدفعة</button>'+
+    '<a class="b g" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("تدريب Apex للريكروتر الجداد: سجّل من هنا\nApex training for new recruiters, register here:\n"+bLink(b))+'">واتساب</a></div></div>';
+  }).join("");
+}
+function batchHTML(){
+  var b=S.cur,h='<div class="card"><div class="row"><span class="nm">'+esc(b.name)+'</span><span class="badge '+(b.is_open?"ok":"bad")+'">'+(b.is_open?"مفتوح":"مقفول")+'</span></div>'+
+   '<div class="mu">'+esc(b.start_date||"?")+" &rarr; "+esc(b.end_date||"?")+(b.trainer?" &middot; "+esc(b.trainer):"")+' &middot; '+b.enrolled+'/'+b.capacity+'</div>'+
+   '<div class="link">'+esc(bLink(b))+'</div>'+
+   '<div class="acts"><button class="b" data-copy="'+esc(bLink(b))+'">نسخ اللينك</button><button class="b" data-toggleopen="1">'+(b.is_open?"اقفل التسجيل":"افتح التسجيل")+'</button><button class="b" data-editb="1">تعديل</button><button class="b d" data-delb="1">مسح الدفعة</button></div></div>';
+  h+='<div class="card"><div class="nm">أيام التدريب</div>'+
+   (S.days.length?S.days.map(function(d){return'<div class="row" style="border-top:1px dashed var(--bd);padding:4px 0"><span>'+esc(d.day)+(d.topic?" &middot; "+esc(d.topic):"")+'</span><button class="chip" data-delday="'+d.id+'">&#10006;</button></div>'}).join(""):'<div class="mu">مفيش أيام لسه.</div>')+
+   '<div class="g2" style="margin-top:8px"><div><label>اليوم</label><input id="dy_d" type="date" value="'+today()+'"></div><div><label>الموضوع</label><input id="dy_t" placeholder="مثلاً: المكالمة الأولى"></div></div>'+
+   '<div class="acts"><button class="b p" data-addday="1">إضافة يوم</button></div></div>';
+  if(!S.tr.length)return h+'<div class="empty">لسه حد ما سجّلش في اللينك.</div>';
+  S.tr.forEach(function(t){h+=trHTML(t)});
+  return h;
+}
+function trHTML(t){
+  var p=pct(t),st={enrolled:["بيتدرّب","w"],passed:["نجح","ok"],failed:["رسب","bad"],dropped:["انسحب","bad"]}[t.status]||["","w"];
+  var h='<div class="card"><div class="row"><span class="nm">'+esc(t.full_name)+'</span><span class="badge '+st[1]+'">'+st[0]+'</span></div>'+
+   '<div class="mu"><a href="tel:'+esc(t.phone)+'" style="color:var(--mu)" dir="ltr">'+esc(t.phone)+'</a>'+(t.city?" &middot; "+esc(t.city):"")+(t.age?" &middot; "+t.age:"")+(p!==null?' &middot; حضور <b style="color:var(--tx)">'+p+'%</b>':'')+'</div>';
+  if(S.days.length){h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+S.days.map(function(d){var v=t.att[d.id];return'<button class="chip '+(v===true?"y":v===false?"n":"")+'" data-att="'+t.id+'|'+d.id+'" title="'+esc(d.topic||"")+'">'+esc(String(d.day).slice(5))+' '+(v===true?"&#10003;":v===false?"&#10007;":"")+'</button>'}).join("")+'</div>'}
+  h+='<div class="g2" style="margin-top:8px"><div><label>الدرجة (من 100)</label><input type="number" inputmode="numeric" data-sc="'+t.id+'" value="'+(t.score==null?"":t.score)+'"></div><div><label>ملاحظات</label><input data-nt="'+t.id+'" value="'+esc(t.notes||"")+'"></div></div>';
+  if(t.status==="passed"&&t.invite_code){
+    var L=sLink(t.invite_code),msg="مبروك يا "+t.full_name+"! نجحت في تدريب ايجينسي Apex. ده لينكك الخاص لتسجيل حسابك:\n"+L+"\n\nCongratulations "+t.full_name+"! You passed the Apex training. Here is your personal link to create your account:\n"+L;
+    h+='<div class="mu" style="margin-top:8px">'+(t.joined?'<span class="badge ok">سجّل حسابه &#10003;</span>':'لينكه الخاص (استخدام واحد):')+'</div>'+(t.joined?'':'<div class="link">'+esc(L)+'</div>')+
+       '<div class="acts">'+(t.joined?'':'<button class="b" data-copy="'+esc(L)+'">نسخ اللينك</button><a class="b g" target="_blank" rel="noopener" href="https://wa.me/'+waNum(t.phone)+'?text='+encodeURIComponent(msg)+'">ابعته واتساب</a>')+'<button class="b" data-savetr="'+t.id+'">حفظ الدرجة</button><button class="b d" data-deltr="'+t.id+'">مسح</button></div></div>';
+    return h;
+  }
+  if(S.grad===t.id){
+    h+='<label>يتوزّع على أنهي تيم ليدر؟</label><select id="gd_p"><option value="">اختار...</option>'+S.leaders.map(function(l){return'<option value="'+l.id+'">'+esc(l.full_name)+' ('+({team_leader:"TL",unit_manager:"UM",owner:"Owner"}[l.role]||l.role)+')</option>'}).join("")+'</select>'+
+       '<div class="acts"><button class="b p" data-dograd="'+t.id+'">تأكيد النجاح وطلّع اللينك</button><button class="b" data-cancelg="1">إلغاء</button></div></div>';
+    return h;
+  }
+  h+='<div class="acts"><button class="b p" data-grad="'+t.id+'">نجّحه</button><button class="b" data-savetr="'+t.id+'">حفظ الدرجة</button><button class="b d" data-setst="'+t.id+'|failed">رسّبه</button><button class="b" data-setst="'+t.id+'|dropped">انسحب</button><button class="b d" data-deltr="'+t.id+'">مسح</button></div></div>';
+  return h;
+}
+function trById(id){return S.tr.find(function(x){return x.id===id})}
+function val(sel){var e=document.querySelector(sel);return e?e.value:""}
+document.addEventListener("click",async function(e){
+  var b=e.target.closest("button,a[data-x]");if(!b||!b.dataset)return;var d=b.dataset;
+  if(d.back){await loadList();return}
+  if(d.newb){S.form={};draw();window.scrollTo(0,0);return}
+  if(d.cancelf){S.form=null;draw();return}
+  if(d.copy){copy(d.copy);return}
+  if(d.open){await openBatch(d.open);return}
+  if(d.editb){S.form=S.cur;draw();window.scrollTo(0,0);return}
+  if(d.saveb){
+    var f=S.form,r=await sb.rpc("save_batch",{p_id:f.id||null,p_name:$("fb_n").value,p_start:$("fb_s").value||null,p_end:$("fb_e").value||null,p_trainer:$("fb_t").value,p_capacity:parseInt($("fb_c").value,10)||15,p_open:f.id?f.is_open:true,p_notes:$("fb_o").value});
+    if(r.error){alert(r.error.message);return}
+    var keep=f.id;S.form=null;await loadList();if(keep)await openBatch(keep);return}
+  if(d.toggleopen){var c=S.cur;var r2=await sb.rpc("save_batch",{p_id:c.id,p_name:c.name,p_start:c.start_date,p_end:c.end_date,p_trainer:c.trainer||"",p_capacity:c.capacity,p_open:!c.is_open,p_notes:c.notes||""});if(r2.error){alert(r2.error.message);return}await loadList();await openBatch(c.id);return}
+  if(d.delb){if(!confirm("تمسح الدفعة بكل المتدربين فيها؟"))return;var r3=await sb.rpc("delete_batch",{p_id:S.cur.id});if(r3.error){alert(r3.error.message);return}await loadList();return}
+  if(d.addday){var dd=$("dy_d").value;if(!dd){alert("اختار اليوم");return}var r4=await sb.rpc("add_training_day",{p_batch:S.cur.id,p_day:dd,p_topic:$("dy_t").value});if(r4.error){alert(r4.error.message);return}await openBatch(S.cur.id);return}
+  if(d.delday){if(!confirm("تمسح اليوم وحضوره؟"))return;var r5=await sb.rpc("delete_training_day",{p_id:d.delday});if(r5.error){alert(r5.error.message);return}await openBatch(S.cur.id);return}
+  if(d.att){var pr=d.att.split("|"),t=trById(pr[0]),cur=t.att[pr[1]],nx=cur===undefined?true:(cur===true?false:null);
+    var r6=await sb.rpc("set_attendance",{p_trainee:pr[0],p_day:pr[1],p_present:nx});if(r6.error){alert(r6.error.message);return}
+    if(nx===null)delete t.att[pr[1]];else t.att[pr[1]]=nx;draw();return}
+  if(d.savetr||d.setst){var id=d.savetr||d.setst.split("|")[0],tt=trById(id),stt=d.setst?d.setst.split("|")[1]:tt.status,sc=val('[data-sc="'+id+'"]'),nt=val('[data-nt="'+id+'"]');
+    if(d.setst&&!confirm("متأكد؟"))return;
+    var r7=await sb.rpc("set_trainee",{p_id:id,p_status:stt,p_score:sc===""?null:parseInt(sc,10),p_notes:nt});if(r7.error){alert(r7.error.message);return}
+    await openBatch(S.cur.id);return}
+  if(d.deltr){if(!confirm("تمسح المتدرب؟"))return;var r8=await sb.rpc("delete_trainee",{p_id:d.deltr});if(r8.error){alert(r8.error.message);return}await openBatch(S.cur.id);return}
+  if(d.grad){S.grad=d.grad;draw();return}
+  if(d.cancelg){S.grad=null;draw();return}
+  if(d.dograd){var par=val("#gd_p");if(!par){alert("اختار التيم ليدر");return}
+    var sc2=val('[data-sc="'+d.dograd+'"]'),nt2=val('[data-nt="'+d.dograd+'"]');
+    var r9=await sb.rpc("graduate_trainee",{p_id:d.dograd,p_parent:par});if(r9.error){alert(r9.error.message);return}
+    if(sc2!==""||nt2){await sb.rpc("set_trainee",{p_id:d.dograd,p_status:"passed",p_score:sc2===""?null:parseInt(sc2,10),p_notes:nt2})}
+    await openBatch(S.cur.id);return}
+});
+boot();
+</script></body></html>
