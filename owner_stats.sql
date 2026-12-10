@@ -50,8 +50,8 @@ begin
                count(*) as applicants,
                count(*) filter (where a.status in ('interview','accepted','validated','hired')) as interviews,
                count(*) filter (where a.status = 'hired') as hired,
-               -- Fix: Using MAX(created_at) ensures it's an aggregate if needed by pg
-               round(avg(extract(day from (now() - MAX(a.created_at)))) filter (where a.status = 'hired'), 1) as avg_days_to_hire
+               -- Correct way to handle aggregate with group by
+               coalesce(round(avg(extract(day from (now() - a.created_at))) filter (where a.status = 'hired'), 1), 0) as avg_days_to_hire
         from public.applications a
         left join public.profiles p on p.id = a.recruiter_id
         where a.created_at >= since
