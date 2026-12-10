@@ -57,6 +57,9 @@ function jobId(o){var x=5381,i,k=(o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase();for
 function wrapTxt(c,t,x,y,w,lh,max){var words=String(t).split(/\s+/),line="",n=0;for(var i=0;i<words.length;i++){var tt=line?line+" "+words[i]:words[i];if(c.measureText(tt).width>w&&line){if(++n>=max){c.fillText(line.replace(/[;,.]?$/,"")+"…",x,y);return y+lh}c.fillText(line,x,y);y+=lh;line=words[i]}else line=tt}if(line){c.fillText(line,x,y);y+=lh}return y}
 
 var OFFERS=[],SLOTS=[],SHIFT=0;
+function pkey(){return"apexAdsPick:"+($("dt").value||ymd(new Date()))}
+function getPicks(){try{return JSON.parse(localStorage.getItem(pkey())||"{}")}catch(e){return{}}}
+function setPick(id,v){var p=getPicks();if(v)p[id]=v;else delete p[id];try{localStorage.setItem(pkey(),JSON.stringify(p))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var F='"Cairo","IBM Plex Sans Arabic","Segoe UI",Arial,sans-serif';
@@ -154,14 +157,14 @@ function build(){
   if(!OFFERS.length){$("app").innerHTML='<div class="empty">مفيش أوفرات Active في الشيت دلوقتي.</div>';return}
   SLOTS=plan.map(function(p,k){
     var s={time:p[0],type:p[1],id:"s"+k};
-    if(p[1]==="offer"||p[1]==="story"){s.o=offs[oi++%offs.length];s.cap=capOf(s.o,mode);s.ad=adCopy(s.o)}
+    if(p[1]==="offer"||p[1]==="story"){s.o=offs[oi++%offs.length];var pk=getPicks()[s.id];s.pick=pk||"";if(pk){var f=OFFERS.filter(function(x){return jobId(x)===pk})[0];if(f)s.o=f;else s.pick=""}s.cap=capOf(s.o,mode);s.ad=adCopy(s.o)}
     else if(p[1]==="tip"){s.t=TIPS[ti++%TIPS.length];s.cap=capTip(s.t,mode)}
     else{s.list=offs.slice(0,5);s.cap=capRound(s.list,mode)}
     return s});
   var h="";SLOTS.forEach(function(s){
     var lab={offer:"بوست وظيفة",story:"ستوري وظيفة",tip:"نصيحة",round:"وظايف الأسبوع"}[s.type];
     h+='<div class="card"><div class="slot"><span class="tm">'+s.time+'</span><span class="tag">'+lab+'</span>'+(s.o?'<span class="tag">'+esc(s.o.c)+'</span>':'')+'</div>'+
-      '<img class="pv'+(s.type==="story"?" st":"")+'" id="im_'+s.id+'" alt="'+lab+'">'+
+      (s.o?'<div class="slot"><label class="mu" for="pk_'+s.id+'">الأوفر:</label><select data-pk="'+s.id+'" id="pk_'+s.id+'" style="flex:1;min-width:0"><option value="">تلقائي</option>'+OFFERS.map(function(x){var j=jobId(x);return'<option value="'+j+'"'+(s.pick===j?' selected':'')+'>'+esc(x.c+" - "+x.t+(shown(x.loc)?" ("+x.loc+")":""))+'</option>'}).join("")+'</select></div>':'')+'<img class="pv'+(s.type==="story"?" st":"")+'" id="im_'+s.id+'" alt="'+lab+'">'+
       '<div class="lbl">الكابشن</div><textarea id="cp_'+s.id+'">'+esc(s.cap)+'</textarea>'+
       '<div class="acts"><button class="b p" data-dl="'+s.id+'">&#11015;&#65039; حمّل الصورة</button><button class="b" data-sh="'+s.id+'">&#128228; شارك</button><button class="b" data-cc="'+s.id+'">&#128203; انسخ الكابشن</button>'+(s.o?'<button class="b" data-cl="'+s.id+'">&#128279; انسخ اللينك</button>':'')+'</div>'+
       (s.ad?'<details><summary>نص إعلان مدفوع (Boost / Ads Manager)</summary><div class="lbl">Primary text</div><div class="ad">'+esc(s.ad.p)+'</div><div class="lbl">Headline (حد أقصى 40 حرف)</div><div class="ad">'+esc(s.ad.h)+'</div><div class="lbl">Description</div><div class="ad">'+esc(s.ad.d)+'</div><div class="lbl">زرار / لينك</div><div class="ad">'+esc(s.ad.cta)+'\n'+esc(s.ad.url)+'</div></details>':'')+'</div>'});
@@ -182,6 +185,7 @@ document.addEventListener("click",function(e){
   if(d.cc){copyT($("cp_"+d.cc).value);return}
   if(d.cl){copyT(link(slotOf(d.cl).o));return}
 });
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.pk){setPick(t.dataset.pk,t.value);var y=window.scrollY;build();window.scrollTo(0,y)}});
 $("dt").value=ymd(new Date());
 $("dt").onchange=function(){SHIFT=0;build()};$("cl").onchange=build;$("reroll").onclick=function(){SHIFT++;build()};
 function load(){
