@@ -75,19 +75,32 @@ var TITLES=[
  {k:"streak_king",i:"🔥",ar:"النار",en:"The Flame",hw:"7 أيام نشاط متتالية آخر أسبوع"}
 ];
 var ME=null,PROG=null,RULES={};
+function canEval(){return ME&&ME.data&&["owner","admin"].indexOf(ME.data.role)>-1}
 async function boot(){
   var s=await sb.auth.getSession();
   if(!s.data.session){$("app").innerHTML='<div class="empty">سجّل دخول من صفحة التيم الأول.<br><br><a class="lk" href="team.html">فتح صفحة التيم</a></div>';return}
   ME=await sb.from("profiles").select("id,full_name,role").eq("id",s.data.session.user.id).single();
   if(ME.error||!ME.data){$("app").innerHTML='<div class="empty">الحساب مش متسجل في السيستم.</div>';return}
+  await refresh();
+}
+async function refresh(){
   var j=await Promise.all([
     sb.rpc("my_progress"),
     sb.from("level_rules").select("key,target,period_days")
   ]);
   PROG=j[0].error?null:j[0].data;
-  (j[1].data||[]).forEach(function(r){RULES[r.key]=r});
+  RULES={};(j[1].data||[]).forEach(function(r){RULES[r.key]=r});
   draw();
 }
+document.addEventListener("click",async function(e){
+  var b=e.target.closest("[data-eval]");if(!b||!canEval())return;
+  b.disabled=true;b.textContent="جارى التقييم...";
+  var r=await sb.rpc("recompute_levels");
+  b.disabled=false;b.textContent="قيّم دلوقتي";
+  if(r.error){alert(r.error.message);return}
+  await refresh();
+  alert("اتقيّم "+(r.data||0)+" إنجاز جديد ✅");
+});
 function hwTxt(h){
   if(!h)return"";
   return h.replace(/{(\w+)}/g,function(m,k){
@@ -99,7 +112,8 @@ function draw(){
   var got={};(PROG&&PROG.badges||[]).forEach(function(b){got[b.id]=1});
   var ttl=PROG?PROG.titles:{};
   var total=0,have=0;
-  var h='<div class="sum"><div class="sc" style="--c:var(--acc)"><small>الشارات عندي</small><b>'+((PROG&&PROG.badges||[]).length)+' / '+SECTIONS.reduce(function(s,x){return s+x.items.length},0)+'</b></div>'+
+  var h=(canEval()?'<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="b p" data-eval="1">قيّم دلوقتي ⚙️</button></div>':'')+
+'<div class="sum"><div class="sc" style="--c:var(--acc)"><small>الشارات عندي</small><b>'+((PROG&&PROG.badges||[]).length)+' / '+SECTIONS.reduce(function(s,x){return s+x.items.length},0)+'</b></div>'+
     '<div class="sc" style="--c:var(--ok)"><small>الألقاب الحية دلوقتي</small><b>'+Object.keys(ttl).filter(function(k){return ttl[k]}).length+' / '+TITLES.length+'</b></div>'+
     '<div class="sc" style="--c:var(--ok)"><small>نقاطي الشهر</small><b>'+(PROG?PROG.points:0)+'</b></div></div>';
   h+='<div class="how"><b>إزاي تاخد الإنجاز؟</b> كل حاجة بتتحسب من الداتا الحقيقية (تقديمات + تعيينات + فترة الضمان) من غير إدخال يدوي. الشارات بيتم منحها تلقائياً مع كل تعيين جديد، والأونر يقدر يغيّر الأرقام من شاشة <b>العمليات ← الترقيات</b>. ما فيش تنزيل — التنزيل قرار يدوي من الأونر بس.</div>';
