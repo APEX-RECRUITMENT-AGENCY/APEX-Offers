@@ -24,7 +24,7 @@ function rl(r){return (RI[r]||"")+" "+(T("ro")[r]||r)}
 var ST=["new","contacted","interview","accepted","awaiting_client","validated","hired","rejected","no_answer"];
 var RANK={owner:0,admin:1,unit_manager:2,team_leader:3,senior_recruiter:4,recruiter:5};
 var INV={owner:["admin","unit_manager","team_leader","senior_recruiter","recruiter"],admin:["unit_manager","team_leader","senior_recruiter","recruiter"],unit_manager:["team_leader","senior_recruiter","recruiter"],team_leader:["senior_recruiter","recruiter"],senior_recruiter:["recruiter"],recruiter:[]};
-var S={session:null,me:null,team:[],apps:[],invites:[],notifs:[],anns:[],vq:[],pq:[],pf:"pending",vf:"pending",tab:"apps",filter:"",q:"",msg:"",cand:null,rf:""};
+var S={session:null,me:null,team:[],apps:[],invites:[],notifs:[],anns:[],vq:[],pq:[],pf:"pending",vf:"pending",tab:"apps",filter:"",q:"",msg:"",cand:null,rf:"",cp:{token:null,rows:[],err:null,busy:false}};
 var urlCode=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
 var $=function(i){return document.getElementById(i)};
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
