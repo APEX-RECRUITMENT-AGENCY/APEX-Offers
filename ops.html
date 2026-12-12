@@ -176,9 +176,10 @@ async function loadClients(){S.clients=err(await sb.rpc("clients_report"))||[]}
 async function loadQs(){S.qs=err(await sb.rpc("ai_questions_report"))||[];S.qn=S.qs.filter(function(q){return q.escalated&&!q.handled}).length;$("tabs").innerHTML=tabsHTML()}
 async function loadTpl(){var t=err(await sb.from("msg_templates").select("*").order("sort"));S.tpl=t||[]}
 async function loadPromo(){
-  var pr=await sb.rpc("promo_read");
-  if(pr.data){S.promo.rules=pr.data.rules||[];S.promo.log=pr.data.log||[];S.promo.challs=pr.data.challs||[];S.promo.team=pr.data.team||[]}
-  else{S.promo.rules=err(await sb.from("level_rules").select("*"))||[];S.promo.log=err(await sb.from("promotions_log").select("*").order("at",{ascending:false}).limit(50))||[];S.promo.challs=err(await sb.from("weekly_challenges").select("*").order("week_start",{ascending:false}).limit(10))||[];S.promo.team=err(await sb.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"))||[]}
+  S.promo.rules=await sb.from("level_rules").select("*");S.promo.rules=S.promo.rules.error?[]:S.promo.rules.data;
+  S.promo.log=await sb.from("promotions_log").select("*").order("at",{ascending:false}).limit(50);S.promo.log=S.promo.log.error?[]:S.promo.log.data;
+  S.promo.challs=await sb.from("weekly_challenges").select("*").order("week_start",{ascending:false}).limit(10);S.promo.challs=S.promo.challs.error?[]:S.promo.challs.data;
+  S.promo.team=await sb.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name");S.promo.team=S.promo.team.error?[]:S.promo.team.data;
   var s=await sb.rpc("team_season_status");S.promo.season=s.error?null:s.data;
 }
 /* ---------- promotions (levels, badges, weekly challenge, approvals) ---------- */
