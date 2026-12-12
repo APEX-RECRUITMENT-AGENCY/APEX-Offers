@@ -6,6 +6,7 @@ async function homeLoad(){
   jobs.push(sb.rpc("followups").then(function(r){HM.fu=r.error?[]:(r.data||[])}));
   jobs.push(sb.rpc("goals_report",{p_month:mo}).then(function(r){var l=r.error?[]:(r.data||[]);HM.goal=l.find(function(x){return x.user_id===S.me.id})||null;HM.team=l.length?{target:l.reduce(function(s,x){return s+(x.target||0)},0),hires:l.reduce(function(s,x){return s+(x.hires||0)},0)}:null}));
   if(isBoss()||S.me.role==="team_leader"||S.me.role==="unit_manager")jobs.push(sb.rpc("daily_report",{p_day:td}).then(function(r){HM.day=r.error?null:r.data}));
+  if(!isBoss())jobs.push(sb.rpc("my_progress").then(function(r){PROG=r.error?null:r.data}));
   if(isBoss()){
     jobs.push(sb.rpc("hire_reviews_report").then(function(r){CL.rev=r.error?null:r.data}));
     jobs.push(sb.rpc("open_questions_count").then(function(r){HM.q=r.error?0:(r.data||0)}));
@@ -54,6 +55,7 @@ function homeRender(){
   var stuck=S.apps.filter(function(a){return a.status==="new"&&now-new Date(a.created_at)>864e5}),newToday=S.apps.filter(function(a){return hmDay(a.created_at)===td});
   var nm={};S.team.forEach(function(p){nm[p.id]=p.full_name});
   if(rec){
+    if(typeof progCard==="function"&&PROG)h+=progCard();
     h+=fuCard();
     h+=hmTiles([hmBox(newApps.length,ar?"جداد ليك":"New for you","apps","#4da3ff"),hmBox(iv.length,ar?"إنترفيو النهاردة":"Interviews today","","#b57bff"),hmBox(mine.filter(function(a){return a.status==="contacted"}).length,ar?"مستني رد":"Awaiting reply","","#f5b942")]);
     h+=goalCard(HM.goal,ar?"هدف الشهر":"Monthly goal")+voiceCard()+callNow()+ivCard()+rateCard();
