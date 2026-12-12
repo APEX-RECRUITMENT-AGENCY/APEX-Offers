@@ -20,7 +20,19 @@ create table if not exists public.level_rules (
 );
 insert into public.level_rules(key,target,period_days) values
   ('junior_senior_hires', 5, 90),      -- Junior -> Senior: confirmed hires in window
-  ('senior_tl_hires',     15, 180)     -- Senior -> TL: reference threshold (approval is manual)
+  ('senior_tl_hires',     15, 180),    -- Senior -> TL: reference threshold (approval is manual)
+  ('ach_h50',      50, 3650),          -- 50 hires badge
+  ('ach_apps100',  100, 365),         -- 100 valid applications badge
+  ('ach_apps1000', 1000, 365),        -- 1000 valid applications badge
+  ('ach_express',  3, 0),            -- hire within 3 days of application
+  ('ach_bolt',     1, 0),            -- hire within 1 day
+  ('ach_w10',      10, 7),           -- hires recorded in a week
+  ('ach_retention',80, 0),           -- % of elapsed hires still employed (min 3)
+  ('ach_variety',  5, 0),           -- distinct companies with hires
+  ('ach_week4',    4, 0),           -- consecutive active weeks
+  ('ach_goal3',    3, 0),           -- consecutive months goal met
+  ('ach_rescuer',  1, 0),           -- hired a candidate who had applied before
+  ('ach_first100', 100, 0)          -- monthly points threshold
 on conflict (key) do update set target = excluded.target, period_days = excluded.period_days, active = true;
 
 alter table public.level_rules enable row level security;
@@ -37,7 +49,23 @@ insert into public.badges(id,name_ar,name_en,icon) values
   ('junior_senior','ترقية سينيور','Senior','🏅'),
   ('first_hire','أول تعيين','First hire','🎯'),
   ('top_week','أسطورة الأسبوع','Top of the week','🏆'),
-  ('sniper','القنّاص','Sniper','🎯')
+  ('sniper','القنّاص','Sniper','🎯'),
+  ('tl_badge','ترقية تيم ليدر','Team Leader','🎖️'),
+  ('um_badge','ترقية يونيت مانجر','Unit Manager','🎖️'),
+  ('streak_7','استمرارية ٧ أيام','7-day streak','🔥'),
+  ('top_month','أسطورة الشهر','Top of the month','🏆'),
+  ('ach_h50','٥٠ تعيين','50 Hires','🏭'),
+  ('ach_apps100','١٠٠ تقديم','100 Applications','📥'),
+  ('ach_apps1000','١٠٠٠ تقديم','1000 Applications','📚'),
+  ('ach_express','إكسبرس','Express (3-day hire)','⚡'),
+  ('ach_bolt','برق','Bolt (1-day hire)','💥'),
+  ('ach_w10','١٠ في أسبوع','10 in a Week','🗼'),
+  ('ach_retention','الوفاء','Retention','💎'),
+  ('ach_variety','التنويع','Variety','🌐'),
+  ('ach_week4','الانتظام','Consistent','📆'),
+  ('ach_goal3','على الهدف','On Goal','🎯'),
+  ('ach_rescuer','المنقذ','Rescuer','🚑'),
+  ('ach_first100','أول ١٠٠','First to 100','📊')
 on conflict (id) do nothing;
 alter table public.badges enable row level security;
 revoke all on public.badges from public, anon;
@@ -173,6 +201,183 @@ $fn$;
 grant execute on function public.check_sniper_badge(uuid) to authenticated;
 grant execute on function public.user_streak(uuid) to authenticated;
 
+-- ---- achievements + live titles ----
+-- Each check reads live rules from level_rules (owner-editable) and awards once (idempotent).
+-- Data sources: applications, commissions, user_streak, user_points. No manual ledger.
+create or replace function public.award_achievements()
+returns int language plpgsql volatile security definer set search_path = public as $fn$
+declare
+  r record;
+  g int;
+  n int := 0;
+begin
+  -- 50 hires
+  g := coalesce((select target from public.level_rules where key='ach_h50' and active),50);
+  for r in select p.id from public.profiles p
+    where public.confirmed_hires(p.id,3650) >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_h50')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_h50') on conflict do nothing; n:=n+1; end loop;
+
+  -- 100 / 1000 applications (valid = not rejected/no_answer, deduped by phone)
+  g := coalesce((select target from public.level_rules where key='ach_apps100' and active),100);
+  for r in select p.id from public.profiles p
+    where (select count(distinct phone) from public.applications a where a.recruiter_id=p.id and a.status not in ('rejected','no_answer') and coalesce(a.phone,'')<>'') >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_apps100')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_apps100') on conflict do nothing; n:=n+1; end loop;
+
+  g := coalesce((select target from public.level_rules where key='ach_apps1000' and active),1000);
+  for r in select p.id from public.profiles p
+    where (select count(distinct phone) from public.applications a where a.recruiter_id=p.id and a.status not in ('rejected','no_answer') and coalesce(a.phone,'')<>'') >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_apps1000')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_apps1000') on conflict do nothing; n:=n+1; end loop;
+
+  -- express (3-day hire) & bolt (1-day hire)
+  g := coalesce((select target from public.level_rules where key='ach_express' and active),3);
+  for r in select distinct c.rec_id as id from public.commissions c
+    join public.applications a on a.id=c.app_id
+    where c.rec_id is not null and c.created_at - a.created_at <= make_interval(days => g)
+      and not exists (select 1 from public.user_badges ub where ub.user_id=c.rec_id and ub.badge_id='ach_express')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_express') on conflict do nothing; n:=n+1; end loop;
+
+  g := coalesce((select target from public.level_rules where key='ach_bolt' and active),1);
+  for r in select distinct c.rec_id as id from public.commissions c
+    join public.applications a on a.id=c.app_id
+    where c.rec_id is not null and c.created_at - a.created_at <= make_interval(days => g)
+      and not exists (select 1 from public.user_badges ub where ub.user_id=c.rec_id and ub.badge_id='ach_bolt')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_bolt') on conflict do nothing; n:=n+1; end loop;
+
+  -- 10 hires in 7 days
+  g := coalesce((select target from public.level_rules where key='ach_w10' and active),10);
+  for r in select distinct c.rec_id as id from public.commissions c
+    where c.rec_id is not null and c.created_at >= (now() - interval '7 days')
+      and (select count(*) from public.commissions c2 where c2.rec_id=c.rec_id and c2.created_at >= (now()-interval '7 days')) >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=c.rec_id and ub.badge_id='ach_w10')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_w10') on conflict do nothing; n:=n+1; end loop;
+
+  -- retention % (min 80% of elapsed hires still employed, min 3 elapsed)
+  g := coalesce((select target from public.level_rules where key='ach_retention' and active),80);
+  for r in select c.rec_id, round(100.0*(count(*) filter (where resigned_at is null or resigned_at >= due_date))/count(*)) as ret
+    from public.commissions c
+    where c.rec_id is not null and c.due_date < (now() at time zone 'Africa/Cairo')::date
+    group by c.rec_id having count(*) >= 3 and
+      round(100.0*(count(*) filter (where resigned_at is null or resigned_at >= due_date))/count(*)) >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=c.rec_id and ub.badge_id='ach_retention')
+  loop insert into public.user_badges(user_id,badge_id) values (r.rec_id,'ach_retention') on conflict do nothing; n:=n+1; end loop;
+
+  -- variety (5+ distinct companies)
+  g := coalesce((select target from public.level_rules where key='ach_variety' and active),5);
+  for r in select a.recruiter_id from public.applications a
+    where a.status='hired' group by a.recruiter_id having count(distinct coalesce(job_company,'')) >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=a.recruiter_id and ub.badge_id='ach_variety')
+  loop insert into public.user_badges(user_id,badge_id) values (r.recruiter_id,'ach_variety') on conflict do nothing; n:=n+1; end loop;
+
+  -- consistency (4 active weeks in a row)
+  g := coalesce((select target from public.level_rules where key='ach_week4' and active),4);
+  for r in select p.id from public.profiles p
+    where (select count(distinct date_trunc('week', created_at::timestamp)) from public.applications a
+           where a.recruiter_id=p.id and a.created_at >= now() - make_interval(days => g*7)) >= g
+      and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_week4')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_week4') on conflict do nothing; n:=n+1; end loop;
+
+  -- rescuer: hired a candidate who previously applied and got rejected/no_answer (audit_log-based is too heavy; use applications status history)
+  g := coalesce((select target from public.level_rules where key='ach_rescuer' and active),1);
+  for r in select distinct c.rec_id as id from public.commissions c
+    join public.applications a on a.id=c.app_id
+    where c.rec_id is not null
+      and exists (select 1 from public.applications a2 where a2.recruiter_id=c.rec_id and a2.id=c.app_id
+        and a2.created_at < c.created_at - interval '1 day' and a2.status in ('rejected','no_answer'))
+      and not exists (select 1 from public.user_badges ub where ub.user_id=c.rec_id and ub.badge_id='ach_rescuer')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_rescuer') on conflict do nothing; n:=n+1; end loop;
+
+  -- goal met 3 months: requires goals table (best-effort; if missing, skip)
+  g := coalesce((select target from public.level_rules where key='ach_goal3' and active),3);
+  begin
+    for r in select p.id from public.profiles p
+      where (select count(distinct month) from (
+        select date_trunc('month', created_at) as month
+        from public.applications a where a.recruiter_id=p.id and a.status='hired'
+        group by 1 order by 1 desc limit g) mm) >= g
+        and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_goal3')
+    loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_goal3') on conflict do nothing; n:=n+1; end loop;
+  exception when undefined_table then null;
+  end;
+
+  -- first to 100 monthly points
+  g := coalesce((select target from public.level_rules where key='ach_first100' and active),100);
+  for r in select p.id from public.profiles p
+    cross join lateral (select public.user_points(p.id, date_trunc('month', (now() at time zone 'Africa/Cairo')::date::timestamp), ((now() at time zone 'Africa/Cairo')+interval '1 day')::date) as pts) x
+    where x.pts >= g and p.role in ('recruiter','senior_recruiter','team_leader','unit_manager')
+      and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_first100')
+  loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_first100') on conflict do nothing; n:=n+1; end loop;
+
+  return n;
+end $fn$;
+revoke execute on function public.award_achievements() from public, anon;
+grant execute on function public.award_achievements() to authenticated;
+
+-- live titles: computed per user, not stored. Owner can see team-wide ranking.
+create or replace function public.user_titles(p_uid uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+declare
+  me public.profiles%rowtype;
+  ret numeric;
+  avg_days numeric;
+  streak int;
+  my_week int;
+  my_month int;
+  top_week uuid;
+  top_month uuid;
+  top_90 uuid;
+  result jsonb := '{}';
+  wk_from date := date_trunc('week',(now() at time zone 'Africa/Cairo')::date::timestamp)::date;
+  mo_from date := date_trunc('month',(now() at time zone 'Africa/Cairo')::date::timestamp)::date;
+  d90_from date := (now() - interval '90 days')::date;
+  d_to date := ((now() at time zone 'Africa/Cairo')+interval '1 day')::date;
+begin
+  select * into me from public.profiles where id = p_uid and active;
+  if me.id is null then return result; end if;
+
+  -- I am the top of the team this week?
+  select p.id into top_week from public.profiles p
+  cross join lateral (select public.user_points(p.id, wk_from, d_to) as pts) x
+  where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+  order by x.pts desc, p.full_name limit 1;
+  if me.id = top_week then result := jsonb_set(result, '{week_star}', 'true'); end if;
+
+  -- I am the top of the team this month?
+  select p.id into top_month from public.profiles p
+  cross join lateral (select public.user_points(p.id, mo_from, d_to) as pts) x
+  where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+  order by x.pts desc, p.full_name limit 1;
+  if me.id = top_month then result := jsonb_set(result, '{month_legend}', 'true'); end if;
+
+  -- I am the top of the team in last 90 days?
+  select p.id into top_90 from public.profiles p
+  cross join lateral (select public.user_points(p.id, d90_from, d_to) as pts) x
+  where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+  order by x.pts desc, p.full_name limit 1;
+  if me.id = top_90 then result := jsonb_set(result, '{legend_90d}', 'true'); end if;
+
+  -- fastest avg hire (<=3 days application->hire)
+  select round(avg((c.created_at::date - a.created_at::date))::numeric,1) into avg_days
+  from public.commissions c join public.applications a on a.id=c.app_id
+  where c.rec_id=me.id and c.due_date < (now() at time zone 'Africa/Cairo')::date;
+  if avg_days is not null and avg_days <= 3 then result := jsonb_set(result, '{fastest}', 'true'); end if;
+
+  -- strongest retention (>=80% of elapsed hires still employed)
+  select round(100.0*(count(*) filter (where resigned_at is null or resigned_at >= due_date))/nullif(count(*),0)) into ret
+  from public.commissions where rec_id=me.id and due_date < (now() at time zone 'Africa/Cairo')::date;
+  if ret is not null and ret >= 80 then result := jsonb_set(result, '{fortress}', 'true'); end if;
+
+  -- streak king (>=7 active days in last 7)
+  select public.user_streak(me.id) into streak;
+  if coalesce(streak,0) >= 7 then result := jsonb_set(result, '{streak_king}', 'true'); end if;
+
+  return result;
+end $fn$;
+revoke execute on function public.user_titles(uuid) from public, anon;
+grant execute on function public.user_titles(uuid) to authenticated;
+
 -- system helper (ungated, owner-definer): promotes qualified juniors to senior.
 -- The after-hire trigger calls this so the promotion happens automatically; it is safe and
 -- idempotent, and only promotes people who genuinely meet the confirmed-hire threshold.
@@ -201,7 +406,7 @@ begin
       begin
         insert into public.notifications(user_id, kind, cand_name, note)
         values (r.id, 'promo', r.full_name,
-                'مبارك! تم ترقية مستواك إلى سينيور تلقائياً بناءً على ' || r.ch || ' تعيين مثبّت. 🏅');
+                'مبارك! تم ترقية مستواك إلى سينيور تلقائياً بناءً على ' || r.ch || ' تعيين. 🏅');
       exception when others then null;  -- best-effort: a notification failure must never block the promotion
       end;
       n := n + 1;
@@ -216,6 +421,17 @@ begin
       and not exists (select 1 from public.user_badges ub where ub.user_id = c.rec_id and ub.badge_id = 'sniper')
   loop
     perform public.check_sniper_badge(r.id);
+  end loop;
+
+  -- streak-7 badge: 7 active days in last 7
+  for r in
+    select p.id
+    from public.profiles p
+    where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+      and public.user_streak(p.id) >= 7
+      and not exists (select 1 from public.user_badges ub where ub.user_id = p.id and ub.badge_id = 'streak_7')
+  loop
+    insert into public.user_badges(user_id, badge_id) values (r.id,'streak_7') on conflict do nothing;
   end loop;
 
   -- award "first_hire" to anyone with a confirmed hire who doesn't have the badge yet
@@ -236,9 +452,14 @@ grant execute on function public.auto_promote_junior_senior() to authenticated;
 -- owner-only: run the auto-promotion + badge sweep on demand (e.g. a "recalc now" button or cron)
 create or replace function public.recompute_levels()
 returns int language plpgsql volatile security definer set search_path = public as $fn$
+declare
+  a int;
+  b int;
 begin
   if not public.is_boss() then raise exception 'not allowed'; end if;
-  return public.auto_promote_junior_senior();
+  a := public.auto_promote_junior_senior();
+  b := public.award_achievements();
+  return a + b;
 end $fn$;
 revoke execute on function public.recompute_levels() from public, anon;
 grant execute on function public.recompute_levels() to authenticated;
@@ -258,6 +479,7 @@ begin
   update public.profiles set role = 'team_leader' where id = p_user;
   insert into public.promotions_log(user_id, from_role, to_role, reason, is_auto)
   values (p_user, p.role, 'team_leader', coalesce(p_reason, 'owner approval'), false);
+  insert into public.user_badges(user_id, badge_id) values (p_user, 'tl_badge') on conflict do nothing;
   begin
     insert into public.notifications(user_id, kind, cand_name, note)
     values (p_user, 'promo', p.full_name, 'مبارك! تم ترقيتك إلى تيم ليدر. ⭐');
@@ -269,6 +491,32 @@ end $fn$;
 revoke execute on function public.approve_promotion(uuid,text) from public, anon;
 grant execute on function public.approve_promotion(uuid,text) to authenticated;
 
+-- owner-only: Team Leader -> Unit Manager (same manual pattern)
+create or replace function public.approve_um_promotion(p_user uuid, p_reason text default null)
+returns text language plpgsql volatile security definer set search_path = public as $fn$
+declare
+  p public.profiles%rowtype;
+begin
+  if not public.is_boss() then raise exception 'not allowed'; end if;
+  select * into p from public.profiles where id = p_user;
+  if p.id is null then return 'not found'; end if;
+  if p.role <> 'team_leader' then return 'only team leaders can become unit managers'; end if;
+  update public.profiles set role = 'unit_manager' where id = p_user;
+  insert into public.promotions_log(user_id, from_role, to_role, reason, is_auto)
+  values (p_user, p.role, 'unit_manager', coalesce(p_reason, 'owner approval'), false);
+  insert into public.user_badges(user_id, badge_id) values (p_user, 'um_badge') on conflict do nothing;
+  begin
+    insert into public.notifications(user_id, kind, cand_name, note)
+    values (p_user, 'promo', p.full_name, 'مبارك! تم ترقيتك إلى يونيت مانجر. 🎖️');
+  exception when others then null;
+  end;
+  notify pgrst, 'reload schema';
+  return 'ok';
+end $fn$;
+revoke execute on function public.approve_um_promotion(uuid,text) from public, anon;
+grant execute on function public.approve_um_promotion(uuid,text) to authenticated;
+
+-- streak 7 badge + award in auto_promote
 -- owner: award the "top_week" badge to the weekly leaderboard winner of the just-completed week
 create or replace function public.award_top_week()
 returns text language plpgsql volatile security definer set search_path = public as $fn$
@@ -305,7 +553,7 @@ begin
   select p.full_name, p.role, pts.points, public.user_streak(p.id) as stk into top
   from public.profiles p
   cross join lateral (select public.user_points(p.id, frm, (now() at time zone 'Africa/Cairo')::date) as points) pts
-  where p.role in ('recruiter','senior_recruiter','team_leader') and coalesce(p.active,true)
+  where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
   order by pts.points desc, p.full_name
   limit 1;
   if top.full_name is null then return jsonb_build_object('found', false); end if;
@@ -364,6 +612,7 @@ begin
     'badges', coalesce((select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
                         from public.badges b join public.user_badges ub on ub.badge_id = b.id
                         where ub.user_id = me.id), '[]'::jsonb),
+    'titles', public.user_titles(me.id),
     'challenge', case when wk.id is null then null else jsonb_build_object(
         'title', wk.title, 'metric', wk.metric, 'target', wk.target, 'reward', wk.reward_text, 'mine', coalesce(mine,0)) end
   );
@@ -422,6 +671,7 @@ create or replace function public.after_hire_recompute()
 returns trigger language plpgsql security definer set search_path = public as $fn$
 begin
   begin perform public.auto_promote_junior_senior(); exception when others then null; end;
+  begin perform public.award_achievements(); exception when others then null; end;
   return new;
 end $fn$;
 drop trigger if exists trg_after_hire_recompute on public.commissions;

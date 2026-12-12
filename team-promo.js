@@ -2,6 +2,7 @@
 var LB={data:null,period:"week",busy:false,seen:{}};
 var PROG=null;
 function LB_METRIC_LABELS(){var ar=lang==="ar";return{most_applications:ar?"أكتر تقديمات":"Most applications",fastest_reply:ar?"أسرع رد":"Fastest reply",most_interviews:ar?"أكتر إنترفيوهات حضروا":"Most interviews attended"}}
+function LB_TITLE_LABELS(){var ar=lang==="ar";return{week_star:ar?"🌟 نجم الأسبوع":"🌟 Star of the week",month_legend:ar?"🏆 أسطورة الشهر":"🏆 Legend of the month",legend_90d:ar?"👑 الأسطورة":"👑 The Legend",fastest:ar?"⚡ الأسرع":"⚡ Fastest",fortress:ar?"🛡️ الحصن":"🛡️ The Fortress",streak_king:ar?"🔥 النار":"🔥 The Flame"}}
 
 async function lbLoad(period){
   if(LB.busy)return;LB.busy=true;LB.period=period||LB.period;
@@ -36,11 +37,14 @@ function progCard(){
   var ar=lang==="ar",ML=LB_METRIC_LABELS();
   var need=p.senior_target>0?Math.max(0,p.senior_target-(p.confirmed_90d||0)):0;
   var pct=p.senior_target?Math.min(100,Math.round(100*(p.confirmed_90d||0)/p.senior_target)):0;
-  var lvl=p.level==="senior_recruiter"?(ar?"سينيور":"Senior"):p.level==="team_leader"?(ar?"تيم ليدر":"Team leader"):(ar?"جونيور":"Junior");
+  var lvl=p.level==="senior_recruiter"?(ar?"سينيور":"Senior"):p.level==="team_leader"?(ar?"تيم ليدر":"Team leader"):p.level==="unit_manager"?(ar?"يونيت مانجر":"Unit manager"):(ar?"جونيور":"Junior");
+  var TITLES=LB_TITLE_LABELS(),tt=[];
+  if(p.titles)for(var tk in p.titles){if(p.titles[tk]&&TITLES[tk])tt.push(TITLES[tk])}
   var h='<div class="card"><div class="row"><span class="name" style="flex:1">'+(ar?"تقدّمي":"My progress")+'</span><span class="badge">'+lvl+'</span></div>';
-  h+='<div class="mute" style="margin-top:4px">'+(ar?"نقاطي الشهر ده: ":"My points this month: ")+(p.points||0)+' · '+(ar?"تعيينات مثبتة (90 يوم): ":"Confirmed hires (90d): ")+'<b>'+(p.confirmed_90d||0)+'</b>'+(ar?' · 🔥 استمرارية: <b>'+(p.streak_days||0)+'</b> يوم':(' · 🔥 Streak: <b>'+(p.streak_days||0)+'</b> days'))+'</div>';
+  if(tt.length)h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">'+tt.map(function(t){return'<span class="badge" style="border-color:var(--acc)">'+t+'</span>'}).join("")+'</div>';
+  h+='<div class="mute" style="margin-top:4px">'+(ar?"نقاطي الشهر ده: ":"My points this month: ")+(p.points||0)+' · '+(ar?"تعيينات (90 يوم): ":"Hires (90d): ")+'<b>'+(p.confirmed_90d||0)+'</b>'+(ar?' · 🔥 استمرارية: <b>'+(p.streak_days||0)+'</b> يوم':(' · 🔥 Streak: <b>'+(p.streak_days||0)+'</b> days'))+'</div>';
   h+='<div style="height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:'+pct+'%;height:100%;background:linear-gradient(90deg,#a50f0f,#f02a2a)"></div></div>';
-  h+='<div class="mute" style="margin-top:4px">'+(need>0?(ar?"فاضل "+need+" تعيين مثبّت للترقية لسينيور":"Need "+need+" more confirmed hires for Senior"):(ar?"وصلت شرط الترقية لسينيور ✅":"You meet the Senior threshold ✅"))+'</div>';
+  h+='<div class="mute" style="margin-top:4px">'+(need>0?(ar?"فاضل "+need+" تعيين للترقية لسينيور":"Need "+need+" more hires for Senior"):(ar?"وصلت شرط الترقية لسينيور ✅":"You meet the Senior threshold ✅"))+'</div>';
   if(p.badges&&p.badges.length)h+='<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">'+p.badges.map(function(b){return'<span class="badge" title="'+esc(b.en)+'">'+esc(b.icon||"")+" "+esc(ar?b.ar:b.en)+'</span>'}).join("")+'</div>';
   if(p.challenge)h+='<div class="row" style="justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><span class="mute">&#127942; '+(ar?"تحدي الأسبوع":"Weekly challenge")+': '+esc(p.challenge.title||ML[p.challenge.metric])+'</span><span>'+(p.challenge.mine||0)+'/'+(p.challenge.target||0)+'</span></div>';
   h+='</div>';
