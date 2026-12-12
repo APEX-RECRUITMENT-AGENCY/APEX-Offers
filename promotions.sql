@@ -584,6 +584,25 @@ end $fn$;
 revoke execute on function public.get_team_records() from public, anon;
 grant execute on function public.get_team_records() to authenticated;
 
+-- read access (RLS blocks direct table reads; spec: access via definer functions only)
+create or replace function public.promo_read()
+returns jsonb language sql stable security definer set search_path = public as $fn$
+  select jsonb_build_object(
+    'rules', (select coalesce(jsonb_agg(obj order by t.key),'[]'::jsonb) from (select row_to_json(x)::jsonb as obj, x.key from public.level_rules x) t),
+    'log',   (select coalesce(jsonb_agg(obj order by t.at desc),'[]'::jsonb) from (select row_to_json(x)::jsonb as obj, x.at from public.promotions_log x order by at desc limit 50) t),
+    'challs',(select coalesce(jsonb_agg(obj order by t.week_start desc),'[]'::jsonb) from (select row_to_json(x)::jsonb as obj, x.week_start from public.weekly_challenges x order by week_start desc limit 10) t),
+    'team',  (select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'full_name',p.full_name,'role',p.role,'active',coalesce(p.active,true)) order by p.full_name),'[]'::jsonb) from public.profiles p where coalesce(p.active,true))
+  );
+$fn$;
+grant execute on function public.promo_read() to authenticated;
+
+create or replace function public.recent_shoutouts()
+returns jsonb language sql stable security definer set search_path = public as $fn$
+  select coalesce(jsonb_agg(jsonb_build_object('from_id',s.from_id,'to_id',s.to_id,'note',s.note,'at',s.at)),'[]'::jsonb)
+  from (select * from public.shoutouts order by at desc limit 20) s
+$fn$;
+grant execute on function public.recent_shoutouts() to authenticated;
+
 -- owner-only: run the auto-promotion + badge sweep on demand (e.g. a "recalc now" button or cron)
 create or replace function public.recompute_levels()
 returns int language plpgsql volatile security definer set search_path = public as $fn$
