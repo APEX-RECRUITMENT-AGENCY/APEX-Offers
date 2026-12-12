@@ -39,7 +39,9 @@ function appView(){
   '<a class="tab" href="chat" target="_blank" rel="noopener" style="text-decoration:none">&#128172; '+(lang==="ar"?"الشات":"Chat")+'</a>'+
   (isBoss()?'<button class="tab'+(S.tab==="iq"?" on":"")+'" data-tab="iq">&#10067; '+(lang==="ar"?"بنك الأسئلة":"Questions")+'</button>':'')+
   (isBoss()?'<button class="tab'+(S.tab==="cl"?" on":"")+'" data-tab="cl">&#128279; '+(lang==="ar"?"لينكات الشركات":"Company links")+'</button>':'')+
+(RANK[me.role]<=1?'<button class="tab'+(S.tab==="cp"?" on":"")+'" data-tab="cp">&#128279; '+(lang==="ar"?"بوابة العميل":"Client Portal")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
+'<button class="tab'+(S.tab==="lb"?" on":"")+'" data-tab="lb">&#127942; '+(lang==="ar"?"الترتيب":"Leaderboard")+'</button>'+
   '<button class="tab'+(S.tab==="jl"?" on":"")+'" data-tab="jl">&#128279; '+(lang==="ar"?"لينكات الوظايف":"Job links")+'</button>'+
   '<button class="tab'+(S.tab==="me"?" on":"")+'" data-tab="me">&#128100; '+(lang==="ar"?"بروفايلي":"Profile")+'</button>'+
   '<button class="tab'+(S.tab==="an"?" on":"")+'" data-tab="an">&#128226; '+(lang==="ar"?"الأخبار":"News")+'</button>'+
@@ -56,6 +58,8 @@ function renderList(){
   if(S.tab==="iq"){iqRender();if(!IQ.rows&&!IQ.busy)iqLoad();return}
   if(S.tab==="pri"){tpRender();if(!TP.rows&&!TP.busy)tpLoad();return}
   if(S.tab==="cl"){clRender();if((!CL.rows||CL.err)&&!CL.busy)clLoad();return}
+if(S.tab==="cp"){cpRender();if((!S.cp.rows||S.cp.err)&&!S.cp.busy)cpLoad();return}
+if(S.tab==="lb"){lbRender();if(!LB.data&&!LB.busy)lbLoad();return}
   if(S.tab==="wk"){wkRender();if(!WK.data&&!WK.busy&&!WK.err)wkLoad();return}
   if(S.tab==="apps")el.innerHTML=appsHTML();else if(S.tab==="vr")el.innerHTML=voiceHTML();else if(S.tab==="pn")el.innerHTML=dailyHTML();else if(S.tab==="an")el.innerHTML=annHTML();else if(S.tab==="me")el.innerHTML=profHTML();else if(S.tab==="nt"){el.innerHTML=notifHTML();var un=S.notifs.filter(function(n){return!n.read}).map(function(n){return n.id});if(un.length)sb.from("notifications").update({read:true}).in("id",un).then(function(){S.notifs.forEach(function(n){n.read=true});setNtCount()})}else if(S.tab==="team")el.innerHTML=teamHTML();else el.innerHTML=invHTML();
   applyGQ();
@@ -144,3 +148,22 @@ function cnHTML(a){
   if(!L.length)return h+'<p class="mute">'+(ar?'مفيش حاجة لسه.':'Nothing yet.')+'</p></div>';
   return h+L.map(function(n){var st=n.kind==='status';return'<div style="border-top:1px dashed var(--bd);padding:6px 0"><div class="mute">'+esc(n.author_name||'')+' · '+fmt(n.created_at)+(n.kind==='call'?' · '+(ar?'اتصال':'Call'):'')+'</div><div'+(st?' class="mute"':'')+' style="white-space:pre-wrap">'+(st?'&#128260; ':'')+esc(n.body)+'</div>'+((n.kind==='note'||n.kind==='call')&&(n.author_id===S.me.id||isBoss())?'<button class="btn sm" data-cndel="'+n.id+'" data-cn="'+a.id+'" style="color:#ff6b6b;margin-top:4px">&#10005;</button>':'')+'</div>'}).join('')+'</div>'}
 function openCand(id){S.candScroll=window.scrollY;S.cand=id;loadNotes(id);try{history.pushState({c:id},"","#cand="+id)}catch(x){}render();window.scrollTo(0,0)}
+function cpReasonLabel(c){var ar=lang==="ar",m={language:ar?"اللغة":"Language level",experience:ar?"الخبرة":"Experience",location:ar?"المكان":"Location",dates:ar?"المواعيد":"Dates",not_suitable:ar?"مش مناسب":"Not suitable",other:ar?"غيره":"Other"};return m[c]||c}
+async function cpLoad(){if(S.cp.busy)return;S.cp.busy=true;try{var r=await sb.rpc("portal_decisions");S.cp.rows=(r.data&&r.data.length)?r.data:[];S.cp.err=r.error?r.error.message:""}catch(e){S.cp.rows=[]}S.cp.busy=false;if(S.tab==="cp")cpRender()}
+function cpRender(){
+  var el=$("list");if(!el)return;var ar=lang==="ar",h="";
+  if(S.cp.err)h+='<div class="mute" style="color:#ff8a80;margin-top:6px">'+esc(S.cp.err)+'</div>';
+  h+='<div class="card"><div class="name">'+(ar?"بوابة العميل":"Client Portal")+'</div><div class="mute" style="margin-top:4px">'+(ar?"ردود العملاء على المرشحين المتشاركين (قبول/رفض/حفظ).":"Client decisions on shared candidates (Accept/Reject/Hold).")+'</div>';
+  if(S.cp.rows&&S.cp.rows.length){
+    S.cp.rows.forEach(function(c){
+      var s=c.decision||"pending",rc=c.reason_code||"",rt=c.reason_text||"",cname=c.candidate_name||c.name||"-";
+      var lbl=ar?(s==="accepted"?"قبول":(s==="rejected"?"رفض":"حفظ")):(s==="accepted"?"Accept":(s==="rejected"?"Reject":"Hold"));
+      h+='<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:space-between;gap:10px"><b style="flex:1">'+esc(cname)+'</b><span class="decision-chip '+(s==="accepted"?"acc":(s==="rejected")?"rej":"hold")+'">'+lbl+'</span></div>';
+      h+='<div class="mu" style="margin-top:4px">'+esc(c.job||"")+' · '+esc(c.company||"")+'</div>';
+      if(rc||rt){h+='<div class="mu" style="margin-top:4px">'+esc(cpReasonLabel(rc))+(rt?" — "+esc(rt):"")+'</div>';}
+      h+='<div class="mu" style="margin-top:4px">'+(c.decided_at?fmt(c.decided_at):"")+'</div>';
+      h+='</div>';
+    });
+  }else{h+='<p class="mute">'+(ar?"مفيش ردود لسه":"No client decisions yet")+'</p>';}
+  el.innerHTML=h
+}
