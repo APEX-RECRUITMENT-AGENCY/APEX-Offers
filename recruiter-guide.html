@@ -109,6 +109,22 @@ details p{color:var(--mute);padding-bottom:14px;font-size:15px}
 footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
+
+.pts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.pts li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;position:relative;padding-inline-start:34px}
+.pts li::before{content:"";position:absolute;inset-inline-start:14px;top:1.15em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.pts b{font-family:var(--head)}
+.steps{display:grid;gap:12px;margin-top:16px;counter-reset:s;padding:0;list-style:none}
+@media(min-width:560px){.steps{grid-template-columns:1fr 1fr}}
+.steps li{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:14px 16px;min-width:0}
+.steps li::before{counter-increment:s;content:counter(s);display:block;font-family:var(--head);font-weight:800;font-size:28px;color:var(--accent);line-height:1.2}
+.steps h3{margin-top:2px}.steps p{color:var(--mute);font-size:15px;margin-top:4px}
+.ex{margin-top:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;font-size:15px}
+.ex b{color:var(--accent);font-family:var(--head)}
+h3.sub{margin-top:28px;font-size:19px;font-weight:800}
+.kicker{display:block;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:2px}
+.close{margin-top:44px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:20px 18px}
+.close h2{font-size:22px}
 </style>
 
 </head>
@@ -117,160 +133,54 @@ html{scroll-behavior:smooth}
 <div class="wrap">
 
 <div class="bar"><nav class="chips" id="chips" aria-label="أقسام الدليل">
-  <a href="#start">ابدأ من هنا</a><a href="#journey">رحلة المرشح</a><a href="#day1">أول يوم</a>
-  <a href="#statuses">الحالات</a><a href="#follow">المتابعة</a><a href="#voice">تقييم الصوت</a>
-  <a href="#roles">الأدوار</a><a href="#money">الكوميشن</a><a href="#rules">قواعد الشغل</a><a href="#faq">أسئلة</a>
+  <a href="#start">ابدأ</a><a href="#why">ليه الدليل</a><a href="#big">الصورة الكبيرة</a><a href="#offer">الـ offer</a><a href="#source">Sourcing</a><a href="#search">البحث</a><a href="#msg">الرسالة</a><a href="#qual">التأهيل</a><a href="#int">Interview</a><a href="#perf">الأداء</a><a href="#mist">أخطاء</a><a href="#ready">Checklist</a>
 </nav></div>
 
 <header class="hero" id="start">
-  <span class="tag">دليل الريكروتر الجديد</span>
-  <h1>أهلاً بيك في Apex</h1>
-  <p class="big">الدليل ده بيشرح شغلك من أول يوم لحد ما المرشح يتعيّن وانت تاخد كوميشنك. اقراه مرة واحدة على الموبايل، وارجعله وقت ما تحتاج.</p>
+  <span class="tag">دليل الـ recruiter</span>
+  <h1>من أول يوم</h1>
+  <p class="big">دليل الـ recruiter في Apex Recruitment Agency. اقراه مرة على الموبايل، وارجعله وقت ما تحتاج.</p>
   <div class="summary">
-    <div><b>شغلك في 3 كلمات:</b> تجيب، تتابع، تقفل.</div>
-    <div><b>بتجيب</b> مرشحين بلينكك الخاص، <b>وبتتابع</b> كل واحد من لوحة الفريق، <b>وبتقفل</b> لما يتعيّن.</div>
+    <div dir="ltr" style="text-align:right"><b>Find the right career. Get hired faster.</b></div>
+    <div>الشغل أربع خطوات بتتعمل بنفس الترتيب كل يوم: <b>sourcing، screening، scheduling، follow-up.</b></div>
   </div>
 </header>
 
-<section id="journey">
-  <h2>رحلة المرشح من أول لينك لآخر تعيين</h2>
-  <p class="lead">كل مرشح بيعدّي على نفس الخطوات. افهمها مرة وهتعرف انت فين في أي وقت.</p>
-  <ol class="journey">
-    <li class="you"><span class="n">1</span><h3>تبعت لينكك</h3><p>كل ريكروتر له لينك شخصي. أي مرشح يقدّم منه بيتسجّل باسمك أنت.</p></li>
-    <li><span class="n">2</span><h3>المرشح يقدّم</h3><p>بيملا بياناته ويسجّل فويس نوت بالإنجليزي (دقيقة على الأقل) أو يحط لينك Vocaroo.</p></li>
-    <li><span class="n">3</span><h3>الذكاء الاصطناعي يقيّم الفويس</h3><p>السيستم بيسمع الفويس ويديله تقييم، وبيظهرلك النتيجة جنب الطلب.</p></li>
-    <li class="you"><span class="n">4</span><h3>تتواصل معاه</h3><p>اتصال أو واتساب، وتحدد ميعاد الإنترفيو.</p></li>
-    <li><span class="n">5</span><h3>الإنترفيو والقبول</h3><p>المرشح بيأكد حضوره من صفحة حالته، وبعد الإنترفيو بتتحدد النتيجة.</p></li>
-    <li class="you"><span class="n">6</span><h3>تحدّث الحالة</h3><p>من "جديد" لحد "اتعيّن". تحديث الحالة في وقته هو اللي بيحفظ حقك.</p></li>
-    <li><span class="n">7</span><h3>الكوميشن</h3><p>بعد التعيين بيتسجّل في تبويب الكوميشن.</p></li>
-  </ol>
-</section>
+<section id="why"><span class="kicker">ليه الدليل ده أصلاً</span><h2>المشكلة مش في المجال.. المشكلة في البداية</h2><ul class="pts"><li><b>ناس كتير بتدخل المجال وتخرج منه بعد شهور.</b> المشكلة إنهم بدأوا غلط، مش إن المجال وحش.</li><li><b>اللي بيبدأ صح بيكمل.</b> واللي بيمشي بالبركة بيحس إنه بيضيع وقته ومجهوده، ويسيب الشغل وهو مش فاهم هو كان بيعمل إيه.</li><li><b>الشغل مش "بعت رسالة وجبت حد".</b> الشغل أربع خطوات بتتعمل بنفس الترتيب، كل يوم، بنفس الجودة.</li><li><b>اللي هيطلع من الدليل:</b> تعرف انت فين في السوق، تجيب candidate، تفلتره، تحجزله interview، وتتابعه لحد ما يبقى hire.</li></ul></section>
+<section id="big"><span class="kicker">الصورة الكبيرة</span><h2>الشغل كله أربع خطوات.. بالترتيب</h2><ol class="steps"><li><h3>sourcing</h3><p>تدور على الـ candidates وتخليهم هما اللي يجوا لك.</p></li><li><h3>screening</h3><p>تفلتر: مين مناسب لأي offer، ومين يتحفظ في الـ database.</p></li><li><h3>scheduling</h3><p>تحدد ميعاد الـ interview، تبعت الـ material، وتثبت الحجز.</p></li><li><h3>follow-up</h3><p>تطمن على النتيجة، وتقفل الملف hire أو data.</p></li></ol><h3 class="sub">مين بيعمل إيه.. وانت فين في الحكاية</h3><ol class="steps"><li><h3>client عالمي</h3><p>شركات كبيرة عندها وظايف كتير كل أسبوع، وبتعيّن وتخرّج ناس باستمرار.</p></li><li><h3>شركات الـ outsourcing</h3><p>بتشيل الـ accounts وتشغّلها، والـ HR والـ team عندها مش قادر يسد الطلب لوحده.</p></li><li><h3>agency التوظيف</h3><p>مسؤوليتها الـ database والسرعة: تجيب الناس في الوقت اللي الـ client عايزه.</p></li><li><h3>انت.. recruiter</h3><p>بتشتغل مع Apex، و Apex بتشتغل لصالح الشركات دي. الـ candidate بيشتغل في الشركة، مش عندنا.</p></li></ol><h3 class="sub">المصطلحات اللي لازم تبقى على طرف لسانك</h3><div class="scroll"><table><tr><th>المصطلح</th><th>يعني إيه</th><th>مثال</th></tr><tr><td>inbound / خدمة عملاء</td><td>العميل هو اللي بيكلم الشركة</td><td>مشترك في النت وعنده مشكلة، بيكلم الشركة تحلها</td></tr><tr><td>outbound / telesales</td><td>الشركة هي اللي بتكلم العميل</td><td>حد بيكلمك يعرض عليك عقار في الساحل عليه خصم</td></tr><tr><td>in-source</td><td>بتجيب الناس بنفسك للشركة</td><td>نزلت post وجالك comments وcandidates</td></tr><tr><td>out-source</td><td>شركة خارجية بتشيل الوظيفة كلها</td><td>شركة بتشغّل الـ account بدل الـ client</td></tr></table></div></section>
+<section id="offer"><span class="kicker">فهم الـ offer</span><h2>افهم الـ offer قبل أي حاجة</h2><ul class="pts"><li><b>اقرأ الـ offer كويس،</b> واعرف مميزاته وعيوبه، واشتغل على مميزاته بصدق.</li><li><b>لازم تكون عارف:</b> مستوى اللغة، المؤهل، هل بيقبل خريجين أو طلبة أو أجانب، الخبرة، والمكان، ونوع الشغل من البيت ولا من مقر الشركة، وأي شروط أو مميزات تانية.</li><li><b>ما تاخدش الـ offer وتطلب من حد يعمل لك post وانت مش فاهمه.</b> البوست بيتبني على اللي انت فاهمه من الـ offer، مش على كلام جاهز.</li><li><b>اسأل نفسك أربع أسئلة:</b> مين ممكن يقبل الـ offer؟ مين غالبًا هيرفضه؟ إيه أقوى ميزة فيه؟ وإيه المعلومة اللي لازم أتأكد منها قبل ما أبعت المرشح للشركة؟</li></ul><h3 class="sub">ممنوع تبدأ قبل ما تعرف بتدور على مين</h3><ul class="pts"><li><b>القاعدة:</b> ممنوع تنشر offer قبل ما تحدد الشخص المناسب له. اعرف مواصفاته ومتطلباته ومميزاته وعيوبه الأول.</li><li><b>ناس بتجيب مرشحين أكتر</b> لأنها فاهمة الـ offer وشغالة عليه بتركيز، مش لأنها بتنشر أكتر.</li><li><b>ما توعدش المرشح بحاجة مش متأكد منها.</b> لو بعته للشركة على أساس معلومة غلط، ضيعت وقته ومجهود الشركة.</li></ul><p class="ex"><b>تمرين:</b> اكتب في ثلاثة سطور وصف الشخص المناسب للـ offer، من غير ما تنسخ شروط الوظيفة حرفيًا.</p></section>
+<section id="source"><span class="kicker">الـ sourcing</span><h2>ثلاث طرق تجيب بيهم candidates</h2><ul class="pts"><li><b>الـ social media:</b> بتنزل الـ offer في groups وعندك على الـ profile، وهما اللي بييجوا لك. دي الطريقة الأساسية.</li><li><b>الـ headhunt:</b> انت اللي بتبعت لحد: حد شفته في story، حد منزل post إنه بيدور على شغل، حد بيعمل comments على videos الـ HR.</li><li><b>الـ referrals:</b> حد اشتغل معاك أو جبت لواحد قريبه، فرشّحك لواحد تاني. دي بتيجي لوحدها لما شغلك يبقى كويس.</li><li><b>المرشح اللي قدم معاك ممكن يجيب غيره:</b> خليه يعرف إنه يقدر يرشح صاحبه أو قريبه لو مهتم، وفضل متاح بعد التقديم، وجاوب أسئلته بشكل طبيعي، من غير ما تدّعي إنك صاحبه.</li><li><b>الترتيب مش اختياري:</b> social media الأول، لأنها اللي بتكبر الـ reach وبتخلي الـ headhunt والـ referral يشتغلوا.</li></ul><h3 class="sub">اختار المكان والجمهور.. مش أي group</h3><ul class="pts"><li><b>كل منصة وكل group له جمهور مختلف.</b> جروب فيه كلمة مرتبطة بالوظيفة مش معناه إنه مصدر مناسب للـ data اللي محتاجها. لو دخلت القناة الغلط، هتجيب ناس مش مناسبة: offer محتاج مستوى لغة عالي، والجمهور مش مناسب له أصلاً.</li><li><b>ابدأ من الـ offers المفتوحة:</b> لو الـ offer في القاهرة والجيزة، متضيفش ناس من المنوفية. لو فتح إسكندرية، وسّع الـ target وقتها بس.</li><li><b>الـ groups:</b> public و100 ألف member أو أكتر. الـ group الصغير ملهوش reach، والـ private بلاش في الأول: post-ك بيبقى pending وسهل تاخد ban.</li><li><b>قاعدة:</b> group واحد، post واحد في اليوم. استخدم "Add to groups" مرة واحدة في اليوم على 10 groups، وبعد كده بطّل.</li><li><b>قبل ما تختار مصدر جاوب تلات أسئلة:</b> إيه المصدر؟ هتدور على مين فيه؟ وهتستخدمه إزاي؟ والهدف مش عدد الجروبات، المهم جودة الاختيار وملاءمة الجمهور.</li></ul><h3 class="sub">خريطة المصادر: مين هتلاقيه فين</h3><div class="scroll"><table><tr><th>المصدر</th><th>مين هتلاقيه فيه</th><th>تستخدمه إزاي</th></tr><tr><td>جروبات الوظائف</td><td>ناس بتدور على شغل</td><td>كلمات مفتاحية جوه الجروب، وتفاعل مع البوستات</td></tr><tr><td>جروبات الجامعات، وزيها الألسن</td><td>طلبة وخريجين كليات لغات</td><td>دوّر على اللي بيسأل عن شغل أو منزّل بوست</td></tr><tr><td>جروبات تعلم اللغات</td><td>ناس بتتعلم لغة وعايزة تستخدمها في الشغل</td><td>اعرض الـ offers اللي محتاجة المستوى اللي هما فيه</td></tr><tr><td>LinkedIn</td><td>خريجين وموظفين وأصحاب خبرة</td><td>كلمات من المسمى الوظيفي أو الخبرة، والمكان مصر</td></tr><tr><td>فيسبوك وتيليجرام وواتساب</td><td>جمهور كبير بيسأل عن شغل</td><td>في تيليجرام وواتساب بيكلمك على طول من غير طلب صداقة</td></tr></table></div><h3 class="sub">ظبط الـ profile: شغل، مش private</h3><ul class="pts"><li><b>الـ account الـ private مش professional.</b> الـ candidate مش هيقدر يعمل search عليك ولا يتأكد إنك فعلاً recruiter، ومش هيبعت لك بياناته.</li><li><b>اعمل profile شخصي مخصص للشغل.</b> مش صفحة ولا page. صورة، وcover عليه logo Apex، وbio فيها إنك recruiter ورقمك.</li><li><b>التلاتة المهمين:</b> Facebook، LinkedIn، TikTok. TikTok بقى بيجيب ناس كتير، ولو مش عليه بتخسر reach كبير.</li><li><b>لو بنت ومش عايزة تحط صورتها:</b> صورة محترمة أو logo مكتوب عليه إنك recruiter. المهم إن الشكل يوحّي إنك شخص بتشتغل.</li></ul><h3 class="sub">اعمل خريطة قبل ما تنشر</h3><ul class="pts"><li><b>بدل "هنزل على فيسبوك وخلاص":</b> حدد الـ offer، والجروبات أو المصادر اللي ممكن يكون فيها جمهوره، وليه اخترت كل مصدر.</li><li><b>جرّب تلات كلمات بحث مختلفة،</b> وشوف نوع النتائج اللي بتظهر من كل واحدة.</li><li><b>فكّر في محتوى جيد يجذب المرشحين.</b> البوست التقليدي المكرر بيتبصلله ومش بيتبعت.</li></ul><p class="ex"><b>تمرين:</b> اختار offer في القاهرة، وخد عشر دقايق تطلع بخريطة مصادر، واشرح للـ team leader ليه اخترت كل مصدر والكلمات دي.</p></section>
+<section id="search"><span class="kicker">فن البحث</span><h2>ما تبحثش بكلمة واحدة.. ابحث بأربع طبقات</h2><ol class="steps"><li><h3>الوظيفة</h3><p>كلمات مرتبطة بالوظيفة نفسها، وهتظهر لك بوستات عنها.</p></li><li><h3>الشخص</h3><p>كلمات توصلك للأشخاص نفسهم، زي اللي بيدور على شغل.</p></li><li><h3>اللغة</h3><p>اللغة أو المستوى اللي الـ offer محتاجه.</p></li><li><h3>المكان</h3><p>المكان اللي الـ offer فيه، عشان النتائج تبقى في النطاق.</p></li></ol><h3 class="sub">غيّر صيغة البحث.. هتفتح فرص أكتر</h3><ul class="pts"><li><b>لما تغيّر صيغة البحث أو تستخدم كلمات تانية،</b> حتى لو بتدور على نفس الفكرة، بتفتح لنفسك نتائج وفرص أكتر.</li><li><b>ركّب الطبقات مع بعض:</b> وظيفة + مكان، أو شخص + لغة، عشان توصل لنتائج أدق.</li><li><b>ما تكتفيش بأول النتائج.</b> راجع اللي ظهر، واتواصل مع الناس المناسبين، وسيب الباقي.</li><li><b>النتائج قليلة؟</b> غيّر الطبقة أو الكلمة، مش بس الصفحة. الطبقة الواحدة لوحدها بتنفع كمان، مش لازم تستخدم الأربعة كل مرة.</li></ul><h3 class="sub">الـ headhunt: اصطاد الـ candidate قبل ما يروح لحد تاني</h3><ul class="pts"><li><b>story أو post:</b> حد عندك في الـ friends منزل إنه بيدور على شغل؟ ابعتله DM بالـ offer بتاعك على طول.</li><li><b>أول comment على post الـ candidate:</b> بلاش "ابعتلي" و"كلمني". اكتب الـ offer باختصار: "عايز 20k؟ كلمني".</li><li><b>الـ comments في videos الـ HR:</b> video جاب reach عالي وفي comments ناس بتسأل؟ دي data مفتوحة قدامك، اتكلم معاهم.</li><li><b>كون أول واحد.</b> اللي بيلاقي أول رد بيبقى هو اللي بيتكلم معاه، الباقي بيتجاهل.</li></ul><h3 class="sub">حدود الـ outreach: حسابك أغلى من رسالة</h3><ul class="pts"><li><b>ما تنسخش نفس الرسالة لعشرات الأشخاص،</b> وما تبعتش رسائل جماعية شكلها spam.</li><li><b>ما تستخدمش بيانات شخصية بطريقة غير مصرح بها.</b> ده ممكن يعرّض حسابك للتجميد أو الحظر، وانت في غنى عن ده.</li><li><b>اللي بيوصل بدري بيكسب:</b> المرشح اللي لقيته قبل غيره بيكلمك انت، مش اللي بعده.</li></ul><p class="ex"><b>تمرين:</b> في 15 دقيقة ومع الـ team leader، هات 10 نتائج أو بوستات مرتبطة بالبحث، أو 5 أشخاص محتملين، و3 كلمات بحث وصلتك لنتائج مفيدة.</p></section>
+<section id="msg"><span class="kicker">الرسالة والـ outreach</span><h2>الرسالة الجيدة فيها أربع عناصر</h2><ol class="steps"><li><h3>ليه بتكلمه</h3><p>سبب التواصل واضح من أول سطر، من غير لف.</p></li><li><h3>إيه محتوى الكلام</h3><p>معلومات الـ offer الأساسية: المكان، والراتب أو المميزات المؤكدة.</p></li><li><h3>ليه مناسب له</h3><p>أقوى ميزة حقيقية في الـ offer بالنسبة له، مش كلام عام.</p></li><li><h3>الخطوة الجاية</h3><p>إيه اللي يعمله لو مهتم، وسهل إنه يعمله.</p></li></ol><h3 class="sub">أول رسالة.. وبعدها</h3><ul class="pts"><li><b>في أول رسالة اذكر المعلومات الأساسية:</b> مكان الشغل، والراتب أو المميزات المؤكدة. وما تبعتش كل التفاصيل مرة واحدة.</li><li><b>ما تقولش إنه مناسب قبل ما تعرف مستواه وظروفه.</b> الموافقة بتيجي بعد ما تعرف، مش قبلها.</li><li><b>لو أبدى اهتمام، ابعت وصف الـ offer كامل،</b> وفيه الشروط المهمة، واسأله إذا كان مناسب له. بعد ما يتأكد، ابعت link التقديم.</li><li><b>لو سأل عن الراتب،</b> وضّح قيمته ومكوناته، مش رقم من غير شرح.</li></ul><h3 class="sub">أربع أسئلة قبل أي offer</h3><ul class="pts"><li><b>طالب ولا خريج؟</b> بعض الـ offers بتقبل طلبة، وبعضها خريجين بس.</li><li><b>مستوى الإنجليزي إيه؟</b> B1 و B2 و C1 بيفرقوا في الـ offer اللي هتقدمه فيه.</li><li><b>عنده خبرة ولا لأ؟</b> وإيه نوعها: call center، sales، خدمة عملاء.</li><li><b>ساكن فين؟</b> الـ location أول حاجة الـ candidate بيبصلها. لو بعيد، مش هيرد عليك تاني.</li></ul><h3 class="sub">الـ link: من غير كودك التقديم مش بيتحسب</h3><ul class="pts"><li><b>كل offer على apex-ra.com ليه link،</b> ولو الـ link فيه كود الـ recruiter (ref) التقديم بييجي مسجل باسم صاحبه.</li><li><b>ابعت الـ link اللي فيه كودك،</b> وحتى لما تبعت الـ offer في واتساب ابعت الـ link ده مش صورة.</li><li><b>لو مش معاك code،</b> اسأل عنه قبل ما تنزل أي link. الشغل اللي مش متسجل مش بيتحسب.</li><li><b>وكل تقديم بيسجل:</b> الشركة، الوظيفة، الـ recruiter، ومستوى الإنجليزي اللي الـ candidate كتبه بنفسه.</li></ul><h3 class="sub">لو مش مناسب.. قوله</h3><ul class="pts"><li><b>لو الـ offer مش مناسب لظروفه أو لشروطه،</b> قوله بصراحة. ما توهموش بمعلومة مش موجودة، لأن ده بيضيع وقته ويضر سمعتك.</li><li><b>لو قال مش مهتم،</b> اشكره باحترام وأنهِ الحوار. لو طلب تفاصيل أكتر، ابعت كل المتاح، ولو مفيش تفاصيل أكتر قوله كده بوضوح.</li><li><b>لو مش متأكد، ما تضغطش عليه.</b> لو ظهرت فرصة مناسبة له بعدين، ممكن تكلمه.</li><li><b>لو حد سأل عن وظيفة في بوست شخص تاني،</b> ممكن تعرض عليه فرصة تانية مناسبة، باحترام ومن غير ضغط أو تضليل. ولو مقتنع بالفرصة اللي عرفها، احترم اختياره.</li></ul><h3 class="sub">الفورم قبل ما يعرف هو مقدم على إيه</h3><ul class="pts"><li><b>ما تخليش المرشح يملى الفورم قبل ما يعرف تفاصيل الـ offer.</b> حصل إن مرشح ملأ الفورم، وبعدها وقبل الـ interview بيوم، طلب تفاصيل الوظيفة لأنه ما كانش فاهمها.</li><li><b>ممكن يكون الـ offer مش مناسب لظروفه،</b> وانت استعجلت وحكمت إنه مناسب.</li><li><b>المرشح لازم يعرف هو مقدم على إيه، ويختار بنفسه.</b></li></ul><p class="ex"><b>تمرين:</b> role-play مع الـ team leader. هو المرشح وانت الـ recruiter، وبعدها ابدلوا الأدوار. قيّموا وضوح الرسالة وصدقها واحترام المرشح، وهل الحوار وصل للخطوة الجاية.</p></section>
+<section id="qual"><span class="kicker">التأهيل والمتابعة</span><h2>انت المصفاة.. مش ناقل بيانات</h2><ul class="pts"><li><b>مش معنى إنك جبت مرشح ورميته في الـ CRM إنك نجحت.</b> الهدف تقلل المرشحين غير المؤهلين قبل دورة التقديم والـ interviews.</li><li><b>راجع شروط الـ offer:</b> مستوى اللغة، السن، المكان، ونظام الشغل. هل الـ offer بيقبل ناس من مكان المرشح؟ محتاج خبرة أو مؤهل معين؟</li><li><b>ركّز على المتطلبات المكتوبة،</b> وما تخترعش شروط. وما ترفضش أو تقبل حد بناءً على تخمين.</li><li><b>معلومة مش واضحة؟</b> اسأل الـ team leader، وهو يرجع للشركة لو محتاج.</li></ul><h3 class="sub">من الـ comment للـ offer الواحد</h3><ul class="pts"><li><b>مش كل post candidate:</b> post جاب 90 comment، واللي هيبعت بياناته فعلاً 40. الباقي فضول.</li><li><b>الفضولي مش خسارة:</b> قوله "ابعت وأنا أقولك التفاصيل"، ولو مبعتش يبقى ارتحت من وقت ضايع. الرد الغلط إنك تبعت التفاصيل لكل الناس، أو تسيبهم على standby من غير أي رد.</li><li><b>ابعت offer واحد.. مش كل الـ offers:</b> اللي بيشوف 5 offers بيتلخبط ويقعد يقارن، وفي الآخر مبيردش. والـ offer مش لازم يكون اللي انت نزلته: لو قالك إنه من إسكندرية، ابعتله offer إسكندرية لو موجود.</li><li><b>بعد ما يختار:</b> اطلب CV أو voice note (دقيقة على الأقل) على واتساب + رقمه. الـ voice note أهم من الـ CV: بيوريك مستواه في الكلام وجديته.</li></ul><h3 class="sub">التقييم الداخلي: خمس بنود.. مجموعها عشر درجات</h3><div class="scroll"><table><tr><th>البند</th><th>الدرجة</th><th>بيقيس إيه</th></tr><tr><td>مطابقة اللغة</td><td>3</td><td>مستوى المرشح مقابل اللي الـ offer طالبه</td></tr><tr><td>المؤهل والخبرة</td><td>2</td><td>شهادة وخبرة تناسب الوظيفة</td></tr><tr><td>المكان ونظام الشغل</td><td>2</td><td>يقدر يوصل، ويقبل نظام الشغل</td></tr><tr><td>اهتمام المرشح الفعلي</td><td>2</td><td>مهتم بالفرصة، مش بس بياخد معلومات</td></tr><tr><td>وضوح وصحة البيانات</td><td>1</td><td>البيانات متسجلة صح واتأكدت منها</td></tr></table></div><h3 class="sub">بعد ما يبعت: feedback و database</h3><ul class="pts"><li><b>قوله الـ feedback بييجي إمتى قبل ما يسألك:</b> "الـ feedback غالبًا بييجي في يوم لثلاث أيام، وأول ما يوصل هبلغك."</li><li><b>من غير الـ message دي:</b> هيسألك بكره وبعده، وفي اليوم التالت هيزعل ويروح يقدم مع حد تاني. المبدأ: متسيبش candidate في الفراغ، الفراغ بيكسر الثقة أسرع من الرفض.</li><li><b>مفيش offer مناسب دلوقتي؟</b> متحذفوش. سجله في الـ database، وأول ما يفتح offer في نفس الـ location ارجعله.</li><li><b>المشكلة في مستوى الإنجليزي؟</b> ده مش رفض نهائي. قوله بالظبط محتاج يوصل لأنهي level، وحدد له الخطوة الجاية.</li><li><b>الـ recruiter الشاطر مش اللي بيجيب comments،</b> هو اللي عنده database بيكلمها تاني. مفيش data بتتضيع: كل candidate عدى عليك يبقى ليه سطر عندك.</li></ul><h3 class="sub">قبل التسجيل: اتأكد من تلات حاجات</h3><ul class="pts"><li><b>المرشح فاهم طبيعة الوظيفة،</b> والمعلومات اللي قلتها له صحيحة، وبياناته اتسجلت صح في الفورم.</li><li><b>بعض المرشحين بيغيّروا إجابة أو يختاروا offer تاني عشان الفورم يظهر لهم.</b> لو البيانات مش حقيقية، دي مشكلة للمرشح وللشركة ولينا.</li><li><b>اسأله: قدمت على نفس الـ offer ده في آخر 3 شهور؟</b> التقديم المكرر ممكن الشركة ترفضه. لو قدم قبل كده، رجّعه للشخص اللي قدم معاه.</li><li><b>ما توعدش المرشح إنه هيتقبل،</b> وما تقولش مرتب أو ميزة مش مؤكدة، وما تخترعش تفاصيل عن الشغل من البيت أو غيره.</li></ul><h3 class="sub">ليه الـ data بتتسجل.. وقاعدة الفلوس</h3><ul class="pts"><li><b>الـ candidate اللي بيدخل الشركة بيمر بفترة تقييم قبل ما الشركة تحاسبه،</b> وطول الفترة بيختلف حسب الشركة والـ account.</li><li><b>الشركة بتستفيد من الـ candidate بعد ما يقعد الفترة دي.</b> يعني مش أي حد بيخش بكره يطلع، والفلوس بتتحسب على اللي بيكمل.</li><li><b>عشان كده مفيش إرسال عشوائي:</b> كل candidate بتوديه لازم يكون متسجل باسمك ومسجل قبله، وماشي على الـ process.</li><li><b>لو الـ candidate مشي في يومين،</b> دي مش مشكلتك لوحدك، بس الشركة مش هتحسبها. راجع دايماً تاريخ بداية الـ training.</li></ul><h3 class="sub">الأخلاق قبل الأرقام</h3><ul class="pts"><li><b>اختار أماكن شغل بتحترم المرشح وتدفع له حقه.</b> الشركة اللي مش بتدفع الناس فلوسها مش مكان نشتغل معاه، حتى لو الشغل نفسه مربح.</li><li><b>زي ما انت عايز حقك،</b> راعي حق المرشح وحق الشغل اللي بنبنيه مع بعض.</li><li><b>المرشح اللي حس إنه اتعامل مع حد صادق بيرجع لك،</b> وبيرشحك لغيره. ده أرخص مصدر مرشحين هتجيبه.</li></ul></section>
+<section id="int"><span class="kicker">التسجيل والـ interview</span><h2>الميعاد: اديله يومين.. وخلي في safe zone</h2><ul class="pts"><li><b>الغلطة الأولى: "انت فاضي إمتى؟"</b> مفيش HR بيسأل كده، والـ candidate هيحس إنه هو اللي بيدير الموضوع.</li><li><b>الغلطة التانية: ميعاد واحد ثابت.</b> لو مش مناسب، مش هيجي.</li><li><b>الطريقة الصح:</b> "في interviews الاتنين والأربع، أنهي يوم مناسب لك؟" — انت اللي حددت، وهو اللي اختار. ولو اليومين مش مناسبين: "هحاول أجيبلك ميعاد تاني من الشركة".</li><li><b>خلي في safe zone:</b> لو الـ interviews من 1 لـ5، قوله من 1 لـ3. اللي بيتأخر نص ساعة لسه جوه الوقت، ومش بيرجع من الباب.</li></ul><h3 class="sub">أربع خطوات من الميعاد للـ interview</h3><ol class="steps"><li><h3>الميعاد</h3><p>يومين اختيار، وهو يختار.</p></li><li><h3>الـ material</h3><p>ابعتها فوراً يذاكرها لحد الـ interview.</p></li><li><h3>الـ confirmation</h3><p>قبلها بيوم: الـ location + اطلب رد "confirm".</p></li><li><h3>screenshot</h3><p>ابعت تأكيده للـ leader بتاعك على طول.</p></li></ol><h3 class="sub">الـ panel form: من غيره الـ candidate مش بتاعك</h3><ul class="pts"><li><b>الـ form دي هي الإثبات الوحيد إن انت اللي جبت الشخص ده،</b> وإنه رايح الشركة دي يوم كذا الساعة كذا.</li><li><b>بتتملى قبل الـ interview، مش بعده.</b> ولو رايح بكره، تخلصها النهاردة قبل الـ deadline اللي الـ leader بيحدده.</li><li><b>الحقول:</b> الشركة، الفرع، اسم الـ candidate ثلاثي، يوم وساعة الـ interview، رقمه، email، اللغة، الـ graduation، الموقف من الجيش، الخبرة، الـ position، السن، واسمك انت.</li><li><b>الـ graduation بالفرق:</b> خريج، ولا سنة جاب (ممكن يرجع)، ولا dropout (ساب التعليم).</li><li><b>من غير الـ screenshot الـ confirmation،</b> اعتبرها مش متملية، حتى لو مليت الـ form في نفس اليوم.</li></ul><h3 class="sub">بيانات حساسة: خلي الـ candidate يملاها بنفسه</h3><ul class="pts"><li><b>بعض الشركات ليها form خاصة بيها:</b> رقم قومي، صورة شخصية، بيانات بنكية. متطلبهاش انت.</li><li><b>ابعتله form الشركة هو يملاها بنفسه،</b> وبكده انت مش واخد بيانات حساسة ومش مسؤول عنها.</li><li><b>ده بيحميك من مواقف صعبة:</b> recruiter بيطلب صورة شخصية من بنت عشان يقدمها في بنك، والبنت مش هتدي له ولو كانت محتاجة الشغل.</li><li><b>وبيحمي سمعتك:</b> الـ candidate عارف إنه بيملا form الشركة، مش إنه بيبعت بياناته لحد على واتساب.</li></ul><h3 class="sub">مفيش follow-up = مفيش hire</h3><ul class="pts"><li><b>بعد الـ interview ارجعله:</b> "عملت إيه؟ قالوا لك إيه؟" — ده مش سؤال زيادة، ده نص الشغل.</li><li><b>اتقبل؟ املا hire form:</b> اسمك، الـ leader، الـ candidate، بياناته، الشركة، وتاريخ بداية الـ training. التقييم بيتعد من التاريخ ده.</li><li><b>اترفض؟</b> سجله في الـ database، وارجعله بـ offer تاني لما يفتح.</li><li><b>اللي بيسيب الـ follow-up بيضيع الـ effort اللي عمله كله.</b> اعتبره ابنك رايح امتحان: لازم تطمن عليه.</li></ul></section>
+<section id="perf"><span class="kicker">سلّم Apex والأداء</span><h2>الـ hire مش هو اللي بيتقاس.. المنهجية هي</h2><ul class="pts"><li><b>الـ candidate ممكن يكون قوي ويترفض.</b> ده مش تقصيرك، ومش هيتحسب عليك.</li><li><b>اللي بيتقاس:</b> إنك عملت الخطوات الأربع صح: فهمت الـ offer، اخترت المصادر، بحثت، كلمت، أهّلت، وسجلت.</li><li><b>بعد شغل صح ومستمر،</b> الترقية بتيجي حتى لو معندكش hire واحد.</li><li><b>الـ leader بيشوف شغلك من اللي بتبعته:</b> الـ links اللي نزلتها، والـ forms، والـ messages اللي بتبعتها للمرشحين. مش من كلامك عن نفسك.</li></ul><h3 class="sub">من Recruiter لـ Unit Manager</h3><ol class="steps"><li><h3>Recruiter</h3><p>بتعمل الخطوات الأربع بنفسك.</p></li><li><h3>Senior Recruiter</h3><p>نفس الشغل بجودة أعلى وعدد أكبر، وتبقى مرجع لغيرك.</p></li><li><h3>Team Leader</h3><p>بتقود recruiters، وبنتايج الـ team بتتحسب معاك.</p></li><li><h3>Unit Manager</h3><p>بتدير team leaders وrecruiters تحتهم.</p></li></ol></section>
+<section id="mist"><span class="kicker">أخطاء</span><h2>حاجات بتقتل شغلك من غير ما تحس</h2><ul class="pts"><li><b>account private</b> أو من غير شكل professional.</li><li><b>تبدأ تنشر قبل ما تفهم الـ offer</b> وتحدد المرشح المطلوب.</li><li><b>تختار group جمهوره مش جمهور الـ offer،</b> أو group صغير أو private.</li><li><b>تبحث بكلمة واحدة،</b> أو تقف عند أول صفحة نتائج.</li><li><b>نفس الـ group أكتر من post في اليوم:</b> أسرع طريق للـ ban.</li><li><b>تنسخ نفس الرسالة لعشرات الناس،</b> أو ترمي كل تفاصيل الـ offer مرة واحدة.</li><li><b>تقول للمرشح إنه مناسب قبل ما تعرف مستواه،</b> أو تخليه يملى الفورم قبل ما يعرف هو مقدم على إيه.</li><li><b>ميعاد واحد ثابت أو سؤال مفتوح "امتى تحب؟"،</b> وpanel من غير confirmation screenshot.</li><li><b>تسيب الـ candidate من غير feedback message،</b> أو تسيب الـ follow-up بعد الـ interview.</li></ul></section>
+<section id="ready"><span class="kicker">الاستعداد</span><h2>checklist قبل ما تبدأ</h2><p class="lead">علّم على كل بند لما تخلّصه. علامتك بتتحفظ على جهازك.</p><ul class="check" id="checklist">
+<li><label><input type="checkbox" data-k="c1"><span><b>account على Facebook + LinkedIn + TikTok بشكل HR</b><small>صورة، cover عليه logo Apex، bio ورقم.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c2"><span><b>كود الـ referral بتاعك</b><small>وlinks الـ offers المفتوحة اللي فيها الـ code.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c3"><span><b>groups public 100 ألف+</b><small>في نطاق الـ offers اللي شغال عليها.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c4"><span><b>وصف مكتوب للمرشح المناسب لكل offer</b><small>وخريطة مصادر لكل offer: الجروبات والمصادر، وليه اخترت كل واحد.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c5"><span><b>templates</b><small>أول رسالة بالعناصر الأربعة، message الأسئلة الأربعة، message الـ feedback، وmessage طلب الـ voice note.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c6"><span><b>hire form وpanel form</b><small>ومعاك الـ deadline اللي الـ leader حدده.</small></span></label></li>
+</ul>
+<div class="prog" id="prog">تقدمك: <span id="pn">0</span> من 6<i><s id="pb"></s></i></div></section>
 
-<section id="day1">
-  <h2>أول يوم: 6 خطوات</h2>
-  <p class="lead">علّم على كل خطوة لما تخلّصها. علامتك بتتحفظ على جهازك.</p>
-  <ul class="check" id="checklist">
-    <li><label><input type="checkbox" data-k="c1"><span><b>خُد كود دعوة من مديرك</b><small>من غيره مش هتقدر تعمل حساب. الكود بيتولّد من تبويب "الدعوات".</small></span></label></li>
-    <li><label><input type="checkbox" data-k="c2"><span><b>اعمل حسابك</b><small>افتح صفحة الفريق، اختار "حساب جديد"، اكتب إيميلك وباسورد والكود واسمك.</small></span></label></li>
-    <li><label><input type="checkbox" data-k="c3"><span><b>انسخ لينكك الشخصي</b><small>بيظهر في أول الصفحة فوق الكارت بتاعك، وتحته زرار "نسخ".</small></span></label></li>
-    <li><label><input type="checkbox" data-k="c4"><span><b>ابعت اللينك لـ 10 ناس النهارده</b><small>أصحاب، جروبات شغل، ستوري. التوزيع هو شغلك الأساسي.</small></span></label></li>
-    <li><label><input type="checkbox" data-k="c5"><span><b>أول ما يقدّم حد، كلّمه في نفس اليوم</b><small>أول ساعتين هي أحسن وقت. المرشح لسه متحمس.</small></span></label></li>
-    <li><label><input type="checkbox" data-k="c6"><span><b>حدّث الحالة بعد كل تواصل</b><small>ده اللي بيخلي لوحتك مظبوطة وبيحفظ حقك.</small></span></label></li>
-  </ul>
-  <div class="prog" id="prog">تقدمك: <span id="pn">0</span> من 6<i><s id="pb"></s></i></div>
-</section>
-
-<section id="statuses">
-  <h2>حالات المرشح</h2>
-  <p class="lead">الحالات دي هي اللي بتظهر في السيستم. بترتّبها من الأول للآخر.</p>
-  <div class="scroll"><table>
-    <tr><th>الحالة</th><th>معناها</th></tr>
-    <tr><td><span class="pill">جديد</span></td><td>لسه قدّم ومحدش كلّمه.</td></tr>
-    <tr><td><span class="pill">تم التواصل</span></td><td>كلمته أو بعتله واتساب.</td></tr>
-    <tr><td><span class="pill wait">مردش</span></td><td>حاولت وماردش. جرّب في وقت تاني قبل ما تقفلها.</td></tr>
-    <tr><td><span class="pill">انترفيو</span></td><td>اتحدد له ميعاد إنترفيو.</td></tr>
-    <tr><td><span class="pill ok">مقبول</span></td><td>عدّى الإنترفيو.</td></tr>
-    <tr><td><span class="pill ok">تم التحقق</span></td><td>الإدارة راجعت الحالة وأكدتها.</td></tr>
-    <tr><td><span class="pill ok">اتعيّن</span></td><td>اتعيّن فعلاً. هنا بيبقى الكوميشن مستحق.</td></tr>
-    <tr><td><span class="pill bad">مرفوض</span></td><td>مش مناسب أو مش مهتم.</td></tr>
-  </table></div>
-</section>
-
-<section id="follow">
-  <h2>إزاي تتابع مرشح</h2>
-  <p class="lead">افتح الطلب بتاعه من تبويب "المرشحين". هتلاقي الأدوات دي جاهزة:</p>
-  <div class="grid two">
-    <div class="card"><h3>📞 اتصال وواتساب</h3><p>زرارين مباشرين برقم المرشح. من غير نسخ ولصق.</p></div>
-    <div class="card"><h3>💬 رسالة جاهزة</h3><p>قوالب رسائل متكتبة. اختار واحدة وعدّل عليها قبل ما تبعتها.</p></div>
-    <div class="card"><h3>📅 ميعاد الإنترفيو</h3><p>حدد الميعاد، والمرشح بيشوفه ويأكد حضوره من صفحة حالته.</p></div>
-    <div class="card"><h3>⏰ ذكّرني بالمتابعة</h3><p>حط وقت، والسيستم يفكّرك تكلّمه تاني. ده بيمنع إن المرشحين يتنسوا.</p></div>
-  </div>
-  <div class="card" style="margin-top:12px"><h3>🔎 الفلاتر</h3><p>ابحث بالاسم أو الرقم، واحفظ الفلتر اللي بتستخدمه كل يوم (زي "مرشحين جداد").</p></div>
-</section>
-
-<section id="voice">
-  <h2>تقييم الفويس بالذكاء الاصطناعي</h2>
-  <p class="lead">كل طلب بيجي معاه فويس إنجليزي، والسيستم بيدّي نتيجة. دي معاني النتايج:</p>
-  <div class="scroll"><table>
-    <tr><th>النتيجة</th><th>تتصرف إزاي</th></tr>
-    <tr><td><span class="pill wait">في الانتظار</span></td><td>التقييم لسه شغال. استنى دقايق.</td></tr>
-    <tr><td><span class="pill ok">مقبول</span></td><td>مستواه مناسب. كلّمه وحدد إنترفيو.</td></tr>
-    <tr><td><span class="pill bad">مرفوض</span></td><td>مستواه مش كفاية دلوقتي.</td></tr>
-    <tr><td><span class="pill wait">إعادة</span></td><td>الفويس محتاج يتسجّل تاني.</td></tr>
-    <tr><td><span class="pill">مكرر</span></td><td>المرشح ده قدّم قبل كده.</td></tr>
-    <tr><td><span class="pill wait">لغة معلّقة</span></td><td>بيستنى فويس اللغة التانية.</td></tr>
-  </table></div>
-  <p class="note">التقييم بيساعدك، لكن القرار بتاعك. لو حاسس إن النتيجة مش مظبوطة، كلّم مديرك قبل ما تقفل المرشح.</p>
-</section>
-
-<section id="roles">
-  <h2>مين فوق مين</h2>
-  <p class="lead">كل دور بيقدر يدعو الأدوار اللي تحته بس.</p>
-  <div class="scroll"><table>
-    <tr><th>الدور</th><th>بيعمل إيه</th></tr>
-    <tr><td>المالك</td><td>كل الصلاحيات.</td></tr>
-    <tr><td>أدمن</td><td>إدارة الفريق وكل الطلبات.</td></tr>
-    <tr><td>يونيت مانجر</td><td>بيدير تيم ليدرز وريكروترز.</td></tr>
-    <tr><td>تيم ليدر</td><td>بيدير مجموعة ريكروترز.</td></tr>
-    <tr><td>سينيور ريكروتر</td><td>ريكروتر بخبرة، وبيقدر يدعو ريكروترز.</td></tr>
-    <tr><td>ريكروتر</td><td>بيجيب المرشحين ويتابعهم. ده دورك في البداية.</td></tr>
-  </table></div>
-</section>
-
-<section id="money">
-  <h2>الكوميشن</h2>
-  <p class="lead">فيه تبويب مخصوص اسمه "الكوميشن" جوه لوحة الفريق. بيسجّل المستحقات وتاريخ الاستلام.</p>
-  <div class="card">
-    <h3>نسبتك ومواعيد الاستلام</h3>
-    <p>بتتحدد مع الإدارة حسب العرض اللي المرشح اتعيّن عليه. اسأل مديرك عنها قبل ما تبدأ، واطلب الاتفاق مكتوب.</p>
-  </div>
-  <p class="note">الكوميشن بيتحسب بعد "اتعيّن" بس. الحالات الأخرى مش بتديك مستحقات.</p>
-</section>
-
-<section id="rules">
-  <h2>اعمل وما تعملش</h2>
-  <div class="grid two">
-    <div class="card dos"><h3>اعمل</h3><ul>
-      <li>كلّم المرشح في نفس اليوم.</li>
-      <li>قوله الحقيقة عن الشغل والمرتب والمكان.</li>
-      <li>حدّث الحالة بعد كل تواصل.</li>
-      <li>استخدم لينكك أنت بس.</li>
-      <li>سجّل ملاحظاتك على المرشح.</li>
-    </ul></div>
-    <div class="card donts"><h3>ما تعملش</h3><ul>
-      <li>متوعدش المرشح بحاجة مش مكتوبة في العرض.</li>
-      <li>متاخدش فلوس من المرشح مقابل أي حاجة.</li>
-      <li>متبعتش لينك ريكروتر تاني على إنه بتاعك.</li>
-      <li>متشاركش بيانات المرشحين برّه الشغل.</li>
-      <li>متسيبش مرشح من غير حالة محدثة.</li>
-    </ul></div>
-  </div>
-</section>
-
-<section id="faq">
-  <h2>أسئلة بتتكرر</h2>
-  <details><summary>مش عارف أعمل حساب</summary><p>اتأكد إن الكود صح وماستخدمهوش حد قبلك، وإن الإيميل مكتوب صح. لو لسه مش شغال، اطلب كود جديد من مديرك.</p></details>
-  <details><summary>الإيميل بتاعي iCloud، ينفع؟</summary><p>أيوه ينفع. لو ما وصلتكش رسالة تأكيد، دوّر في Junk أو Spam.</p></details>
-  <details><summary>مرشح قدّم من غير لينكي، أعمل إيه؟</summary><p>كلّم مديرك فوراً وقوله اسم المرشح ورقمه. الإدارة هي اللي تنقله لحسابك.</p></details>
-  <details><summary>المرشح مش بيرد عليا</summary><p>جرّب اتصال في وقت تاني، وبعده واتساب. لو لسه مردش بعد يومين، علّم الحالة "مردش".</p></details>
-  <details><summary>فين لينكي الشخصي؟</summary><p>في أول لوحة الفريق، تحت اسمك. دوس "نسخ" وابعته.</p></details>
-  <details><summary>المرشح عايز يغيّر ميعاد الإنترفيو</summary><p>غيّر الميعاد من صفحة المرشح، وابلّغه بالميعاد الجديد.</p></details>
-</section>
+<section class="close"><h2>ابدأ صح من أول يوم</h2><p class="lead" style="margin:6px 0 0">الخطوات واحدة لكل الناس. اللي بيفرق هو إنك تعملها كل يوم.</p></section>
 
 <footer>
   <p>محتاج مساعدة؟ كلّم مديرك مباشرة على واتساب.</p>
   <div class="copy"><span class="num" id="wa">01115634954</span><button type="button" id="cp">نسخ الرقم</button></div>
-  <p style="margin-top:14px">آخر تحديث للدليل: نوفمبر 2026</p>
+  <p style="margin-top:14px">APEX Recruitment Agency · apex-ra.com · آخر تحديث للدليل: ديسمبر 2026</p>
 </footer>
 
 </div>
 </div>
-
 <script>
 (function(){
   // checklist progress (per-device convenience; page works without storage)
   var boxes=[].slice.call(document.querySelectorAll('#checklist input'));
-  var KEY="apex-guide-v1";
+  var KEY="apex-guide-v2";
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
   function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
   var st=load();
