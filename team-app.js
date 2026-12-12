@@ -42,7 +42,8 @@ function appView(){
 (RANK[me.role]<=1?'<button class="tab'+(S.tab==="cp"?" on":"")+'" data-tab="cp">&#128279; '+(lang==="ar"?"بوابة العميل":"Client Portal")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
 '<button class="tab'+(S.tab==="lb"?" on":"")+'" data-tab="lb">&#127942; '+(lang==="ar"?"الترتيب":"Leaderboard")+'</button>'+
-  '<button class="tab'+(S.tab==="jl"?" on":"")+'" data-tab="jl">&#128279; '+(lang==="ar"?"لينكات الوظايف":"Job links")+'</button>'+
+  '<a class="tab" href="achievements.html" style="text-decoration:none;color:inherit">&#127941; '+(lang==="ar"?"الإنجازات":"Achievements")+'</a>'+
+'<button class="tab'+(S.tab==="jl"?" on":"")+'" data-tab="jl">&#128279; '+(lang==="ar"?"لينكات الوظايف":"Job links")+'</button>'+
   '<button class="tab'+(S.tab==="me"?" on":"")+'" data-tab="me">&#128100; '+(lang==="ar"?"بروفايلي":"Profile")+'</button>'+
   '<button class="tab'+(S.tab==="an"?" on":"")+'" data-tab="an">&#128226; '+(lang==="ar"?"الأخبار":"News")+'</button>'+
   (INV[me.role].length?'<button class="tab'+(S.tab==="inv"?" on":"")+'" data-tab="inv">'+T("invites")+'</button>':'')+'</div>';

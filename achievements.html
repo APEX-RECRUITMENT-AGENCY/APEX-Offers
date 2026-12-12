@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإنجازات - Apex</title><meta name="theme-color" content="#d91616"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--tx:#f2f2f3;--mu:#a5a5ab;--acc:#d91616;--bd:#2a2a2e;--ok:#2ecc71}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6;padding:16px 12px 50px}
+.w{max-width:720px;margin:0 auto}@media(min-width:1000px){.w{max-width:1000px}}
+header{text-align:center;border-bottom:2px solid var(--acc);padding-bottom:12px;margin-bottom:14px}
+header img{width:64px;height:64px;border-radius:16px;border:1px solid var(--bd)}
+h1{margin:6px 0 0;font-size:22px}header p{margin:0;color:var(--mu);font-size:13px}
+.top{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+a.lk,.b{min-height:44px;background:none;border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.empty{text-align:center;color:var(--mu);padding:30px 0}
+h3{margin:18px 0 8px;font-size:15px;color:#ff8a8a}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;border-top:3px solid var(--c)}
+.sc small{color:var(--mu);display:block;font-size:12px}.sc b{font-size:20px;direction:ltr;display:inline-block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:8px;border-inline-start:3px solid var(--c,var(--acc))}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.nm{font-weight:700;font-size:16px}.mu{color:var(--mu);font-size:13px}
+.got{border-color:var(--ok)}
+.got .nmb{color:var(--ok);font-size:12px;font-weight:700;display:block}
+.lock{opacity:.55}
+.pill{background:rgba(46,204,113,.15);color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.how{background:var(--card);border:1px dashed var(--bd);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
+</style></head><body><div class="w">
+<header><img src="icon-192.png" alt="Apex"><h1>&#127941; الإنجازات</h1><p>Apex Recruitment Agency</p></header>
+<div class="top"><a class="lk" href="team.html">&larr; رجوع للتيم</a></div>
+<div id="app" class="empty">جاري التحميل...</div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* badge catalog: id, icon, ar, en, section, howto(key) — thresholds come live from level_rules */
+var SECTIONS=[
+ {id:"prod",ar:"الإنتاجية",en:"Productivity",items:[
+   {id:"first_hire",i:"🎯",ar:"أول تعيين",en:"First hire",hw:"اعمل أول تعيين يخلص فترة الضمان (due_date عدّت)"},
+   {id:"junior_senior",i:"🏅",ar:"ترقية سينيور",en:"Senior",hw:"{junior_senior_hires} تعيين في آخر 90 يوم — الترقية تلقائية",rule:"junior_senior_hires"},
+   {id:"ach_h50",i:"🏭",ar:"٥٠ تعيين",en:"50 Hires",hw:"{ach_h50} تعيين في مجموع مسيرتك",rule:"ach_h50"},
+   {id:"ach_apps100",i:"📥",ar:"١٠٠ تقديم",en:"100 Applications",hw:"{ach_apps100} تقديم صالح (أرقام فريدة)"},
+   {id:"ach_apps1000",i:"📚",ar:"١٠٠٠ تقديم",en:"1000 Applications",hw:"{ach_apps1000} تقديم صالح (أرقام فريدة)"}]},
+ {id:"speed",ar:"السرعة",en:"Speed",items:[
+   {id:"sniper",i:"🎯",ar:"القنّاص",en:"Sniper",hw:"تعيين خلال 7 أيام من التقديم"},
+   {id:"ach_express",i:"⚡",ar:"إكسبرس",en:"Express",hw:"تعيين خلال {ach_express} أيام من التقديم",rule:"ach_express"},
+   {id:"ach_bolt",i:"💥",ar:"برق",en:"Bolt",hw:"تعيين خلال {ach_bolt} يوم من التقديم",rule:"ach_bolt"},
+   {id:"ach_w10",i:"🗼",ar:"١٠ في أسبوع",en:"10 in a Week",hw:"{ach_w10} تعيين خلال 7 أيام",rule:"ach_w10"}]},
+ {id:"quality",ar:"الجودة",en:"Quality",items:[
+   {id:"ach_retention",i:"💎",ar:"الوفاء",en:"Retention",hw:"{ach_retention}٪+ من تعييناتك فضلوا بعد الضمان (3 تعيينات على الأقل)",rule:"ach_retention"},
+   {id:"ach_variety",i:"🌐",ar:"التنويع",en:"Variety",hw:"تعيينات في {ach_variety} شركات مختلفة على الأقل",rule:"ach_variety"},
+   {id:"ach_rescuer",i:"🚑",ar:"المنقذ",en:"Rescuer",hw:"تعيين لمرشح كان رافض/مفيش رد قبل كده"},
+   {id:"ach_goal3",i:"🎯",ar:"على الهدف",en:"On Goal",hw:"تعيين في {ach_goal3} شهور متتالية",rule:"ach_goal3"}]},
+ {id:"distinct",ar:"التميّز والانتظام",en:"Consistency",items:[
+   {id:"streak_7",i:"🔥",ar:"استمرارية ٧ أيام",en:"7-day streak",hw:"نشاط (تقديمات) في 7 أيام متتالية"},
+   {id:"ach_week4",i:"📆",ar:"الانتظام",en:"Consistent",hw:"نشاط في {ach_week4} أسابيع متتالية",rule:"ach_week4"},
+   {id:"ach_first100",i:"📊",ar:"أول ١٠٠",en:"First to 100",hw:"أكتر من {ach_first100} نقطة في الشهر",rule:"ach_first100"},
+   {id:"top_week",i:"🏆",ar:"أسطورة الأسبوع",en:"Top of the Week",hw:"أول النقاط في نهاية الأسبوع (الأونر بيسبقلها)"},
+   {id:"top_month",i:"🏆",ar:"أسطورة الشهر",en:"Top of the Month",hw:"أول النقاط في نهاية الشهر (الأونر بيسبقلها)"}]},
+ {id:"chain",ar:"سلسلة الترقية",en:"Promotion chain",items:[
+   {id:"tl_badge",i:"🎖️",ar:"ترقية تيم ليدر",en:"Team Leader",hw:"موافقة الأونر (مش تلقائية)"},
+   {id:"um_badge",i:"🎖️",ar:"ترقية يونيت مانجر",en:"Unit Manager",hw:"موافقة الأونر (مش تلقائية)"}]}
+];
+var TITLES=[
+ {k:"week_star",i:"🌟",ar:"نجم الأسبوع",en:"Star of the Week",hw:"أول النقاط في الفريق آخر 7 أيام"},
+ {k:"month_legend",i:"🏆",ar:"أسطورة الشهر",en:"Legend of the Month",hw:"أول النقاط في الفريق الشهر ده"},
+ {k:"legend_90d",i:"👑",ar:"الأسطورة",en:"The Legend",hw:"أول النقاط في الفريق آخر 90 يوم"},
+ {k:"fastest",i:"⚡",ar:"الأسرع",en:"Fastest",hw:"متوسط تعيينك من التقديم في 3 أيام أو أقل"},
+ {k:"fortress",i:"🛡️",ar:"الحصن",en:"The Fortress",hw:"80٪+ من تعييناتك فضلوا بعد الضمان"},
+ {k:"streak_king",i:"🔥",ar:"النار",en:"The Flame",hw:"7 أيام نشاط متتالية آخر أسبوع"}
+];
+var ME=null,PROG=null,RULES={};
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!s.data.session){$("app").innerHTML='<div class="empty">سجّل دخول من صفحة التيم الأول.<br><br><a class="lk" href="team.html">فتح صفحة التيم</a></div>';return}
+  ME=await sb.from("profiles").select("id,full_name,role").eq("id",s.data.session.user.id).single();
+  if(ME.error||!ME.data){$("app").innerHTML='<div class="empty">الحساب مش متسجل في السيستم.</div>';return}
+  var j=await Promise.all([
+    sb.rpc("my_progress"),
+    sb.from("level_rules").select("key,target,period_days")
+  ]);
+  PROG=j[0].error?null:j[0].data;
+  (j[1].data||[]).forEach(function(r){RULES[r.key]=r});
+  draw();
+}
+function hwTxt(h){
+  if(!h)return"";
+  return h.replace(/{(\w+)}/g,function(m,k){
+    var v=RULES[k]?RULES[k].target:m.slice(1,-1);
+    return String(v);
+  });
+}
+function draw(){
+  var got={};(PROG&&PROG.badges||[]).forEach(function(b){got[b.id]=1});
+  var ttl=PROG?PROG.titles:{};
+  var total=0,have=0;
+  var h='<div class="sum"><div class="sc" style="--c:var(--acc)"><small>الشارات عندي</small><b>'+((PROG&&PROG.badges||[]).length)+' / '+SECTIONS.reduce(function(s,x){return s+x.items.length},0)+'</b></div>'+
+    '<div class="sc" style="--c:var(--ok)"><small>الألقاب الحية دلوقتي</small><b>'+Object.keys(ttl).filter(function(k){return ttl[k]}).length+' / '+TITLES.length+'</b></div>'+
+    '<div class="sc" style="--c:var(--ok)"><small>نقاطي الشهر</small><b>'+(PROG?PROG.points:0)+'</b></div></div>';
+  h+='<div class="how"><b>إزاي تاخد الإنجاز؟</b> كل حاجة بتتحسب من الداتا الحقيقية (تقديمات + تعيينات + فترة الضمان) من غير إدخال يدوي. الشارات بيتم منحها تلقائياً مع كل تعيين جديد، والأونر يقدر يغيّر الأرقام من شاشة <b>العمليات ← الترقيات</b>. ما فيش تنزيل — التنزيل قرار يدوي من الأونر بس.</div>';
+  SECTIONS.forEach(function(sec){
+    h+='<h3>'+sec.ar+'</h3>';
+    sec.items.forEach(function(it){
+      total++;
+      var g=got[it.id];if(g)have++;
+      h+='<div class="card '+(g?'got':'lock')+'" style="--c:'+(g?'var(--ok)':'var(--acc)')+'"><div class="row"><span>'+it.i+' <b>'+it.ar+'</b> <span class="mu" dir="ltr">'+it.en+'</span></span>'+(g?'<span class="pill">✅ عنديها</span>':'')+'</div>'+
+        '<div class="mu">'+esc(hwTxt(it.hw))+'</div></div>';
+    });
+  });
+  h+='<h3>&#128081; الألقاب الحية (بتتجدد، مش شارات)</h3>';
+  TITLES.forEach(function(t){
+    var g=!!ttl[t.k];
+    if(g)have++;total++;
+    h+='<div class="card '+(g?'got':'lock')+'" style="--c:'+(g?'var(--ok)':'var(--acc)')+'"><div class="row"><span>'+t.i+' <b>'+t.ar+'</b> <span class="mu" dir="ltr">'+t.en+'</span></span>'+(g?'<span class="pill">دي دلوقتي</span>':'')+'</div>'+
+      '<div class="mu">'+esc(t.hw)+'</div></div>';
+  });
+  $("app").innerHTML=h;
+}
+boot();
+</script></body></html>
