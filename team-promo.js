@@ -9,7 +9,7 @@ async function lbLoad(period){
   if(LB.busy)return;LB.busy=true;LB.period=period||LB.period;
   var jobs=[sb.rpc("leaderboard",{p_period:LB.period})];
   if(LB.data||period){
-    jobs.push(sb.from("shoutouts").select("from_id,to_id,note,at").order("at",{ascending:false}).limit(20));
+    jobs.push(sb.rpc("recent_shoutouts").then(function(x){return x.error?sb.from("shoutouts").select("from_id,to_id,note,at").order("at",{ascending:false}).limit(20):x}));
     jobs.push(sb.rpc("team_season_status"));
     jobs.push(sb.rpc("get_team_records"));
   }
