@@ -33,6 +33,7 @@ h3{margin:18px 0 8px;font-size:15px;color:#ff8a8a}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* badge catalog: id, icon, ar, en, section, howto(key) — thresholds come live from level_rules */
 var SECTIONS=[
