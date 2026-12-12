@@ -10,7 +10,7 @@ async function lbLoad(period){
   if(S.tab==="lb")lbRender();
 }
 function lbCard(){
-  var d=LB.data;if(!d)return"";
+  var d=LB.data;if(!d)return'<div class="card"><p class="mute">'+(lang==="ar"?"مفيش بيانات لسه. لو لسه فاضية، شغّل ملف promotions.sql في SQL Editor من الأول:":"No data yet. If still blank, run promotions.sql in the SQL Editor first:")+'</p></div>';
   var ar=lang==="ar",ML=LB_METRIC_LABELS();
   var h='<div class="card"><div class="row"><span class="name" style="flex:1">&#127942; '+(ar?"ترتيب الفريق":"Team leaderboard")+'</span>'+
     '<div class="chips"><button class="chip'+(LB.period==="week"?" on":"")+'" data-lb="week">'+(ar?"أسبوع":"Week")+'</button><button class="chip'+(LB.period==="month"?" on":"")+'" data-lb="month">'+(ar?"شهر":"Month")+'</button></div></div>';
