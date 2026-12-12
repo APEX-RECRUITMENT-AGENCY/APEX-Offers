@@ -110,6 +110,11 @@ footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);color:v
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
 
+/* Subtle section fade-in, disabled when user prefers reduced motion */
+@media (prefers-reduced-motion:reduce){section{transition:none!important;opacity:1!important}}
+section{opacity:0;transform:translateY(16px);transition:opacity .4s ease .2s,transform .4s ease .2s;}
+section.visible{opacity:1;transform:translateY(0)}
+
 .pts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 .pts li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;position:relative;padding-inline-start:34px}
 .pts li::before{content:"";position:absolute;inset-inline-start:14px;top:1.15em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
@@ -205,6 +210,30 @@ h3.sub{margin-top:28px;font-size:19px;font-weight:800}
     chips.forEach(function(a,i){a.classList.toggle('on',i===cur)});
     var on=chips[cur];if(on){var c=document.getElementById('chips');c.scrollTo({left:on.offsetLeft-c.clientWidth/2+on.clientWidth/2,behavior:'auto'})}}
   addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+
+/// <summary>
+// Subtle fade-in animations for sections
+// Respects prefers-reduced-motion; adds 'visible' class when section is in viewport
+</summary>
+(function(){
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(prefersReducedMotion) return;
+
+  var sections = [].slice.call(document.querySelectorAll('section'));
+  var isVisible = function(el){
+    var rect = el.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+  };
+
+  var checkVis = function(){
+    sections.forEach(function(s){
+      if(isVisible(s)) s.classList.add('visible');
+    });
+  };
+
+  checkVis();
+  window.addEventListener('scroll', checkVis, {passive:true});
 })();
 </script>
 </body>
