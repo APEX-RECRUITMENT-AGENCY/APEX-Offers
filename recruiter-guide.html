@@ -4,606 +4,595 @@
 <title>دليل ريكروتر Apex</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
-/* ============ DESIGN SYSTEM ============ */
-/* Expanded palette with gradients and depth variables */
-:root{
-  --bg:#f5f6f7; --bg-gradient:linear-gradient(135deg,var(--bg) 0%,#e0e3e8 100%);
-  --surface:#ffffff; --surface-glow:rgba(255,255,255,0.8);
-  --surface2:#eceef0; --surface2-soft:rgba(236,238,240,0.5);
-  --ink:#17191c; --ink-soft:rgba(23,25,28,0.6);
-  --mute:#5d6369; --mute-soft:rgba(93,99,105,0.15);
-  --line:#d9dce0; --line-subtle:rgba(217,220,224,0.3);
-  --accent:#c91414; --accent-ink:#ffffff; --accent-soft:#fbe6e6;
-  --accent-gradient:linear-gradient(135deg,var(--accent) 0%,#ff6b6b 100%);
-  --ok:#0f7a4a; --ok-soft:#dff3e9; --ok-gradient:linear-gradient(135deg,var(--ok) 0%,#68d391 100%);
-  --warn:#9a5b00; --warn-soft:#fbefd5;
-  --head:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif; --body:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
-  --shadow-sm:0 1px 2px 0 rgba(0,0,0,0.05);
-  --shadow-md:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -1px rgba(0,0,0,0.06);
-  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);
-}
+/* ============ 3D RED-BLACK DESIGN SYSTEM ============ */
+:root {
+  --bg: #050507;
+  --surface: #0e0e12;
+  --surface-hover: #16161c;
+  --surface2: #1e1e26;
+  --ink: #f4f4f6;
+  --mute: #9e9ea6;
+  --line: #22222d;
+  --line-glow: rgba(230, 0, 0, 0.4);
 
-/* Dark mode with enriched palette */
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e0f11; --bg-gradient:linear-gradient(135deg,var(--bg) 0%,#1e222b 100%);
-  --surface:#17181b; --surface-glow:rgba(23,24,27,0.8);
-  --surface2:#202226; --surface2-soft:rgba(32,34,38,0.5);
-  --ink:#eceef0; --ink-soft:rgba(236,238,240,0.8);
-  --mute:#a0a5ab; --mute-soft:rgba(160,165,171,0.15);
-  --line:#2d3035; --line-subtle:rgba(45,48,53,0.3);
-  --accent:#ff5656; --accent-ink:#1a0000; --accent-soft:#2c1618;
-  --accent-gradient:linear-gradient(135deg,var(--accent) 0%,#ff7878 100%);
-  --ok:#4fd08f; --ok-soft:#14281f; --ok-gradient:linear-gradient(135deg,var(--ok) 0%,#81e6ad 100%);
-  --warn:#e8b25a; --warn-soft:#2b2210;
-}}
+  /* Pure Red & Black Theme */
+  --red-primary: #ff0033;
+  --red-dark: #b30024;
+  --red-glow: rgba(255, 0, 51, 0.35);
+  --red-gradient: linear-gradient(135deg, #ff0033 0%, #80001a 100%);
+  --dark-gradient: linear-gradient(145deg, #121218 0%, #08080a 100%);
 
-:root[data-theme="dark"]{
-  --bg:#0e0f11; --bg-gradient:linear-gradient(135deg,var(--bg) 0%,#1e222b 100%);
-  --surface:#17181b; --surface-glow:rgba(23,24,27,0.8);
-  --surface2:#202226; --surface2-soft:rgba(32,34,38,0.5);
-  --ink:#eceef0; --ink-soft:rgba(236,238,240,0.8);
-  --mute:#a0a5ab; --mute-soft:rgba(160,165,171,0.15);
-  --line:#2d3035; --line-subtle:rgba(45,48,53,0.3);
-  --accent:#ff5656; --accent-ink:#1a0000; --accent-soft:#2c1618;
-  --accent-gradient:linear-gradient(135deg,var(--accent) 0%,#ff7878 100%);
-  --ok:#4fd08f; --ok-soft:#14281f; --ok-gradient:linear-gradient(135deg,var(--ok) 0%,#81e6ad 100%);
-  --warn:#e8b25a; --warn-soft:#2b2210;
+  --head: "Cairo", system-ui, sans-serif;
+  --body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --shadow-3d: 0 15px 35px rgba(0, 0, 0, 0.8), 0 5px 15px rgba(255, 0, 51, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 *{box-sizing:border-box}
-body{
-  background:var(--bg);
-  background-attachment:fixed;
-  background-size:cover;
-  font-family:var(--body);
-  font-size:16px;
-  line-height:1.75;
-  padding-block:0 56px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-.wrap{max-width:720px;margin:0 auto}
-h1,h2,h3{font-family:var(--head);line-height:1.35;margin:0;text-wrap:balance}
-h2{font-size:24px;font-weight:800;margin-bottom:6px}
-h3{font-size:17px;font-weight:700}
-p{margin:0}
-section{padding-top:44px;scroll-margin-top:64px}
-.lead{color:var(--mute);margin-bottom:18px}
-a{color:var(--accent)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
-
-/* ============ GRADIENT UTILITIES ============ */
-.bg-gradient{background:var(--bg-gradient)}
-.section-bg{background:linear-gradient(180deg,var(--surface) 0%,var(--surface2) 100%);border-bottom:1px solid var(--line-subtle)}
-.dark .section-bg{background:linear-gradient(180deg,var(--surface) 0%,var(--surface2) 100%)}
-
-/* ============ TOP BAR + CHIPS ============ */
-.bar{
-  position:sticky;
-  top:env(safe-area-inset-top,0px);
-  z-index:5;
-  background:var(--bg);
-  border-bottom:1px solid var(--line);
-  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));
-  padding-inline:max(16px,env(safe-area-inset-left,0px));
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-}
-.body::before{
-  content:"";
-  position:fixed;
-  inset:0 0 auto;
-  height:env(safe-area-inset-top,0px);
-  z-index:10;
-  background:var(--bg);
-}
-.chips{
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding:10px 0;
-  scrollbar-width:none;
-}
-.chips::-webkit-scrollbar{display:none}
-.chips a{
-  flex:none;
-  text-decoration:none;
-  color:var(--ink);
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:4px 14px;
-  font-size:14px;
-  font-weight:500;
-  transition:all .2s ease;
-  position:relative;
-  overflow:hidden;
-}
-.chips a::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--accent-gradient);
-  opacity:0;
-  transition:opacity .2s ease;
-  border-radius:999px;
-  z-index:-1;
-}
-.chips a:hover::before{opacity:0.1;}
-.chips a:hover{color:var(--accent-ink);}
-.chips a.on{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--accent-ink);
-}
-.chips a.on::before{opacity:0.15;}
-
-/* ============ HERO SECTION ============ */
-.hero{
-  padding-top:36px;
-  min-height:480px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-}
-.hero .tag{
-  display:inline-block;
-  font-size:13px;
-  font-weight:600;
-  color:var(--accent);
-  background:var(--accent-soft);
-  padding:2px 12px;
-  border-radius:999px;
-  margin-bottom:14px;
-  animation:float 3s ease-in-out infinite;
-}
-.hero .tag::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--accent-gradient);
-  opacity:0.4;
-  border-radius:999px;
-  z-index:-1;
-  transition:opacity .3s ease;
-}
-.hero .tag:hover::after{opacity:0.6;}
-@keyframes float{
-  0%,100%{transform:translateY(0);}
-  50%{transform:translateY(-8px);}
-}
-.hero h1{
-  font-size:clamp(32px,10vw,52px);
-  font-weight:800;
-  letter-spacing:-.02em;
-  background:var(--accent-gradient);
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-  background-clip:text;
-  margin-bottom:12px;
-}
-.hero p.big{
-  font-size:18px;
-  color:var(--mute);
-  margin-top:14px;
-  max-width:34em;
-  opacity:0;
-  transform:translateY(20px);
-  transition:opacity .6s ease .2s,transform .6s ease .2s;
-}
-.hero p.big.visible{opacity:1;transform:translateY(0);}
-.summary{
-  margin-top:22px;
-  display:grid;
-  gap:10px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  box-shadow:var(--shadow-md);
-}
-.summary div{
-  background:var(--surface2);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:14px 18px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  transition:all .3s ease;
-}
-.summary div:hover{
-  background:var(--surface2-soft);
-  transform:translateY(-2px);
-}
-.summary b{font-family:var(--head)}
-
-/* ============ JOURNEY LINE ============ */
-.journey{
-  list-style:none;
-  margin:24px 0 0;
-  padding:0;
-  position:relative;
-}
-.journey::before{
-  content:"";
-  position:absolute;
-  top:28px;
-  bottom:28px;
-  right:24px;
-  width:3px;
-  background:linear-gradient(var(--line),var(--line-subtle));
-  border-radius:3px;
-  box-shadow:0 0 10px rgba(0,0,0,0.1);
-}
-.journey li{
-  position:relative;
-  padding:0 48px 24px 0;
-  opacity:0;
-  transform:translateY(20px);
-  transition:opacity .6s ease .2s,transform .6s ease .2s;
-}
-.journey li.visible{opacity:1;transform:translateY(0);}
-.journey li:last-child{padding-bottom:0;}
-.journey .n{
-  position:absolute;
-  right:0;
-  top:8px;
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  background:var(--surface);
-  border:3px solid var(--line);
-  display:grid;
-  place-items:center;
-  font-family:var(--head);
-  font-weight:700;
-  font-size:14px;
-  transition:all .3s ease;
-  box-shadow:var(--shadow-sm);
-}
-.journey .n:hover{
-  transform:scale(1.1);
-  z-index:5;
-}
-.journey li.you .n{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--accent-ink);
-  box-shadow:0 0 15px rgba(201,20,20,0.4);
-}
-.journey li.you h3::after{
-  content:"أنت";
-  margin-inline-start:8px;
-  font-size:12px;
-  font-weight:600;
-  color:var(--accent);
-  background:var(--accent-soft);
-  padding:1px 10px;
-  border-radius:999px;
-  vertical-align:middle;
+html{color-scheme:dark;scroll-behavior:smooth}
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(255, 0, 51, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(128, 0, 26, 0.06) 0%, transparent 40%),
+    linear-gradient(to bottom, #050507, #09090c);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.75;
+  padding-block: 0 80px;
+  padding-inline: max(16px, env(safe-area-inset-right));
+  overflow-x: hidden;
+  position: relative;
 }
 
-/* ============ CHECKLIST ============ */
-.check{
-  list-style:none;
-  margin:20px 0 0;
-  padding:0;
-  display:grid;
-  gap:12px;
-}
-.check label{
-  display:flex;
-  gap:16px;
-  align-items:flex-start;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:18px 20px;
-  cursor:pointer;
-  transition:all .3s cubic-bezier(0.4,0,0.2,1);
-  box-shadow:var(--shadow-sm);
-}
-.check label:hover{
-  background:var(--surface2);
-  border-color:var(--accent);
-  transform:translateX(4px);
-  box-shadow:var(--shadow-md);
-}
-.check input{
-  margin-top:8px;
-  width:24px;
-  height:24px;
-  accent-color:var(--accent);
-  flex:none;
-  cursor:pointer;
-  transform:scale(1.2);
-}
-.check span{
-  min-width:0;
-  flex:1;
-  transition:all .2s ease;
-}
-.check b{display:block;font-family:var(--head)}
-.check small{color:var(--mute);font-size:14px}
-.check input:checked + span b{
-  text-decoration:line-through;
-  color:var(--mute);
-  transition:text-decoration .3s ease;
-}
-.prog{
-  margin-top:18px;
-  font-size:14px;
-  color:var(--mute);
-}
-.prog i{
-  display:block;
-  height:8px;
-  border-radius:4px;
-  background:var(--surface2);
-  margin-top:8px;
-  overflow:hidden;
-  border-radius:50px;
-  box-shadow:inset 0 2px 4px rgba(0,0,0,0.1);
-}
-.prog i s{
-  display:block;
-  height:100%;
-  width:0;
-  background:var(--ok-gradient);
-  border-radius:50px;
-  transition:width .4s cubic-bezier(0.4,0,0.2,1);
+/* Mouse Lighting Effect Follower */
+.mouse-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 0, 51, 0.12) 0%, rgba(255, 0, 51, 0.03) 40%, transparent 70%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  transition: opacity 0.3s ease;
 }
 
-/* ============ TABLES / CARDS ============ */
-.scroll{
-  overflow-x:auto;
-  border-radius:16px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  box-shadow:var(--shadow-md);
-}
-.table{
-  border-collapse:collapse;
-  width:100%;
-  min-width:480px;
-  font-size:15px;
-}
-.th, .td{
-  text-align:right;
-  padding:12px 16px;
-  border-bottom:1px solid var(--line);
-  vertical-align:top;
-}
-.tr:last-child td{border-bottom:0}
-.th{
-  font-family:var(--head);
-  font-size:12px;
-  color:var(--mute);
-  background:var(--surface2);
-  font-weight:700;
-  padding:12px 16px;
-}
-.td:first-child{white-space:nowrap;font-weight:600}
-.pill{
-  display:inline-block;
-  padding:0 10px;
-  border-radius:500px;
-  font-size:12px;
-  font-weight:600;
-  background:var(--surface2);
-  transition:all .2s ease;
-}
-.pill.ok{background:var(--ok-soft);color:var(--ok)}
-.pill.bad{background:var(--accent-soft);color:var(--accent)}
-.pill.wait{background:var(--warn-soft);color:var(--warn)}
-/* Pill hover */
-.pill:hover{
-  transform:translateY(-2px);
-  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
 }
 
-/* ============ GRID & CARDS ============ */
-.grid{
-  display:grid;
-  gap:16px;
-  margin-top:20px;
-}
-@media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}}
-.card{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  min-width:0;
-  box-shadow:var(--shadow-sm);
-  transition:all .3s cubic-bezier(0.4,0,0,2);
-  position:relative;
-  overflow:hidden;
-}
-.card::before{
-  content:"";
-  position:absolute;
-  top:0;
-  left:0;
-  width:100%;
-  height:3px;
-  background:var(--accent-gradient);
-  opacity:0;
-  transition:opacity .3s ease;
-}
-.card:hover{
-  border-color:var(--accent);
-  box-shadow:var(--shadow-md);
-  transform:translateY(-4px);
-}
-.card:hover::before{opacity:0.4}
-.card p{
-  color:var(--mute);
-  font-size:15px;
-  margin-top:8px;
-}
-.dos{border-inline-start:5px solid var(--ok)}
-.donts{border-inline-start:5px solid var(--accent)}
-.card ul{
-  margin:10px 0 0;
-  padding:0 20px 0 0;
-  font-size:15px;
-}
-.card li{margin-bottom:8px}
-
-/* ============ COPY / BUTTON ============ */
-.copy{
-  margin-top:16px;
-  display:flex;
-  gap:16px;
-  flex-wrap:wrap;
-  align-items:center;
-}
-.num{
-  direction:ltr;
-  unicode-bidi:plaintext;
-  font-weight:600;
-  background:var(--surface2);
-  border-radius:10px;
-  padding:4px 14px;
-  font-size:13px;
-  transition:all .2s ease;
-}
-.num:hover{
-  background:var(--surface2-soft);
-  transform:translateY(-1px);
-}
-button{
-  font:inherit;
-  font-weight:600;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background:var(--surface);
-  color:var(--ink);
-  padding:8px 20px;
-  cursor:pointer;
-  transition:all .2s cubic-bezier(0.4,0,0,0.2);
-  position:relative;
-  overflow:hidden;
-}
-button::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--accent-gradient);
-  opacity:0;
-  transition:opacity .2s ease;
-  z-index:-1;
-  border-radius:10px;
-}
-button:hover::after{opacity:0.2;}
-button:hover{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--accent-ink);
-}
-button.p{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--accent-ink);
-}
-button.p:hover{
-  background:rgba(255,86,86,0.9);
-  border-color:rgba(255,86,86,0.9);
+h1, h2, h3 {
+  font-family: var(--head);
+  line-height: 1.3;
+  margin: 0;
+  text-wrap: balance;
 }
 
-/* ============ DETAILS ============ */
-.details{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  margin-top:16px;
-  box-shadow:var(--shadow-sm);
-  transition:all .3s ease;
-}
-.details:hover{
-  box-shadow:var(--shadow-md);
-}
-.summary .details p{color:var(--mute);padding-bottom:16px;font-size:15px}
-
-/* ============ NOTES & FOOTER ============ */
-.note{
-  margin-top:20px;
-  background:linear-gradient(135deg,rgba(154,91,0,0.1) 0%,rgba(251,239,213,0.3) 100%);
-  border:1px solid var(--line-subtle);
-  border-radius:16px;
-  padding:18px 22px;
-  font-size:15px;
-  color:var(--warn);
-  box-shadow:inset 0 2px 4px rgba(154,91,0,0.05);
-}
-footer{
-  margin-top:60px;
-  padding-top:24px;
-  border-top:1px solid var(--line);
-  color:var(--mute);
-  font-size:13px;
-  background:var(--surface);
-  padding-bottom:24px;
-  border-radius:16px 16px 0 0;
-}
-footer p{margin:0;}
-.footer-links{
-  margin-top:16px;
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-  align-items:center;
-}
-.footer a{
-  color:var(--mute);
-  text-decoration:underline;
-  transition:color .2s ease;
-}
-.footer a:hover{color:var(--accent)}
-
-/* ============ PROGRESS ANIMATION ============ */
-.prog i s{
-  background:linear-gradient(90deg,var(--ok) 0%,var(--ok-gradient) 100%);
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(255, 0, 51, 0.2);
 }
 
-/* ============ REDUCED MOTION ============ */
-@media (prefers-reduced-motion:reduce){
-  *, *::before, *::after{
-    transition:none!important;
-    animation:none!important;
-    scroll-behavior:auto!important;
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+p { margin: 0; color: var(--mute); }
+
+section {
+  padding-top: 56px;
+  scroll-margin-top: 80px;
+  opacity: 0;
+  transform: translateY(30px) perspective(1000px) rotateX(5deg);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+section.visible {
+  opacity: 1;
+  transform: translateY(0) perspective(1000px) rotateX(0deg);
+}
+
+/* ============ TOP CHIPS BAR (3D GLASS) ============ */
+.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  background: rgba(14, 14, 18, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-right)));
+  padding-inline: max(16px, env(safe-area-inset-right));
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.chips {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px 0;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chips a {
+  flex: none;
+  text-decoration: none;
+  color: var(--mute);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.chips a:hover {
+  color: #fff;
+  border-color: var(--red-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--red-glow);
+}
+
+.chips a.on {
+  background: var(--red-gradient);
+  border-color: var(--red-primary);
+  color: #fff;
+  box-shadow: 0 0 20px var(--red-glow), inset 0 1px 1px rgba(255,255,255,0.4);
+}
+
+/* ============ HERO SECTION (3D CARD) ============ */
+.hero {
+  padding-top: 48px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red-primary);
+  background: rgba(255, 0, 51, 0.1);
+  border: 1px solid rgba(255, 0, 51, 0.3);
+  padding: 4px 16px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+  box-shadow: 0 0 15px rgba(255, 0, 51, 0.2);
+  animation: pulseTag 2.5s infinite ease-in-out;
+}
+
+@keyframes pulseTag {
+  0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 51, 0.2); }
+  50% { box-shadow: 0 0 25px rgba(255, 0, 51, 0.5); }
+}
+
+h1 {
+  font-size: clamp(36px, 9vw, 56px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 30%, #ff4d6d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.hero p.big {
+  font-size: 19px;
+  color: var(--mute);
+  margin-top: 16px;
+  max-width: 36em;
+}
+
+.summary {
+  margin-top: 28px;
+  display: grid;
+  gap: 14px;
+}
+
+.summary div {
+  background: var(--dark-gradient);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 22px;
+  box-shadow: var(--shadow-card);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.summary div::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; width: 4px; height: 100%;
+  background: var(--red-gradient);
+}
+
+.summary div:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: rgba(255, 0, 51, 0.4);
+  box-shadow: var(--shadow-3d);
+}
+
+.summary b { font-family: var(--head); color: #fff; }
+
+/* ============ 3D JOURNEY LINE ============ */
+.journey {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  position: relative;
+}
+.journey::before {
+  content: "";
+  position: absolute;
+  top: 20px; bottom: 20px; right: 19px;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--red-primary), var(--line));
+  box-shadow: 0 0 15px var(--red-primary);
+}
+.journey li {
+  position: relative;
+  padding: 0 56px 24px 0;
+}
+.journey li:last-child { padding-bottom: 0; }
+.journey .n {
+  position: absolute; right: 0; top: 0;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--dark-gradient);
+  border: 2px solid var(--line);
+  display: grid; place-items: center;
+  font-family: var(--head); font-weight: 800; font-size: 16px;
+  color: #fff;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transition: all 0.3s ease;
+}
+.journey li.you .n {
+  background: var(--red-gradient);
+  border-color: var(--red-primary);
+  box-shadow: 0 0 25px var(--red-primary);
+  transform: scale(1.1);
+}
+.journey li.you h3::after {
+  content: "أنت";
+  margin-inline-start: 10px;
+  font-size: 12px; font-weight: 700;
+  color: #fff;
+  background: var(--red-primary);
+  padding: 2px 12px;
+  border-radius: 999px;
+  vertical-align: middle;
+  box-shadow: 0 0 10px var(--red-primary);
+}
+.journey p { font-size: 16px; }
+
+/* ============ 3D CARDS & POINTS ============ */
+.pts {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.pts li {
+  background: var(--dark-gradient);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 22px;
+  position: relative;
+  padding-inline-start: 44px;
+  box-shadow: var(--shadow-card);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pts li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 20px;
+  top: 1.45em;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--red-primary);
+  box-shadow: 0 0 12px var(--red-primary);
+}
+.pts li:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: rgba(255, 0, 51, 0.5);
+  box-shadow: var(--shadow-3d);
+  background: var(--surface-hover);
+}
+.pts b { font-family: var(--head); color: #fff; }
+
+/* ============ 3D STEPS GRID ============ */
+.steps {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  counter-reset: s;
+  padding: 0;
+  list-style: none;
+}
+@media(min-width: 560px) { .steps { grid-template-columns: 1fr 1fr; } }
+.steps li {
+  background: var(--dark-gradient);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--red-primary);
+  border-radius: 16px;
+  padding: 20px 22px;
+  min-width: 0;
+  box-shadow: var(--shadow-card);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+.steps li::before {
+  counter-increment: s;
+  content: counter(s);
+  display: block;
+  font-family: var(--head);
+  font-weight: 900;
+  font-size: 32px;
+  color: var(--red-primary);
+  line-height: 1.1;
+  text-shadow: 0 0 20px rgba(255, 0, 51, 0.4);
+}
+.steps li:hover {
+  transform: translateY(-6px) perspective(1000px) rotateX(2deg);
+  border-color: var(--red-primary);
+  box-shadow: var(--shadow-3d);
+  background: var(--surface-hover);
+}
+.steps h3 { margin-top: 6px; color: #fff; }
+.steps p { font-size: 15px; margin-top: 6px; }
+
+/* ============ TABLES (3D GLASS) ============ */
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  margin-top: 20px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 480px;
+  font-size: 15px;
+}
+th, td {
+  text-align: right;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0; }
+th {
+  font-family: var(--head);
+  font-size: 14px;
+  color: #fff;
+  background: #111117;
+  font-weight: 800;
+  border-bottom: 2px solid var(--red-primary);
+}
+td:first-child { font-weight: 700; color: #fff; white-space: nowrap; }
+td { color: var(--mute); }
+
+.pill {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #1a1a24;
+  border: 1px solid var(--line);
+}
+.pill.ok { background: rgba(0, 200, 83, 0.15); color: #00c853; border-color: rgba(0, 200, 83, 0.3); }
+.pill.bad { background: rgba(255, 0, 51, 0.15); color: #ff3366; border-color: rgba(255, 0, 51, 0.3); }
+.pill.wait { background: rgba(255, 152, 0, 0.15); color: #ffb74d; border-color: rgba(255, 152, 0, 0.3); }
+
+/* ============ CHECKLIST (3D INTERACTIVE) ============ */
+.check {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.check label {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: var(--dark-gradient);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s ease;
+}
+.check label:hover {
+  border-color: var(--red-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 0, 51, 0.2);
+  background: var(--surface-hover);
+}
+.check input {
+  margin-top: 4px;
+  width: 24px; height: 24px;
+  accent-color: var(--red-primary);
+  flex: none;
+  cursor: pointer;
+}
+.check span { min-width: 0; }
+.check b { display: block; font-family: var(--head); color: #fff; font-size: 16px; }
+.check small { color: var(--mute); font-size: 14px; margin-top: 4px; display: block; }
+.check input:checked + span b {
+  text-decoration: line-through;
+  color: var(--mute);
+  opacity: 0.6;
+}
+.prog {
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--dark-gradient);
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+.prog i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: #121217;
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.prog i s {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--red-gradient);
+  box-shadow: 0 0 15px var(--red-primary);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============ FOOTER & BUTTONS ============ */
+.ex {
+  margin-top: 20px;
+  background: rgba(255, 0, 51, 0.08);
+  border: 1px solid rgba(255, 0, 51, 0.3);
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.ex b { color: #ff3366; font-family: var(--head); }
+
+h3.sub {
+  margin-top: 36px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+.kicker {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red-primary);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.close {
+  margin-top: 56px;
+  background: var(--dark-gradient);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--red-primary);
+  border-radius: 20px;
+  padding: 32px 24px;
+  box-shadow: var(--shadow-3d);
+  text-align: center;
+}
+.close h2 { font-size: 26px; }
+
+footer {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 14px;
+  text-align: center;
+}
+
+.copy {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.num {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  font-weight: 700;
+  background: #121217;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 18px;
+  color: #fff;
+}
+button {
+  font: inherit;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: #fff;
+  padding: 10px 22px;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s ease;
+}
+button:hover {
+  border-color: var(--red-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(255,0,51,0.4);
+}
+button.p {
+  background: var(--red-gradient);
+  border-color: var(--red-primary);
+  color: #fff;
+  box-shadow: 0 5px 20px var(--red-glow);
+}
+
+.note {
+  margin-top: 20px;
+  background: rgba(255, 152, 0, 0.08);
+  border: 1px solid rgba(255, 152, 0, 0.3);
+  color: #ffb74d;
+  border-radius: 16px;
+  padding: 18px 22px;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
   }
-  .hero p.big,
-  .journey li,
-  .check label,
-  .card,
-  .summary div{
-    opacity:1;
-    transform:none;
-  }
-  .chips a::before,.chips a.on::before{display:none;}
-  .tag{animation:none;}
+  .mouse-light { display: none; }
 }
-
-/* ============ SECTION FADE-IN ============ */
-.section-fade{opacity:0;transform:translateY(24px);transition:opacity .6s ease .2s,transform .6s ease .2s;}
-.section-fade.visible{opacity:1;transform:translateY(0)}
-
-/* ============ CUSTOM SCROLLBAR ============ */
-::-webkit-scrollbar{width:8px;height:8px;}
-::-webkit-scrollbar-track{background:var(--surface2);border-radius:4px;}
-::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
-::-webkit-scrollbar-thumb:hover{background:var(--line-subtle);}
 </style>
 </head>
 <body>
+
+<div class="mouse-light" id="mouseLight"></div>
+
 <div dir="rtl" lang="ar">
 <div class="wrap">
 
@@ -611,14 +600,464 @@ footer p{margin:0;}
   <a href="#start">ابدأ</a><a href="#why">ليه الدليل</a><a href="#big">الصورة الكبيرة</a><a href="#offer">الـ offer</a><a href="#source">Sourcing</a><a href="#search">البحث</a><a href="#msg">الرسالة</a><a href="#qual">التأهيل</a><a href="#int">Interview</a><a href="#perf">الأداء</a><a href="#mist">أخطاء</a><a href="#ready">Checklist</a>
 </nav></div>
 
-<header class="hero section-fade" id="start">
+<header class="hero" id="start">
   <span class="tag">دليل الـ recruiter</span>
   <h1>من أول يوم</h1>
-  <p class="big">دليل الـ recruiter في Apex Recruitment Agency. اقراه مرة على الموبايل، وارجعه وقت ما تحتاج.</p>
+  <p class="big">دليل الـ recruiter في Apex Recruitment Agency. اقراه مرة على الموبايل، وارجعله وقت ما تحتاج.</p>
   <div class="summary">
     <div dir="ltr" style="text-align:right"><b>Find the right career. Get hired faster.</b></div>
     <div>الشغل أربع خطوات بتتعمل بنفس الترتيب كل يوم: <b>sourcing، screening، scheduling، follow-up.</b></div>
   </div>
 </header>
 
-<section id="why" class="section-fade"><span class="kicker">ليه الدليل ده أصلاً</span><h2>المشكلة مش في المجال.. المشكلة في البداية</h2><ul class="pts"><li><b>ناس كتير بتدخل المجال وتخرج منه بعد شهور.</b> المشكلة إنهم بدأوا غلط، مش إن المجال وحش.</li><li><b>اللي بي يبدأ صح بيكمل.</b> واللي بيمشي بالبركة بيحس إنه بيضيع وقته ومجهوده، ويسيب الشغل وهو مش فاهم هو كان بيعمل إيه.</li><li><b>الشغل مش "بعت رسالة وجبت حد".</b> الشغل أربع خطوات بتتعمل بنفس الترتيب، كل يوم، بنفس الجودة.</li><li><b>اللي هيطلع من الدليل:</b> تعرف انت فين في السوق، تجيب candidate، تفلتره، تحجزله interview، وتتابعه لحد ما يبقى hire.</li></ul></section>
+<section id="why">
+  <span class="kicker">ليه الدليل ده أصلاً</span>
+  <h2>المشكلة مش في المجال.. المشكلة في البداية</h2>
+  <ul class="pts">
+    <li><b>ناس كتير بتدخل المجال وتخرج منه بعد شهور.</b> المشكلة إنهم بدأوا غلط، مش إن المجال وحش.</li>
+    <li><b>اللي بيبدأ صح بيكمل.</b> واللي بيمشي بالبركة بيحس إنه بيضيع وقته ومجهوده، ويسيب الشغل وهو مش فاهم هو كان بيعمل إيه.</li>
+    <li><b>الشغل مش "بعت رسالة وجبت حد".</b> الشغل أربع خطوات بتتعمل بنفس الترتيب، كل يوم، بنفس الجودة.</li>
+    <li><b>اللي هيطلع من الدليل:</b> تعرف انت فين في السوق، تجيب candidate، تفلتره، تحجزله interview، وتتابعه لحد ما يبقى hire.</li>
+  </ul>
+</section>
+
+<section id="big">
+  <span class="kicker">الصورة الكبيرة</span>
+  <h2>الشغل كله أربع خطوات.. بالترتيب</h2>
+  <ol class="steps">
+    <li><h3>sourcing</h3><p>تدور على الـ candidates وتخليهم هما اللي يجوا لك.</p></li>
+    <li><h3>screening</h3><p>تفلتر: مين مناسب لأي offer، ومين يتحفظ في الـ database.</p></li>
+    <li><h3>scheduling</h3><p>تحدد ميعاد الـ interview، تبعت الـ material، وتثبت الحجز.</p></li>
+    <li><h3>follow-up</h3><p>تطمن على النتيجة، وتقفل الملف hire أو data.</p></li>
+  </ol>
+
+  <h3 class="sub">مين بيعمل إيه.. وانت فين في الحكاية</h3>
+  <ol class="steps">
+    <li><h3>client عالمي</h3><p>شركات كبيرة عندها وظايف كتير كل أسبوع، وبتعيّن وتخرّج ناس باستمرار.</p></li>
+    <li><h3>شركات الـ outsourcing</h3><p>بتشيل الـ accounts وتشغّلها، والـ HR والـ team عندها مش قادر يسد الطلب لوحده.</p></li>
+    <li><h3>agency التوظيف</h3><p>مسؤوليتها الـ database والسرعة: تجيب الناس في الوقت اللي الـ client عايزه.</p></li>
+    <li><h3>انت.. recruiter</h3><p>بتشتغل مع Apex، و Apex بتشتغل لصالح الشركات دي. الـ candidate بيشتغل في الشركة، مش عندنا.</p></li>
+  </ol>
+
+  <h3 class="sub">المصطلحات اللي لازم تبقى على طرف لسانك</h3>
+  <div class="scroll">
+    <table>
+      <tr><th>المصطلح</th><th>يعني إيه</th><th>مثال</th></tr>
+      <tr><td>inbound / خدمة عملاء</td><td>العميل هو اللي بيكلم الشركة</td><td>مشترك في النت وعنده مشكلة، بيكلم الشركة تحلها</td></tr>
+      <tr><td>outbound / telesales</td><td>الشركة هي اللي بتكلم العميل</td><td>حد بيكلمك يعرض عليك عقار في الساحل عليه خصم</td></tr>
+      <tr><td>in-source</td><td>بتجيب الناس بنفسك للشركة</td><td>نزلت post وجالك comments وcandidates</td></tr>
+      <tr><td>out-source</td><td>شركة خارجية بتشيل الوظيفة كلها</td><td>شركة بتشغّل الـ account بدل الـ client</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="offer">
+  <span class="kicker">فهم الـ offer</span>
+  <h2>افهم الـ offer قبل أي حاجة</h2>
+  <ul class="pts">
+    <li><b>اقرأ الـ offer كويس،</b> واعرف مميزاته وعيوبه، واشتغل على مميزاته بصدق.</li>
+    <li><b>لازم تكون عارف:</b> مستوى اللغة، المؤهل، هل بيقبل خريجين أو طلبة أو أجانب، الخبرة، والمكان، ونوع الشغل من البيت ولا من مقر الشركة، وأي شروط أو مميزات تانية.</li>
+    <li><b>ما تاخدش الـ offer وتطلب من حد يعمل لك post وانت مش فاهمه.</b> البوست بيتبني على اللي انت فاهمه من الـ offer، مش على كلام جاهز.</li>
+    <li><b>اسأل نفسك أربع أسئلة:</b> مين ممكن يقبل الـ offer؟ مين غالبًا هيرفضه؟ إيه أقوى ميزة فيه؟ وإيه المعلومة اللي لازم أتأكد منها قبل ما أبعت المرشح للشركة؟</li>
+  </ul>
+
+  <h3 class="sub">ممنوع تبدأ قبل ما تعرف بتدور على مين</h3>
+  <ul class="pts">
+    <li><b>القاعدة:</b> ممنوع تنشر offer قبل ما تحدد الشخص المناسب له. اعرف مواصفاته ومتطلباته ومميزاته وعيوبه الأول.</li>
+    <li><b>ناس بتجيب مرشحين أكتر</b> لأنها فاهمة الـ offer وشغالة عليه بتركيز، مش لأنها بتنشر أكتر.</li>
+    <li><b>ما توعدش المرشح بحاجة مش متأكد منها.</b> لو بعته للشركة على أساس معلومة غلط، ضيعت وقته ومجهود الشركة.</li>
+  </ul>
+  <div class="ex"><b>تمرين:</b> اكتب في ثلاثة سطور وصف الشخص المناسب للـ offer، من غير ما تنسخ شروط الوظيفة حرفيًا.</div>
+</section>
+
+<section id="source">
+  <span class="kicker">الـ sourcing</span>
+  <h2>ثلاث طرق تجيب بيهم candidates</h2>
+  <ul class="pts">
+    <li><b>الـ social media:</b> بتنزل الـ offer في groups وعندك على الـ profile، وهما اللي بييجوا لك. دي الطريقة الأساسية.</li>
+    <li><b>الـ headhunt:</b> انت اللي بتبعت لحد: حد شفته في story، حد منزل post إنه بيدور على شغل، حد بيعمل comments على videos الـ HR.</li>
+    <li><b>الـ referrals:</b> حد اشتغل معاك أو جبت لواحد قريبه، فرشّحك لواحد تاني. دي بتيجي لوحدها لما شغلك يبقى كويس.</li>
+    <li><b>المرشح اللي قدم معاك ممكن يجيب غيره:</b> خليه يعرف إنه يقدر يرشح صاحبه أو قريبه لو مهتم، وفضل متاح بعد التقديم، وجاوب أسئلته بشكل طبيعي، من غير ما تدّعي إنك صاحبه.</li>
+    <li><b>الترتيب مش اختياري:</b> social media الأول، لأنها اللي بتكبر الـ reach وبتخلي الـ headhunt والـ referral يشتغلوا.</li>
+  </ul>
+
+  <h3 class="sub">اختار المكان والجمهور.. مش أي group</h3>
+  <ul class="pts">
+    <li><b>كل منصة وكل group له جمهور مختلف.</b> جروب فيه كلمة مرتبطة بالوظيفة مش معناه إنه مصدر مناسب للـ data اللي محتاجها. لو دخلت القناة الغلط، هتجيب ناس مش مناسبة: offer محتاج مستوى لغة عالي، والجمهور مش مناسب له أصلاً.</li>
+    <li><b>ابدأ من الـ offers المفتوحة:</b> لو الـ offer في القاهرة والجيزة، متضيفش ناس من المنوفية. لو فتح إسكندرية، وسّع الـ target وقتها بس.</li>
+    <li><b>الـ groups:</b> public و100 ألف member أو أكتر. الـ group الصغير ملهوش reach، والـ private بلاش في الأول: post-ك بيبقى pending وسهل تاخد ban.</li>
+    <li><b>قاعدة:</b> group واحد، post واحد في اليوم. استخدم "Add to groups" مرة واحدة في اليوم على 10 groups، وبعد كده بطّل.</li>
+    <li><b>قبل ما تختار مصدر جاوب تلات أسئلة:</b> إيه المصدر؟ هتدور على مين فيه؟ وهتستخدمه إزاي؟ والهدف مش عدد الجروبات، المهم جودة الاختيار وملاءمة الجمهور.</li>
+  </ul>
+
+  <h3 class="sub">خريطة المصادر: مين هتلاقيه فين</h3>
+  <div class="scroll">
+    <table>
+      <tr><th>المصدر</th><th>مين هتلاقيه فيه</th><th>تستخدمه إزاي</th></tr>
+      <tr><td>جروبات الوظائف</td><td>ناس بتدور على شغل</td><td>كلمات مفتاحية جوه الجروب، وتفاعل مع البوستات</td></tr>
+      <tr><td>جروبات الجامعات، وزيها الألسن</td><td>طلبة وخريجين كليات لغات</td><td>دوّر على اللي بيسأل عن شغل أو منزّل بوست</td></tr>
+      <tr><td>جروبات تعلم اللغات</td><td>ناس بتتعلم لغة وعايزة تستخدمها في الشغل</td><td>اعرض الـ offers اللي محتاجة المستوى اللي هما فيه</td></tr>
+      <tr><td>LinkedIn</td><td>خريجين وموظفين وأصحاب خبرة</td><td>كلمات من المسمى الوظيفي أو الخبرة، والمكان مصر</td></tr>
+      <tr><td>فيسبوك وتيليجرام وواتساب</td><td>جمهور كبير بيسأل عن شغل</td><td>في تيليجرام وواتساب بيكلمك على طول من غير طلب صداقة</td></tr>
+    </table>
+  </div>
+
+  <h3 class="sub">ظبط الـ profile: شغل، مش private</h3>
+  <ul class="pts">
+    <li><b>الـ account الـ private مش professional.</b> الـ candidate مش هيقدر يعمل search عليك ولا يتأكد إنك فعلاً recruiter، ومش هيبعت لك بياناته.</li>
+    <li><b>اعمل profile شخصي مخصص للشغل.</b> مش صفحة ولا page. صورة، وcover عليه logo Apex، وbio فيها إنك recruiter ورقمك.</li>
+    <li><b>التلاتة المهمين:</b> Facebook، LinkedIn، TikTok. TikTok بقى بيجيب ناس كتير، ولو مش عليه بتخسر reach كبير.</li>
+    <li><b>لو بنت ومش عايزة تحط صورتها:</b> صورة محترمة أو logo مكتوب عليه إنك recruiter. المهم إن الشكل يوحّي إنك شخص بتشتغل.</li>
+  </ul>
+
+  <h3 class="sub">اعمل خريطة قبل ما تنشر</h3>
+  <ul class="pts">
+    <li><b>بدل "هنزل على فيسبوك وخلاص":</b> حدد الـ offer، والجروبات أو المصادر اللي ممكن يكون فيها جمهوره، وليه اخترت كل مصدر.</li>
+    <li><b>جرّب تلات كلمات بحث مختلفة،</b> وشوف نوع النتائج اللي بتظهر من كل واحدة.</li>
+    <li><b>فكّر في محتوى جيد يجذب المرشحين.</b> البوست التقليدي المكرر بيتبصلله ومش بيتبعت.</li>
+  </ul>
+  <div class="ex"><b>تمرين:</b> اختار offer في القاهرة، وخد عشر دقايق تطلع بخريطة مصادر، واشرح للـ team leader ليه اخترت كل مصدر والكلمات دي.</div>
+</section>
+
+<section id="search">
+  <span class="kicker">فن البحث</span>
+  <h2>ما تبحثش بكلمة واحدة.. ابحث بأربع طبقات</h2>
+  <ol class="steps">
+    <li><h3>الوظيفة</h3><p>كلمات مرتبطة بالوظيفة نفسها، وهتظهر لك بوستات عنها.</p></li>
+    <li><h3>الشخص</h3><p>كلمات توصلك للأشخاص نفسهم، زي اللي بيدور على شغل.</p></li>
+    <li><h3>اللغة</h3><p>اللغة أو المستوى اللي الـ offer محتاجه.</p></li>
+    <li><h3>المكان</h3><p>المكان اللي الـ offer فيه، عشان النتائج تبقى في النطاق.</p></li>
+  </ol>
+
+  <h3 class="sub">غيّر صيغة البحث.. هتفتح فرص أكتر</h3>
+  <ul class="pts">
+    <li><b>لما تغيّر صيغة البحث أو تستخدم كلمات تانية،</b> حتى لو بتدور على نفس الفكرة، بتفتح لنفسك نتائج وفرص أكتر.</li>
+    <li><b>ركّب الطبقات مع بعض:</b> وظيفة + مكان، أو شخص + لغة، عشان توصل لنتائج أدق.</li>
+    <li><b>ما تكتفيش بأول النتائج.</b> راجع اللي ظهر، واتواصل مع الناس المناسبين، وسيب الباقي.</li>
+    <li><b>النتائج قليلة؟</b> غيّر الطبقة أو الكلمة، مش بس الصفحة. الطبقة الواحدة لوحدها بتنفع كمان، مش لازم تستخدم الأربعة كل مرة.</li>
+  </ul>
+
+  <h3 class="sub">الـ headhunt: اصطاد الـ candidate قبل ما يروح لحد تاني</h3>
+  <ul class="pts">
+    <li><b>story أو post:</b> حد عندك في الـ friends منزل إنه بيدور على شغل؟ ابعتله DM بالـ offer بتاعك على طول.</li>
+    <li><b>أول comment على post الـ candidate:</b> بلاش "ابعتلي" و"كلمني". اكتب الـ offer باختصار: "عايز 20k؟ كلمني".</li>
+    <li><b>الـ comments في videos الـ HR:</b> video جاب reach عالي وفي comments ناس بتسأل؟ دي data مفتوحة قدامك، اتكلم معاهم.</li>
+    <li><b>كون أول واحد.</b> اللي بيلاقي أول رد بيبقى هو اللي بيتكلم معاه، الباقي بيتجاهل.</li>
+  </ul>
+
+  <h3 class="sub">حدود الـ outreach: حسابك أغلى من رسالة</h3>
+  <ul class="pts">
+    <li><b>ما تنسخش نفس الرسالة لعشرات الأشخاص،</b> وما تبعتش رسائل جماعية شكلها spam.</li>
+    <li><b>ما تستخدمش بيانات شخصية بطريقة غير مصرح بها.</b> ده ممكن يعرّض حسابك للتجميد أو الحظر، وانت في غنى عن ده.</li>
+    <li><b>اللي بيوصل بدري بيكسب:</b> المرشح اللي لقيته قبل غيره بيكلمك انت، مش اللي بعده.</li>
+  </ul>
+  <div class="ex"><b>تمرين:</b> في 15 دقيقة ومع الـ team leader، هات 10 نتائج أو بوستات مرتبطة بالبحث، أو 5 أشخاص محتملين، و3 كلمات بحث وصلتك لنتائج مفيدة.</div>
+</section>
+
+<section id="msg">
+  <span class="kicker">الرسالة والـ outreach</span>
+  <h2>الرسالة الجيدة فيها أربع عناصر</h2>
+  <ol class="steps">
+    <li><h3>ليه بتكلمه</h3><p>سبب التواصل واضح من أول سطر، من غير لف.</p></li>
+    <li><h3>إيه محتوى الكلام</h3><p>معلومات الـ offer الأساسية: المكان، والراتب أو المميزات المؤكدة.</p></li>
+    <li><h3>ليه مناسب له</h3><p>أقوى ميزة حقيقية في الـ offer بالنسبة له، مش كلام عام.</p></li>
+    <li><h3>الخطوة الجاية</h3><p>إيه اللي يعمله لو مهتم، وسهل إنه يعمله.</p></li>
+  </ol>
+
+  <h3 class="sub">أول رسالة.. وبعدها</h3>
+  <ul class="pts">
+    <li><b>في أول رسالة اذكر المعلومات الأساسية:</b> مكان الشغل، والراتب أو المميزات المؤكدة. وما تبعتش كل التفاصيل مرة واحدة.</li>
+    <li><b>ما تقولش إنه مناسب قبل ما تعرف مستواه وظروفه.</b> الموافقة بتيجي بعد ما تعرف، مش قبلها.</li>
+    <li><b>لو أبدى اهتمام، ابعت وصف الـ offer كامل،</b> وفيه الشروط المهمة، واسأله إذا كان مناسب له. بعد ما يتأكد، ابعت link التقديم.</li>
+    <li><b>لو سأل عن الراتب،</b> وضّح قيمته ومكوناته، مش رقم من غير شرح.</li>
+  </ul>
+
+  <h3 class="sub">أربع أسئلة قبل أي offer</h3>
+  <ul class="pts">
+    <li><b>طالب ولا خريج؟</b> بعض الـ offers بتقبل طلبة، وبعضها خريجين بس.</li>
+    <li><b>مستوى الإنجليزي إيه؟</b> B1 و B2 و C1 بيفرقوا في الـ offer اللي هتقدمه فيه.</li>
+    <li><b>عنده خبرة ولا لأ؟</b> وإيه نوعها: call center، sales، خدمة عملاء.</li>
+    <li><b>ساكن فين؟</b> الـ location أول حاجة الـ candidate بيبصلها. لو بعيد، مش هيرد عليك تاني.</li>
+  </ul>
+
+  <h3 class="sub">الـ link: من غير كودك التقديم مش بيتحسب</h3>
+  <ul class="pts">
+    <li><b>كل offer على apex-ra.com ليه link،</b> ولو الـ link فيه كود الـ recruiter (ref) التقديم بييجي مسجل باسم صاحبه.</li>
+    <li><b>ابعت الـ link اللي فيه كودك،</b> وحتى لما تبعت الـ offer في واتساب ابعت الـ link ده مش صورة.</li>
+    <li><b>لو مش معاك code،</b> اسأل عنه قبل ما تنزل أي link. الشغل اللي مش متسجل مش بيتحسب.</li>
+    <li><b>وكل تقديم بيسجل:</b> الشركة، الوظيفة، الـ recruiter، ومستوى الإنجليزي اللي الـ candidate كتبه بنفسه.</li>
+  </ul>
+
+  <h3 class="sub">لو مش مناسب.. قوله</h3>
+  <ul class="pts">
+    <li><b>لو الـ offer مش مناسب لظروفه أو لشروطه،</b> قوله بصراحة. ما توهموش بمعلومة مش موجودة، لأن ده بيضيع وقته ويضر سمعتك.</li>
+    <li><b>لو قال مش مهتم،</b> اشكره باحترام وأنهِ الحوار. لو طلب تفاصيل أكتر، ابعت كل المتاح، ولو مفيش تفاصيل أكتر قوله كده بوضوح.</li>
+    <li><b>لو مش متأكد، ما تضغطش عليه.</b> لو ظهرت فرصة مناسبة له بعدين، ممكن تكلمه.</li>
+    <li><b>لو حد سأل عن وظيفة في بوست شخص تاني،</b> ممكن تعرض عليه فرصة تانية مناسبة، باحترام ومن غير ضغط أو تضليل. ولو مقتنع بالفرصة اللي عرفها، احترم اختياره.</li>
+  </ul>
+
+  <h3 class="sub">الفورم قبل ما يعرف هو مقدم على إيه</h3>
+  <ul class="pts">
+    <li><b>ما تخليش المرشح يملى الفورم قبل ما يعرف تفاصيل الـ offer.</b> حصل إن مرشح ملأ الفورم، وبعدها وقبل الـ interview بيوم، طلب تفاصيل الوظيفة لأنه ما كانش فاهمها.</li>
+    <li><b>ممكن يكون الـ offer مش مناسب لظروفه،</b> وانت استعجلت وحكمت إنه مناسب.</li>
+    <li><b>المرشح لازم يعرف هو مقدم على إيه، ويختار بنفسه.</b></li>
+  </ul>
+  <div class="ex"><b>تمرين:</b> role-play مع الـ team leader. هو المرشح وانت الـ recruiter، وبعدها ابدلوا الأدوار. قيّموا وضوح الرسالة وصدقها واحترام المرشح، وهل الحوار وصل للخطوة الجاية.</div>
+</section>
+
+<section id="qual">
+  <span class="kicker">التأهيل والمتابعة</span>
+  <h2>انت المصفاة.. مش ناقل بيانات</h2>
+  <ul class="pts">
+    <li><b>مش معنى إنك جبت مرشح ورميته في الـ CRM إنك نجحت.</b> الهدف تقلل المرشحين غير المؤهلين قبل دورة التقديم والـ interviews.</li>
+    <li><b>راجع شروط الـ offer:</b> مستوى اللغة، السن، المكان، ونظام الشغل. هل الـ offer بيقبل ناس من مكان المرشح؟ محتاج خبرة أو مؤهل معين؟</li>
+    <li><b>ركّز على المتطلبات المكتوبة،</b> وما تخترعش شروط. وما ترفضش أو تقبل حد بناءً على تخمين.</li>
+    <li><b>معلومة مش واضحة؟</b> اسأل الـ team leader، وهو يرجع للشركة لو محتاج.</li>
+  </ul>
+
+  <h3 class="sub">من الـ comment للـ offer الواحد</h3>
+  <ul class="pts">
+    <li><b>مش كل post candidate:</b> post جاب 90 comment، واللي هيبعت بياناته فعلاً 40. الباقي فضول.</li>
+    <li><b>الفضولي مش خسارة:</b> قوله "ابعت وأنا أقولك التفاصيل"، ولو مبعتش يبقى ارتحت من وقت ضايع. الرد الغلط إنك تبعت التفاصيل لكل الناس، أو تسيبهم على standby من غير أي رد.</li>
+    <li><b>ابعت offer واحد.. مش كل الـ offers:</b> اللي بيشوف 5 offers بيتلخبط ويقعد يقارن، وفي الآخر مبيردش. والـ offer مش لازم يكون اللي انت نزلته: لو قالك إنه من إسكندرية، ابعتله offer إسكندرية لو موجود.</li>
+    <li><b>بعد ما يختار:</b> اطلب CV أو voice note (دقيقة على الأقل) على واتساب + رقمه. الـ voice note أهم من الـ CV: بيوريك مستواه في الكلام وجديته.</li>
+  </ul>
+
+  <h3 class="sub">التقييم الداخلي: خمس بنود.. مجموعها عشر درجات</h3>
+  <div class="scroll">
+    <table>
+      <tr><th>البند</th><th>الدرجة</th><th>بيقيس إيه</th></tr>
+      <tr><td>مطابقة اللغة</td><td>3</td><td>مستوى المرشح مقابل اللي الـ offer طالبه</td></tr>
+      <tr><td>المؤهل والخبرة</td><td>2</td><td>شهادة وخبرة تناسب الوظيفة</td></tr>
+      <tr><td>المكان ونظام الشغل</td><td>2</td><td>يقدر يوصل، ويقبل نظام الشغل</td></tr>
+      <tr><td>اهتمام المرشح الفعلي</td><td>2</td><td>مهتم بالفرصة، مش بس بياخد معلومات</td></tr>
+      <tr><td>وضوح وصحة البيانات</td><td>1</td><td>البيانات متسجلة صح واتأكدت منها</td></tr>
+    </table>
+  </div>
+
+  <h3 class="sub">بعد ما يبعت: feedback و database</h3>
+  <ul class="pts">
+    <li><b>قوله الـ feedback بييجي إمتى قبل ما يسألك:</b> "الـ feedback غالبًا بييجي في يوم لثلاث أيام، وأول ما يوصل هبلغك."</li>
+    <li><b>من غير الـ message دي:</b> هيسألك بكره وبعده، وفي اليوم التالت هيزعل ويروح يقدم مع حد تاني. المبدأ: متسيبش candidate في الفراغ، الفراغ بيكسر الثقة أسرع من الرفض.</li>
+    <li><b>مفيش offer مناسب دلوقتي؟</b> متحذفوش. سجله في الـ database، وأول ما يفتح offer في نفس الـ location ارجعله.</li>
+    <li><b>المشكلة في مستوى الإنجليزي؟</b> ده مش رفض نهائي. قوله بالظبط محتاج يوصل لأنهي level، وحدد له الخطوة الجاية.</li>
+    <li><b>الـ recruiter الشاطر مش اللي بيجيب comments،</b> هو اللي عنده database بيكلمها تاني. مفيش data بتتضيع: كل candidate عدى عليك يبقى ليه سطر عندك.</li>
+  </ul>
+
+  <h3 class="sub">قبل التسجيل: اتأكد من تلات حاجات</h3>
+  <ul class="pts">
+    <li><b>المرشح فاهم طبيعة الوظيفة،</b> والمعلومات اللي قلتها له صحيحة، وبياناته اتسجلت صح في الفورم.</li>
+    <li><b>بعض المرشحين بيغيّروا إجابة أو يختاروا offer تاني عشان الفورم يظهر لهم.</b> لو البيانات مش حقيقية، دي مشكلة للمرشح وللشركة ولينا.</li>
+    <li><b>اسأله: قدمت على نفس الـ offer ده في آخر 3 شهور؟</b> التقديم المكرر ممكن الشركة ترفضه. لو قدم قبل كده، رجّعه للشخص اللي قدم معاه.</li>
+    <li><b>ما توعدش المرشح إنه هيتقبل،</b> وما تقولش مرتب أو ميزة مش مؤكدة، وما تخترعش تفاصيل عن الشغل من البيت أو غيره.</li>
+  </ul>
+
+  <h3 class="sub">ليه الـ data بتتسجل.. وقاعدة الفلوس</h3>
+  <ul class="pts">
+    <li><b>الـ candidate اللي بيدخل الشركة بيمر بفترة تقييم قبل ما الشركة تحاسبه،</b> وطول الفترة بيختلف حسب الشركة والـ account.</li>
+    <li><b>الشركة بتستفيد من الـ candidate بعد ما يقعد الفترة دي.</b> يعني مش أي حد بيخش بكره يطلع، والفلوس بتتحسب على اللي بيكمل.</li>
+    <li><b>عشان كده مفيش إرسال عشوائي:</b> كل candidate بتوديه لازم يكون متسجل باسمك ومسجل قبله، وماشي على الـ process.</li>
+    <li><b>لو الـ candidate مشي في يومين،</b> دي مش مشكلتك لوحدك، بس الشركة مش هتحسبها. راجع دايماً تاريخ بداية الـ training.</li>
+  </ul>
+
+  <h3 class="sub">الأخلاق قبل الأرقام</h3>
+  <ul class="pts">
+    <li><b>اختار أماكن شغل بتحترم المرشح وتدفع له حقه.</b> الشركة اللي مش بتدفع الناس فلوسها مش مكان نشتغل معاه، حتى لو الشغل نفسه مربح.</li>
+    <li><b>زي ما انت عايز حقك،</b> راعي حق المرشح وحق الشغل اللي بنبنيه مع بعض.</li>
+    <li><b>المرشح اللي حس إنه اتعامل مع حد صادق بيرجع لك،</b> وبيرشحك لغيره. ده أرخص مصدر مرشحين هتجيبه.</li>
+  </ul>
+</section>
+
+<section id="int">
+  <span class="kicker">التسجيل والـ interview</span>
+  <h2>الميعاد: اديله يومين.. وخلي في safe zone</h2>
+  <ul class="pts">
+    <li><b>الغلطة الأولى: "انت فاضي إمتى؟"</b> مفيش HR بيسأل كده، والـ candidate هيحس إنه هو اللي بيدير الموضوع.</li>
+    <li><b>الغلطة التانية: ميعاد واحد ثابت.</b> لو مش مناسب، مش هيجي.</li>
+    <li><b>الطريقة الصح:</b> "في interviews الاتنين والأربع، أنهي يوم مناسب لك؟" — انت اللي حددت، وهو اللي اختار. ولو اليومين مش مناسبين: "هحاول أجيبلك ميعاد تاني من الشركة".</li>
+    <li><b>خلي في safe zone:</b> لو الـ interviews من 1 لـ5، قوله من 1 لـ3. اللي بيتأخر نص ساعة لسه جوه الوقت، ومش بيرجع من الباب.</li>
+  </ul>
+
+  <h3 class="sub">أربع خطوات من الميعاد للـ interview</h3>
+  <ol class="steps">
+    <li><h3>الميعاد</h3><p>يومين اختيار، وهو يختار.</p></li>
+    <li><h3>الـ material</h3><p>ابعتها فوراً يذاكرها لحد الـ interview.</p></li>
+    <li><h3>الـ confirmation</h3><p>قبلها بيوم: الـ location + اطلب رد "confirm".</p></li>
+    <li><h3>screenshot</h3><p>ابعت تأكيده للـ leader بتاعك على طول.</p></li>
+  </ol>
+
+  <h3 class="sub">الـ panel form: من غيره الـ candidate مش بتاعك</h3>
+  <ul class="pts">
+    <li><b>الـ form دي هي الإثبات الوحيد إن انت اللي جبت الشخص ده،</b> وإنه رايح الشركة دي يوم كذا الساعة كذا.</li>
+    <li><b>بتتملى قبل الـ interview، مش بعده.</b> ولو رايح بكره، تخلصها النهاردة قبل الـ deadline اللي الـ leader بيحدده.</li>
+    <li><b>الحقول:</b> الشركة، الفرع، اسم الـ candidate ثلاثي، يوم وساعة الـ interview، رقمه، email، اللغة، الـ graduation، الموقف من الجيش، الخبرة، الـ position، السن، واسمك انت.</li>
+    <li><b>الـ graduation بالفرق:</b> خريج، ولا سنة جاب (ممكن يرجع)، ولا dropout (ساب التعليم).</li>
+    <li><b>من غير الـ screenshot الـ confirmation،</b> اعتبرها مش متملية، حتى لو مليت الـ form في نفس اليوم.</li>
+  </ul>
+
+  <h3 class="sub">بيانات حساسة: خلي الـ candidate يملاها بنفسه</h3>
+  <ul class="pts">
+    <li><b>بعض الشركات ليها form خاصة بيها:</b> رقم قومي، صورة شخصية، بيانات بنكية. متطلبهاش انت.</li>
+    <li><b>ابعتله form الشركة هو يملاها بنفسه،</b> وبكده انت مش واخد بيانات حساسة ومش مسؤول عنها.</li>
+    <li><b>ده بيحميك من مواقف صعبة:</b> recruiter بيطلب صورة شخصية من بنت عشان يقدمها في بنك، والبنت مش هتدي له ولو كانت محتاجة الشغل.</li>
+    <li><b>وبيحمي سمعتك:</b> الـ candidate عارف إنه بيملا form الشركة، مش إنه بيبعت بياناته لحد على واتساب.</li>
+  </ul>
+
+  <h3 class="sub">مفيش follow-up = مفيش hire</h3>
+  <ul class="pts">
+    <li><b>بعد الـ interview ارجعله:</b> "عملت إيه؟ قالوا لك إيه؟" — ده مش سؤال زيادة، ده نص الشغل.</li>
+    <li><b>اتقبل؟ املا hire form:</b> اسمك، الـ leader، الـ candidate، بياناته، الشركة، وتاريخ بداية الـ training. التقييم بيتعد من التاريخ ده.</li>
+    <li><b>اترفض؟</b> سجله في الـ database، وارجعله بـ offer تاني لما يفتح.</li>
+    <li><b>اللي بيسيب الـ follow-up بيضيع الـ effort اللي عمله كله.</b> اعتبره ابنك رايح امتحان: لازم تطمن عليه.</li>
+  </ul>
+</section>
+
+<section id="perf">
+  <span class="kicker">سلّم Apex والأداء</span>
+  <h2>الـ hire مش هو اللي بيتقاس.. المنهجية هي</h2>
+  <ul class="pts">
+    <li><b>الـ candidate ممكن يكون قوي ويترفض.</b> ده مش تقصيرك، ومش هيتحسب عليك.</li>
+    <li><b>اللي بيتقاس:</b> إنك عملت الخطوات الأربع صح: فهمت الـ offer، اخترت المصادر، بحثت، كلمت، أهّلت، وسجلت.</li>
+    <li><b>بعد شغل صح ومستمر،</b> الترقية بتيجي حتى لو معندكش hire واحد.</li>
+    <li><b>الـ leader بيشوف شغلك من اللي بتبعته:</b> الـ links اللي نزلتها، والـ forms، والـ messages اللي بتبعتها للمرشحين. مش من كلامك عن نفسك.</li>
+  </ul>
+
+  <h3 class="sub">من Recruiter لـ Unit Manager</h3>
+  <ol class="steps">
+    <li><h3>Recruiter</h3><p>بتعمل الخطوات الأربع بنفسك.</p></li>
+    <li><h3>Senior Recruiter</h3><p>نفس الشغل بجودة أعلى وعدد أكبر، وتبقى مرجع لغيرك.</p></li>
+    <li><h3>Team Leader</h3><p>بتقود recruiters، وبنتايج الـ team بتتحسب معاك.</p></li>
+    <li><h3>Unit Manager</h3><p>بتدير team leaders وrecruiters تحتهم.</p></li>
+  </ol>
+</section>
+
+<section id="mist">
+  <span class="kicker">أخطاء</span>
+  <h2>حاجات بتقتل شغلك من غير ما تحس</h2>
+  <ul class="pts">
+    <li><b>account private</b> أو من غير شكل professional.</li>
+    <li><b>تبدأ تنشر قبل ما تفهم الـ offer</b> وتحدد المرشح المطلوب.</li>
+    <li><b>تختار group جمهوره مش جمهور الـ offer،</b> أو group صغير أو private.</li>
+    <li><b>تبحث بكلمة واحدة،</b> أو تقف عند أول صفحة نتائج.</li>
+    <li><b>نفس الـ group أكتر من post في اليوم:</b> أسرع طريق للـ ban.</li>
+    <li><b>تنسخ نفس الرسالة لعشرات الناس،</b> أو ترمي كل تفاصيل الـ offer مرة واحدة.</li>
+    <li><b>تقول للمرشح إنه مناسب قبل ما تعرف مستواه،</b> أو تخليه يملى الفورم قبل ما يعرف هو مقدم على إيه.</li>
+    <li><b>ميعاد واحد ثابت أو سؤال مفتوح "امتى تحب؟"،</b> وpanel من غير confirmation screenshot.</li>
+    <li><b>تسيب الـ candidate من غير feedback message،</b> أو تسيب الـ follow-up بعد الـ interview.</li>
+  </ul>
+</section>
+
+<section id="ready">
+  <span class="kicker">الاستعداد</span>
+  <h2>checklist قبل ما تبدأ</h2>
+  <p class="lead">علّم على كل بند لما تخلّصه. علامتك بتتحفظ على جهازك.</p>
+  <ul class="check" id="checklist">
+    <li><label><input type="checkbox" data-k="c1"><span><b>account على Facebook + LinkedIn + TikTok بشكل HR</b><small>صورة، cover عليه logo Apex، bio ورقم.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="c2"><span><b>كود الـ referral بتاعك</b><small>وlinks الـ offers المفتوحة اللي فيها الـ code.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="c3"><span><b>groups public 100 ألف+</b><small>في نطاق الـ offers اللي شغال عليها.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="c4"><span><b>وصف مكتوب للمرشح المناسب لكل offer</b><small>وخريطة مصادر لكل offer: الجروبات والمصادر، وليه اخترت كل واحد.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="c5"><span><b>templates</b><small>أول رسالة بالعناصر الأربعة، message الأسئلة الأربعة، message الـ feedback، وmessage طلب الـ voice note.</small></span></label></li>
+    <li><label><input type="checkbox" data-k="c6"><span><b>hire form وpanel form</b><small>ومعاك الـ deadline اللي الـ leader حدده.</small></span></label></li>
+  </ul>
+  <div class="prog" id="prog">تقدمك: <span id="pn">0</span> من 6<i><s id="pb"></s></i></div>
+</section>
+
+<section class="close">
+  <h2>ابدأ صح من أول يوم</h2>
+  <p class="lead" style="margin:6px 0 0">الخطوات واحدة لكل الناس. اللي بيفرق هو إنك تعملها كل يوم.</p>
+</section>
+
+<footer>
+  <p>محتاج مساعدة؟ كلّم مديرك مباشرة على واتساب.</p>
+  <div class="copy">
+    <span class="num" id="wa">01115634954</span>
+    <button type="button" id="cp">نسخ الرقم</button>
+  </div>
+  <p style="margin-top:14px">APEX Recruitment Agency · apex-ra.com · آخر تحديث للدليل: ديسمبر 2026</p>
+</footer>
+
+</div>
+</div>
+
+<script>
+(function(){
+  // Mouse lighting effect follower
+  const light = document.getElementById('mouseLight');
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let currentX = mouseX;
+  let currentY = mouseY;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  function updateLight() {
+    currentX += (mouseX - currentX) * 0.1;
+    currentY += (mouseY - currentY) * 0.1;
+    if (light) {
+      light.style.left = currentX + 'px';
+      light.style.top = currentY + 'px';
+    }
+    requestAnimationFrame(updateLight);
+  }
+  requestAnimationFrame(updateLight);
+
+  // Checklist progress
+  var boxes = [].slice.call(document.querySelectorAll('#checklist input'));
+  var KEY = "apex-guide-v3-red";
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") } catch(e) { return {} } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)) } catch(e) {} }
+  var st = load();
+  function paint() {
+    var n = boxes.filter(function(b){ return b.checked }).length;
+    document.getElementById('pn').textContent = n;
+    document.getElementById('pb').style.width = (n / boxes.length * 100) + '%';
+  }
+  boxes.forEach(function(b){
+    b.checked = !!st[b.dataset.k];
+    b.addEventListener('change', function(){ st[b.dataset.k] = b.checked; save(st); paint(); });
+  });
+  paint();
+
+  // Copy number
+  var cp = document.getElementById('cp'), num = document.getElementById('wa');
+  cp.addEventListener('click', function(){
+    function sel(){ var r = document.createRange(); r.selectNodeContents(num); var s = getSelection(); s.removeAllRanges(); s.addRange(r); cp.textContent = "اتحدد، انسخه"; }
+    try { navigator.clipboard.writeText(num.textContent).then(function(){ cp.textContent = "اتنسخ ✓"; }, sel); } catch(e) { sel(); }
+  });
+
+  // Highlight current section chip
+  var chips = [].slice.call(document.querySelectorAll('#chips a'));
+  var secs = chips.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var y = window.scrollY + 120, cur = 0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop <= y) cur = i; });
+    chips.forEach(function(a,i){ a.classList.toggle('on', i === cur); });
+    var on = chips[cur];
+    if(on){
+      var c = document.getElementById('chips');
+      c.scrollTo({ left: on.offsetLeft - c.clientWidth/2 + on.clientWidth/2, behavior: 'auto' });
+    }
+  }
+  addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // 3D section fade-in observer
+  var observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('section').forEach(sec => {
+    observer.observe(sec);
+  });
+})();
+</script>
+
+</body>
+</html>
