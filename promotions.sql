@@ -334,7 +334,7 @@ begin
   -- first to 100 monthly points
   g := coalesce((select target from public.level_rules where key='ach_first100' and active),100);
   for r in select p.id from public.profiles p
-    cross join lateral (select public.user_points(p.id, date_trunc('month', (now() at time zone 'Africa/Cairo')::date::timestamp), ((now() at time zone 'Africa/Cairo')+interval '1 day')::date) as pts) x
+    cross join lateral (select public.user_points(p.id, date_trunc('month', (now() at time zone 'Africa/Cairo')::date::timestamp)::date, ((now() at time zone 'Africa/Cairo')+interval '1 day')::date) as pts) x
     where x.pts >= g and p.role in ('recruiter','senior_recruiter','team_leader','unit_manager')
       and not exists (select 1 from public.user_badges ub where ub.user_id=p.id and ub.badge_id='ach_first100')
   loop insert into public.user_badges(user_id,badge_id) values (r.id,'ach_first100') on conflict do nothing; n:=n+1; end loop;
@@ -564,7 +564,7 @@ declare
 begin
   -- max monthly points holder
   select p.full_name, pts.points into best_month from public.profiles p
-  cross join lateral (select public.user_points(p.id, date_trunc('month',(now() at time zone 'Africa/Cairo')::date::timestamp), ((now() at time zone 'Africa/Cairo')+interval '1 day')::date) as points) pts
+  cross join lateral (select public.user_points(p.id, date_trunc('month',(now() at time zone 'Africa/Cairo')::date::timestamp)::date, ((now() at time zone 'Africa/Cairo')+interval '1 day')::date) as points) pts
   where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
   order by pts.points desc limit 1;
   if best_month.full_name is not null then
@@ -759,7 +759,7 @@ begin
 
   return jsonb_build_object(
     'level', me.role,
-    'points', public.user_points(me.id, date_trunc('month',(now() at time zone 'Africa/Cairo')::date::timestamp), ((now() at time zone 'Africa/Cairo')+interval '1 day')::date),
+    'points', public.user_points(me.id, date_trunc('month',(now() at time zone 'Africa/Cairo')::date::timestamp)::date, ((now() at time zone 'Africa/Cairo')+interval '1 day')::date),
     'confirmed_90d', public.confirmed_hires(me.id, 90),
     'streak_days', public.user_streak(me.id),
     'senior_target', coalesce(rule.target,5),
