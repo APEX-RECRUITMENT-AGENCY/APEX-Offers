@@ -1,116 +1,823 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Join Apex Team</title><meta name="theme-color" content="#d91616">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>انضم لفريق Apex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#0a0a0b;--card:#141416;--ink:#e6e8ea;--mute:#9a9ea3;--line:#2b2d31;--acc:#d91616;--ok:#6fd08c;--bad:#ff8a80;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
-.w{max-width:620px;margin:0 auto}
-header{text-align:center;margin:6px 0 16px}header img{width:64px;height:64px;border-radius:16px}header h1{font-size:22px;margin:8px 0 2px}header p{margin:0;color:var(--mute);font-size:14px}
-.top{display:flex;justify-content:flex-end}.lg{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-h2{font-size:18px;margin:0 0 8px}.mu{color:var(--mute);font-size:14px}
-.ben{display:grid;gap:8px;margin-top:8px}.ben div{background:#101012;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
-.roles{display:grid;gap:10px}.role{text-align:start;font:inherit;color:var(--ink);background:#101012;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;width:100%}
-.role.on{border-color:var(--acc);background:#2a0d0d}.role b{display:block;font-size:17px}.role span{color:var(--mute);font-size:13px}
-label{display:block;margin-top:12px;color:var(--mute);font-size:13px}
-input,select,textarea{width:100%;font:inherit;background:#0f0f11;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px}
-textarea{min-height:84px;resize:vertical}
-.btn{font:inherit;font-weight:700;width:100%;margin-top:16px;border:0;background:var(--acc);color:#fff;border-radius:12px;padding:13px;cursor:pointer}.btn:disabled{opacity:.5}
-.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
-.done{text-align:center}.done .big{font-size:48px}
-.hid{display:none}
-.chain{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--mute);margin-top:8px}.chain b{color:var(--ink)}
-</style></head><body><div class="w">
-<div class="top"><button class="lg" id="lg">English</button></div>
-<header><img src="icon-192.png" alt="Apex"><h1>Apex Recruitment Agency</h1><p data-t="sub"></p></header>
-<div id="app"></div>
-</div>
-<script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
-var LANG="ar";try{LANG=localStorage.getItem("apexJoinLang")||"ar"}catch(e){}
-var ROLE="",DONE=false;
-var T={
- sub:["انضم لفريقنا","Join our team"],
- h1:["ليه تشتغل مع Apex؟","Why work with Apex?"],
- b1:["سيستم شغال أوتوماتيك: تقييم المرشحين بالـAI وحجز الانترفيو من غير مجهود منك","An automated system: AI candidate evaluation and interview booking, with no manual work"],
- b2:["عروض جاهزة من شركات كتير ومحتوى وإعلانات جاهزين تنشرهم","Ready offers from many companies, plus ready-made content and ads to post"],
- b3:["لوحة خاصة بيك تتابع بيها مرشحينك وعمولتك","Your own dashboard to follow your candidates and commission"],
- b4:["مسار ترقية واضح","A clear promotion path"],
- chain:["ريكروتر","Recruiter","تيم ليدر","Team Leader","يونيت مانجر","Unit Manager"],
- pick:["اختار الدور اللي عايزه","Choose the role you want"],
- r_recruiter:["ريكروتر","Recruiter"],r_recruiter_d:["بتجيب مرشحين وتتابعهم","You bring in candidates and follow them up"],
- r_team_leader:["تيم ليدر","Team Leader"],r_team_leader_d:["بتقود فريق ريكروترز","You lead a team of recruiters"],
- r_unit_manager:["يونيت مانجر","Unit Manager"],r_unit_manager_d:["بتدير تيم ليدرز وريكروترز","You manage team leaders and recruiters"],
- det:["بياناتك","Your details"],
- name:["الاسم بالكامل","Full name"],phone:["رقم الواتساب","WhatsApp number"],email:["الإيميل (اختياري)","Email (optional)"],
- city:["المدينة / المنطقة","City / area"],age:["السن","Age"],
- years:["خبرتك في التوظيف أو المبيعات","Your experience in recruitment or sales"],
- y0:["من غير خبرة","No experience"],y1:["أقل من سنة","Less than 1 year"],y2:["من سنة لـ 3 سنين","1 to 3 years"],y3:["من 3 لـ 5 سنين","3 to 5 years"],y4:["أكتر من 5 سنين","More than 5 years"],
- prev:["احكي باختصار عن خبرتك السابقة","Briefly describe your previous experience"],
- cur:["بتشتغل إيه دلوقتي؟","What do you do now?"],
- av:["الوقت اللي تقدر تدّيه","Time you can give"],a1:["دوام كامل","Full time"],a2:["دوام جزئي","Part time"],a3:["في أوقات فاضية","Spare time"],
- why:["ليه عايز تنضم لينا؟","Why do you want to join us?"],
- q_rec:["كام ريكروتر تقدر تجيبهم أو تديرهم دلوقتي؟","How many recruiters can you bring or manage now?"],
- q_lead:["كام تيم ليدر تقدر تجيبهم أو تديرهم؟","How many team leaders can you bring or manage?"],
- q_rec2:["وكام ريكروتر إجمالاً في الفريق كله؟","And how many recruiters in total across the team?"],
- note_tl:["لو عندك فريق جاهز، اكتب عنه (بيشتغلوا فين، وإزاي بتديرهم)","If you already have a team, tell us about it (where they work, how you manage them)"],
- send:["ابعت الطلب","Send application"],
- bad:["اكتب الاسم ورقم واتساب صحيح","Enter your name and a valid WhatsApp number"],
- pickr:["اختار الدور الأول","Choose a role first"],
- fail:["حصلت مشكلة، حاول تاني","Something went wrong, please try again"],
- ok:["وصل طلبك!","We received your application!"],
- ok2:["هنتواصل معاك على الواتساب في أقرب وقت.","We will contact you on WhatsApp soon."]
-};
-function t(k){var x=T[k];return x?x[LANG==="ar"?0:1]:k}
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function chain(){var c=T.chain,h="",i;for(i=0;i<3;i++){h+=(i?"<span>&rarr;</span>":"")+"<b>"+c[i*2+(LANG==="ar"?0:1)]+"</b>"}return'<div class="chain">'+h+'</div>'}
-function roleBtn(k){return'<button class="role'+(ROLE===k?" on":"")+'" data-r="'+k+'"><b>'+t("r_"+k)+'</b><span>'+t("r_"+k+"_d")+'</span></button>'}
-function roleFields(){
-  if(ROLE==="team_leader")return'<label>'+t("q_rec")+'</label><input id="n_rec" type="number" min="0" max="500" inputmode="numeric"><label>'+t("note_tl")+'</label><textarea id="tnote"></textarea>';
-  if(ROLE==="unit_manager")return'<label>'+t("q_lead")+'</label><input id="n_lead" type="number" min="0" max="500" inputmode="numeric"><label>'+t("q_rec2")+'</label><input id="n_rec" type="number" min="0" max="1000" inputmode="numeric"><label>'+t("note_tl")+'</label><textarea id="tnote"></textarea>';
-  return"";
+/* ============ DESIGN SYSTEM ============ */
+/* Modern Dark Mode Onboarding - SaaS Gamified Style */
+:root{
+  /* Deep dark palette with radial glow accent */
+  --bg:#0B0B0F; --bg-radial: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,81,47,0.15), transparent 50%);
+  --card:#141418; --card-elevated:#1a1a20;
+  --ink:#FFFFFF; --ink-secondary:#A1A1AA;
+  --mute:#6B6B80; --mute-soft:rgba(107,107,128,0.4);
+  --line:#2A2A3A; --line-subtle:rgba(42,42,58,0.5);
+  /* Primary accent: orange-red gradient */
+  --acc-primary:#FF512F; --acc-secondary:#F09819;
+  --acc-gradient:linear-gradient(135deg,var(--acc-primary) 0%,var(--acc-secondary) 100%);
+  --acc-soft:rgba(255,81,47,0.15);
+
+  /* Shadows */
+  --shadow-sm:0 1px 2px 0 rgba(0,0,0,0.3);
+  --shadow-md:0 4px 12px -2px rgba(0,0,0,0.4),0 2px 4px -2px rgba(0,0,0,0.2);
+  --shadow-lg:0 20px 40px -10px rgba(0,0,0,0.5);
+
+  /* Border radius */
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:500px;
+
+  /* Transition */
+  --transition-fast:all 0.2s ease;
+  --transition-slow:all 0.4s cubic-bezier(0.4,0,0.2,1);
 }
-function paint(){
-  document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
-  $("lg").textContent=LANG==="ar"?"English":"عربي";
-  document.querySelector('header p').textContent=t("sub");
-  if(DONE){$("app").innerHTML='<div class="card done"><div class="big">&#127881;</div><h2>'+t("ok")+'</h2><div class="mu">'+t("ok2")+'</div></div>';return}
-  var keep={};document.querySelectorAll("#app input,#app textarea,#app select").forEach(function(i){keep[i.id]=i.value});
-  $("app").innerHTML=
-   '<div class="card"><h2>'+t("h1")+'</h2><div class="ben"><div>&#129302; '+t("b1")+'</div><div>&#128188; '+t("b2")+'</div><div>&#128200; '+t("b3")+'</div><div>&#11014;&#65039; '+t("b4")+chain()+'</div></div></div>'+
-   '<div class="card"><h2>'+t("pick")+'</h2><div class="roles">'+roleBtn("recruiter")+roleBtn("team_leader")+roleBtn("unit_manager")+'</div></div>'+
-   '<div class="card'+(ROLE?"":" hid")+'" id="form"><h2>'+t("det")+'</h2>'+
-   '<label>'+t("name")+'</label><input id="f_n" autocomplete="name">'+
-   '<label>'+t("phone")+'</label><input id="f_p" type="tel" inputmode="tel" dir="ltr" autocomplete="tel">'+
-   '<label>'+t("email")+'</label><input id="f_e" type="email" dir="ltr" autocomplete="email">'+
-   '<label>'+t("city")+'</label><input id="f_c">'+
-   '<label>'+t("age")+'</label><input id="f_a" type="number" min="16" max="80" inputmode="numeric">'+
-   '<label>'+t("years")+'</label><select id="f_y"><option>'+t("y0")+'</option><option>'+t("y1")+'</option><option>'+t("y2")+'</option><option>'+t("y3")+'</option><option>'+t("y4")+'</option></select>'+
-   '<label>'+t("prev")+'</label><textarea id="f_pv"></textarea>'+
-   '<label>'+t("cur")+'</label><input id="f_cu">'+
-   '<label>'+t("av")+'</label><select id="f_av"><option>'+t("a1")+'</option><option>'+t("a2")+'</option><option>'+t("a3")+'</option></select>'+
-   roleFields()+
-   '<label>'+t("why")+'</label><textarea id="f_w"></textarea>'+
-   '<div class="err" id="err"></div><button class="btn" id="go">'+t("send")+'</button></div>';
-  Object.keys(keep).forEach(function(k){if($(k)&&k!=="f_y"&&k!=="f_av")$(k).value=keep[k]});
-  document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){ROLE=b.dataset.r;paint();$("form").scrollIntoView({behavior:"smooth",block:"start"})}});
-  if($("go"))$("go").onclick=submit;
+
+/* Dark mode overlay - keeps light mode working */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0B0F; --bg-radial: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,81,47,0.15), transparent 50%);
+  --card:#141418; --card-elevated:#1a1a20;
+  --ink:#FFFFFF; --ink-secondary:#A1A1AA;
+  --mute:#6B6B80; --mute-soft:rgba(107,107,128,0.4);
+  --line:#2A2A3A; --line-subtle:rgba(42,42,58,0.5);
+  --acc-primary:#FF512F; --acc-secondary:#F09819;
+  --acc-gradient:linear-gradient(135deg,var(--acc-primary) 0%,var(--acc-secondary) 100%);
+  --acc-soft:rgba(255,81,47,0.15);
+}}
+
+:root[data-theme="light"]{
+  --bg:#F8F9FA; --bg-radial: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,81,47,0.08), transparent 50%);
+  --card:#FFFFFF; --card-elevated:#F5F5F7;
+  --ink:#111111; --ink-secondary:#656577;
+  --mute:#8888A0; --mute-soft:rgba(136,136,160,0.3);
+  --line:#E0E0E0; --line-subtle:rgba(224,224,230,0.5);
+  --acc-primary:#FF512F; --acc-secondary:#F09819;
+  --acc-gradient:linear-gradient(135deg,var(--acc-primary) 0%,var(--acc-secondary) 100%);
+  --acc-soft:rgba(255,81,47,0.15);
 }
-async function submit(){
-  var name=$("f_n").value.trim(),ph=$("f_p").value.trim(),dg=ph.replace(/\D/g,"");
-  if(!ROLE){$("err").textContent=t("pickr");return}
-  if(name.length<2||dg.length<8){$("err").textContent=t("bad");return}
-  var n=function(id){var e=$(id);return e&&e.value!==""?parseInt(e.value,10):null};
-  $("go").disabled=true;$("err").textContent="";
-  var r=await sb.rpc("submit_team_application",{p_role:ROLE,p_name:name,p_phone:ph,p_email:$("f_e").value.trim(),p_city:$("f_c").value.trim(),p_age:n("f_a"),
-    p_years:$("f_y").value,p_prev:$("f_pv").value.trim(),p_current:$("f_cu").value.trim(),p_avail:$("f_av").value,p_why:$("f_w").value.trim(),
-    p_recruiters:n("n_rec"),p_leaders:n("n_lead"),p_team_note:$("tnote")?$("tnote").value.trim():null});
-  if(r.error){$("go").disabled=false;$("err").textContent=t("fail");return}
-  DONE=true;paint();window.scrollTo(0,0);
+
+/* ============ BASE STYLES ============ */
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
 }
-$("lg").onclick=function(){LANG=LANG==="ar"?"en":"ar";try{localStorage.setItem("apexJoinLang",LANG)}catch(e){}paint()};
-paint();
-</script></body></html>
+
+body{
+  margin:0;
+  font-family:'Cairo', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  background:var(--bg);
+  background:var(--bg), var(--bg-radial);
+  color:var(--ink);
+  line-height:1.6;
+}
+
+/* Enable smooth scrolling but respect reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{
+    transition:none!important;
+    animation:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+/* ============ LAYOUT ============ */
+html{scroll-behavior:smooth;}
+
+.w{max-width:960px;margin:0 auto;padding:24px 24px 40px;}
+
+/* Page transitions */
+.page-enter{opacity:0;transform:translateY(20px);}
+.page-enter-active{opacity:1;transform:translateY(0);transition:opacity 400ms ease,transform 400ms ease;}
+.page-exit{opacity:1;transform:translateY(0);}
+-page-exit-active{opacity:0;transform:translateY(-20px);transition:opacity 300ms ease,transform 300ms ease;}
+
+/* ============ TOP CTA BUTTON ============ */
+.top-cta{
+  position:fixed;
+  top:24px;
+  right:24px;
+  z-index:100;
+}
+
+.cta-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--acc-gradient);
+  padding:10px 20px;
+  border-radius:var(--radius-pill);
+  font-family:'Cairo', sans-serif;
+  font-weight:600;
+  font-size:13px;
+  color:#FFFFFF;
+  text-decoration:none;
+  box-shadow:0 4px 14px rgba(255,81,47,0.35);
+  transition:var(--transition-fast);
+  transform:translateY(0);
+}
+
+.cta-pill:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(255,81,47,0.45);
+}
+
+.cta-pill:focus-visible{
+  outline:2px solid var(--ink);
+  outline-offset:4px;
+}
+
+/* ============ HERO SECTION ============ */
+.hero{
+  padding:120px 0 60px;
+  position:relative;
+  min-height:600px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -50%);
+  width:400px;
+  height:400px;
+  background:radial-gradient(circle, rgba(255,81,47,0.12) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.hero .badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--acc-soft);
+  color:var(--acc-primary);
+  padding:4px 12px;
+  border-radius:var(--radius-sm);
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  margin-bottom:24px;
+  animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+
+.hero .icon-glow{
+  width:120px;
+  height:120px;
+  background:var(--acc-gradient);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 0 32px;
+  padding:12px;
+  box-shadow:0 0 30px rgba(255,81,47,0.4);
+  animation:float 3s ease-in-out infinite;
+  border:3px solid var(--card);
+}
+
+.hero .icon-glow svg{
+  width:48px;
+  height:48px;
+  filter:drop-shadow(0 0 20px rgba(255,81,47,0.5));
+}
+
+.hero h1{
+  font-size:clamp(32px,6vw,48px);
+  font-weight:700;
+  line-height:1.2;
+  margin:0 0 16px;
+  letter-spacing:-0.02em;
+}
+
+.hero h1 .brand-accent{
+  color:var(--acc-primary);
+  background:var(--acc-gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero p{
+  font-size:18px;
+  color:var(--ink-secondary);
+  max-width:560px;
+  margin:16px 0 0;
+  line-height:1.7;
+}
+
+/* ============ SECTIONS ============ */
+.section{
+  margin:0 0 60px;
+  padding:0 0 40px;
+  border-bottom:1px solid var(--line-subtle);
+}
+
+.section:last-child{margin:0 0 0; padding:0 0 0; border:none;}
+
+.section .section-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 32px;
+}
+
+.section .badge-small{
+  flex-shrink:0;
+  background:var(--acc-soft);
+  color:var(--acc-primary);
+  padding:4px 8px;
+  border-radius:var(--radius-sm);
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.3em;
+}
+
+.section h2{
+  font-size:22px;
+  font-weight:600;
+  color:var(--ink);
+  margin:0;
+  margin-bottom:8px;
+}
+
+.section p{
+  color:var(--ink-secondary);
+  font-size:15px;
+  line-height:1.7;
+  margin:0;
+}
+
+/* ============ GRID CARDS ============ */
+.cards-grid{
+  display:grid;
+  gap:16px;
+}
+
+@media(min-width:560px){.cards-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:820px){.cards-grid{grid-template-columns:1fr 1fr 1fr}}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line-subtle);
+  border-radius:var(--radius-md);
+  padding:24px;
+  position:relative;
+  overflow:hidden;
+  transition:var(--transition-fast);
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:3px;
+  height:100%;
+  background:var(--acc-gradient);
+  opacity:0;
+  transition:var(--transition-fast);
+}
+
+.card:hover{
+  border-color:rgba(255,81,47,0.3);
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-md);
+}
+
+.card:hover::before{opacity:0.6;}
+
+.card h3{
+  font-size:16px;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 8px;
+}
+
+.card p{
+  color:var(--ink-secondary);
+  font-size:14px;
+  line-height:1.6;
+  margin:0;
+}
+
+/* ============ NUMBERED STEPS ============ */
+.steps-list{
+  counter-reset:step;
+  margin:0 -8px;
+  padding:0;
+  list-style:none;
+}
+
+.steps-list li{
+  padding:16px 8px 16px 48px;
+  position:relative;
+  margin-bottom:8px;
+  background:var(--card-elevated);
+  border:1px solid var(--line-subtle);
+  border-radius:var(--radius-md);
+  transition:var(--transition-fast);
+}
+
+.steps-list li::before{
+  counter-increment:step;
+  content:counter(step);
+  position:absolute;
+  left:16px;
+  top:50%;
+  transform:translateY(-50%);
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:var(--acc-gradient);
+  color:#FFFFFF;
+  font-size:14px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+}
+
+.steps-list li:hover{
+  border-color:rgba(255,81,47,0.4);
+  transform:translateX(8px);
+}
+
+.steps-list li h3{
+  font-size:15px;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 4px;
+}
+
+.steps-list li p{
+  color:var(--ink-secondary);
+  font-size:13px;
+  margin:0;
+}
+
+/* ============ FEATURES GRID ============ */
+.features-row{
+  display:grid;
+  gap:12px;
+}
+
+@media(min-width:560px){.features-row{grid-template-columns:1fr 1fr}}
+@media(min-width:820px){.features-row{grid-template-columns:1fr 1fr 1fr}}
+
+.feature-item{
+  background:var(--card-elevated);
+  border:1px solid var(--line-subtle);
+  border-radius:var(--radius-md);
+  padding:20px;
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  transition:var(--transition-fast);
+}
+
+.feature-item:hover{
+  border-color:rgba(255,81,47,0.3);
+  transform:translateY(-2px);
+}
+
+.feature-item .icon-circle{
+  width:40px;
+  height:40px;
+  background:var(--acc-soft);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:4px;
+}
+
+.feature-item .icon-circle svg{
+  width:20px;
+  height:20px;
+  color:var(--acc-primary);
+}
+
+.feature-item .detail{
+  flex:1;
+}
+
+.feature-item .detail h4{
+  font-size:15px;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 4px;
+}
+
+.feature-item .detail p{
+  color:var(--ink-secondary);
+  font-size:13px;
+  line-height:1.5;
+  margin:0;
+}
+
+/* ============ WATERMARK / BRAND ============ */
+.watermark{
+  position:fixed;
+  top:-100px;
+  right:-100px;
+  font-family:'Cairo', sans-serif;
+  font-size:200px;
+  font-weight:800;
+  color:rgba(255,81,47,0.08);
+  pointer-events:none;
+  z-index:-1;
+  line-height:1;
+}
+
+/* ============ FORM ELEMENTS ============ */
+.form-group{
+  margin:0 0 20px;
+}
+
+.form-label{
+  display:block;
+  font-size:14px;
+  font-weight:500;
+  color:var(--ink-secondary);
+  margin:0 0 8px;
+}
+
+.form-input,
+.form-select,
+.form-textarea{
+  width:100%;
+  background:var(--card);
+  border:1px solid var(--line-subtle);
+  border-radius:var(--radius-md);
+  padding:12px 16px;
+  font-family:'Cairo', sans-serif;
+  font-size:14px;
+  color:var(--ink);
+  transition:var(--transition-fast);
+  resize:vertical;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus{
+  outline:none;
+  border-color:var(--acc-primary);
+  box-shadow:0 0 0 3px var(--acc-soft);
+}
+
+.form-textarea{min-height:120px;}
+
+.form-input::placeholder{
+  color:var(--mute-soft);
+}
+
+/* ============ ACTION BUTTON ============ */
+.action-btn{
+  width:100%;
+  background:var(--acc-gradient);
+  border:0;
+  border-radius:var(--radius-md);
+  padding:14px 24px;
+  font-family:'Cairo', sans-serif;
+  font-size:15px;
+  font-weight:600;
+  color:#FFFFFF;
+  cursor:pointer;
+  transition:var(--transition-fast);
+  margin-top:20px;
+  position:relative;
+  overflow:hidden;
+}
+
+.action-btn::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+  opacity:0;
+  transition:opacity 0.3s ease;
+}
+
+.action-btn:hover::before{opacity:0.4;}
+
+.action-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(255,81,47,0.4);
+}
+
+.action-btn:focus-visible{
+  outline:2px solid var(--ink);
+  outline-offset:4px;
+}
+
+/* ============ ROLE CARDS ============ */
+.role-card{
+  background:var(--card);
+  border:1px solid var(--line-subtle);
+  border-radius:var(--radius-md);
+  padding:24px;
+  cursor:pointer;
+  transition:var(--transition-fast);
+  position:relative;
+  overflow:hidden;
+}
+
+.role-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--acc-gradient);
+  opacity:0;
+  transition:var(--transition-fast);
+}
+
+.role-card:hover{
+  border-color:rgba(255,81,47,0.3);
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-md);
+}
+
+.role-card:hover::before{opacity:0.2;}
+
+.role-card .role-name{
+  font-size:18px;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 4px;
+}
+
+.role-card .role-desc{
+  color:var(--ink-secondary);
+  font-size:13px;
+  margin:0;
+}
+
+/* ============ PAGE STRUCTURE ============ */
+.page{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.main-content{
+  flex:1;
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion:reduce){
+  .hero .badge{animation:none;}
+  .hero .icon-glow{animation:none;}
+  .card:hover{transform:none;box-shadow:none;}
+  .steps-list li:hover{transform:none;border-color:var(--line-subtle);}
+  .feature-item:hover{transform:none;}
+  .role-card:hover{transform:none;border-color:var(--line-subtle);box-shadow:none;}
+  .action-btn:hover{transform:none;box-shadow:none;}
+  .top-cta .cta-pill{transition:none;}
+}
+</style>
+</head>
+<body>
+  <!-- Background watermark -->
+  <div class="watermark">Apex</div>
+
+  <!-- Top CTA -->
+  <a href="#dashboard" class="top-cta">
+    <span class="cta-pill"> dashboard </span>
+  </a>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="badge">مقدمة ترحيبية</div>
+    <div class="icon-glow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a10 10 0 0 1-10-10H1"/>
+      </svg>
+    </div>
+    <h1>مرحباً بك في <span class="brand-accent">Apex</span></h1>
+    <p>بصفتي recruter، سيمكنك من منصة Apex الوصول إلى أفضل الفرص ووظيفتك المثالية بأسلوب احترافي وسريع. انضم لأكبر شبكة توظيف واستفد من أدواتنا المتقدمة.</p>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Why Join Us Section -->
+    <section class="section" id="why">
+      <div class="section .section-title">
+        <span class="badge-small">لماذا انضم لنا</span>
+        <h2>بناء مستقبلك معنا</h2>
+      </div>
+      <p>في Apex نؤمن بأن الموظف هو أهم Assets الشركة. نقدم بيئة عمل تحفز الإبداع وتوفر فرص النمو المستمر.</p>
+    </section>
+
+    <!-- Benefits / Features Section -->
+    <section class="section">
+      <div class="section .section-title">
+        <span class="badge-small">المميزات</span>
+        <h2>ما الذي نقدمه</h2>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <h3>نظام الذكاء الاصطناعي</h3>
+          <p>تقنيات متطورة لتقييم المرشحين وحجز المقابلات بأسلوب أوتوماتيكي يوفر وقتك وجهدك.</p>
+        </div>
+        <div class="card">
+          <h3>عروض حصرية</h3>
+          <p>وصول إلى عروض من شركات رائدة ومتنوعة في مجالك مع محتوى وإعلانات جاهزة للنشر.</p>
+        </div>
+        <div class="card">
+          <h3>لوحة التحكم الشخصية</h3>
+          <p>متابعة مرشحيك ومصاريفك عمولتك في لوحة خاصة بك في أي وقت.</p>
+        </div>
+      </div>
+
+      <!-- Numbered Steps -->
+      <h3 style="font-size:18px; font-weight:600; color:var(--ink); margin:24px 0 8px;">مسارك المهني</h3>
+      <ol class="steps-list">
+        <li>
+          <h3>البدء</h3>
+          <p>قم بإنشاء ملفك الشخصي واختر الدور المناسب لخبرتك وطموحاتك.</p>
+        </li>
+        <li>
+          <h3>التقييم</h3>
+          <p>اسمح لنظام الذكاء الاصطناعي بتحليلك وربطك بأفضل الفرص المتاحة.</p>
+        </li>
+        <li>
+          <h3>النمو</h3>
+          <p>تابع تقدمك واستفيد من مسار ترقي واضح وفرص التعلم المستمر.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section" id="how">
+      <div class="section .section-title">
+        <span class="badge-small">كيف يعمل</span>
+        <h2>عملية الانضمام</h2>
+      </div>
+
+      <div class="features-row">
+        <div class="feature-item">
+          <div class="icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+              <line x1="9" y1="9" x2="9.01" y2="9"/>
+            </svg>
+          </div>
+          <div class="detail">
+            <h4>الخطوة الأولى</h4>
+            <p>سجل بياناتك واختر الدور المناسب لخبرتك وطموحاتك.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="detail">
+            <h4>الخطوة الثانية</h4>
+            <p>سيقوم نظامنا بتحليلك واقتراح أفضل الفرص matching لخبراتك.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 19 17 4 12"/>
+            </svg>
+          </div>
+          <div class="detail">
+            <h4>الخطوة الثالثة</h4>
+            <p>احصل على فرص مطابقة وتابع تقدمك عبر لوحة التحكم الشخصية.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roles Selection Section -->
+    <section class="section" id="roles">
+      <div class="section .section-title">
+        <span class="badge-small">الأدوار المتاحة</span>
+        <h2>اختار دورك</h2>
+      </div>
+
+      <div class="role-card" role="radio" id="role-recruiter" aria-checked="false">
+        <div class="role-name">ريكروتر Recruiter</div>
+        <div class="role-desc">ب summation: جلب المرشحين ومتابعتهم من مصدرهم وحتى الانتهاء من التعاقد</div>
+      </div>
+
+      <div class="role-card" role="radio" id="role-team-leader" aria-checked="false">
+        <div class="role-name">تيم ليدر Team Leader</div>
+        <div class="role-desc">قاد فريق من الريكروترات وإدارة الأداء وتحقيق الأهداف الجماعية</div>
+      </div>
+
+      <div class="role-card" role="radio" id="role-unit-manager" aria-checked="false">
+        <div class="role-name">يونيت مانجر Unit Manager</div>
+        <div class="role-desc">إدارة فرق العمل وتطوير الخطة الاستراتجية للشركة والموارد البشرية</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Action Button -->
+  <button class="action-btn" type="button" id="applyBtn">
+    ابدأ الرحلة الآن
+  </button>
+
+  <!-- Footer / CTA -->
+  <footer class="mt-auto" style="margin-top:auto; padding:40px 0; border-top:1px solid var(--line-subtle); text-align:center;">
+    <p style="color:var(--ink-secondary); font-size:13px;">
+      Apex Recruitment Agency · 2024 · جميع الحقوق محفوظة
+    </p>
+  </footer>
+
+  <script>
+  // Initialize form and interactions
+  document.addEventListener('DOMContentLoaded', function(){
+    // Role selection
+    const roleCards = document.querySelectorAll('.role-card');
+    roleCards.forEach(card => {
+      card.addEventListener('click', function(){
+        roleCards.forEach(c => c.setAttribute('aria-checked', 'false'));
+        this.setAttribute('aria-checked', 'true');
+        // Visual feedback
+        roleCards.forEach(c => c.style.borderColor = 'var(--line-subtle)');
+        this.style.borderColor = 'rgba(255,81,47,0.4)';
+      });
+    });
+
+    // Apply button
+    const applyBtn = document.getElementById('applyBtn');
+    if(applyBtn){
+      applyBtn.addEventListener('click', function(){
+        const checkedRole = document.querySelector('[aria-checked="true"]');
+        if(checkedRole){
+          const roleName = checkedRole.querySelector('.role-name').textContent;
+          // Redirect or show success state
+          applyBtn.textContent = `شكراً ${roleName}!`;
+          setTimeout(() => {
+            applyBtn.textContent = `ابدأ الرحلة الآن`;
+          }, 2000);
+        }else{
+          alert('الرجاء اختيار دور firstly');
+        }
+      });
+    }
+
+    // Form inputs enhancement
+    const formInputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
+    formInputs.forEach(input => {
+      input.addEventListener('focus', function(){
+        this.style.borderColor = 'var(--acc-primary)';
+        this.style.boxShadow = '0 0 0 3px var(--acc-soft)';
+      });
+      input.addEventListener('blur', function(){
+        this.style.borderColor = 'var(--line-subtle)';
+        this.style.boxShadow = 'none';
+      });
+    });
+
+    // Scroll reveal with reduced motion check
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+      // Show all elements immediately
+      document.querySelectorAll('.page-enter').forEach(el => {
+        el.classList.add('visible');
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    }else{
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting){
+            entry.target.classList.add('page-enter-active');
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.page-enter:not(.visible)').forEach(el => {
+        observer.observe(el);
+      });
+    }
+  });
+  </script>
+</body></html>
