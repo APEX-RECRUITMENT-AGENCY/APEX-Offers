@@ -4,11 +4,55 @@ var PROG=null;
 function LB_METRIC_LABELS(){var ar=lang==="ar";return{most_applications:ar?"أكتر تقديمات":"Most applications",fastest_reply:ar?"أسرع رد":"Fastest reply",most_interviews:ar?"أكتر إنترفيوهات حضروا":"Most interviews attended"}}
 function LB_TITLE_LABELS(){var ar=lang==="ar";return{week_star:ar?"🌟 نجم الأسبوع":"🌟 Star of the week",month_legend:ar?"🏆 أسطورة الشهر":"🏆 Legend of the month",legend_90d:ar?"👑 الأسطورة":"👑 The Legend",fastest:ar?"⚡ الأسرع":"⚡ Fastest",fortress:ar?"🛡️ الحصن":"🛡️ The Fortress",streak_king:ar?"🔥 النار":"🔥 The Flame"}}
 
+var LBX={shouts:[],season:null,records:null};
 async function lbLoad(period){
   if(LB.busy)return;LB.busy=true;LB.period=period||LB.period;
-  var r=await sb.rpc("leaderboard",{p_period:LB.period});
-  LB.data=r.error?null:r.data;LB.busy=false;
+  var jobs=[sb.rpc("leaderboard",{p_period:LB.period})];
+  if(LB.data||period){
+    jobs.push(sb.from("shoutouts").select("from_id,to_id,note,at").order("at",{ascending:false}).limit(20));
+    jobs.push(sb.rpc("team_season_status"));
+    jobs.push(sb.rpc("get_team_records"));
+  }
+  var rs=await Promise.all(jobs);
+  LB.data=rs[0].error?null:rs[0].data;
+  if(rs[1]){LBX.shouts=rs[1].error?[]:rs[1].data||[]}
+  if(rs[2])LBX.season=rs[2].error?null:rs[2].data;
+  if(rs[3])LBX.records=rs[3].error?null:rs[3].data;
+  LB.busy=false;
   if(S.tab==="lb")lbRender();
+}
+function shoutCard(){
+  var ar=lang==="ar";
+  var nm={};(S.team||[]).forEach(function(p){nm[p.id]=p.full_name});
+  var h='<div class="card" style="margin-top:8px"><div class="row"><b>&#128077; '+(ar?"جدار التشجيع":"Shoutout wall")+'</b></div>';
+  if(!LBX.shouts.length)h+='<p class="mute">'+(ar?"مفيش تشجيعات لسه. ابعت أول شوط آوت!":"No shoutouts yet. Send the first one!")+'</p>';
+  LBX.shouts.forEach(function(s){
+    h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="mute">'+esc((nm[s.from_id]||s.from_id)+" 👏 "+(nm[s.to_id]||s.to_id))+'</span></div>';
+    if(s.note)h+='<div class="mute" style="font-size:13px">&nbsp;&nbsp;'+esc(s.note)+'</div>';
+  });
+  h+='<div class="row" style="margin-top:8px;gap:6px"><select id="sh_to" style="flex:1">'+(S.team||[]).filter(function(p){return p.id!==S.me.id}).map(function(p){return'<option value="'+p.id+'">'+esc(p.full_name)+'</option>'}).join("")+'</select>'+
+    '<input id="sh_note" placeholder="'+(ar?"رسالة قصيرة (اختياري)":"Short note (optional)")+'" style="flex:1"><button class="btn sm" data-shoot="1">'+(ar?"ابعت":"Send")+'</button></div>';
+  h+='<div class="mute" style="font-size:12px;margin-top:4px">'+(ar?"٣ شوط آوت في اليوم كحد أقصى · 5 في الأسبوع = شارة الواحد 🤝":"3/day max · 5/week = Team Bond badge 🤝")+'</div></div>';
+  return h;
+}
+function recordsCard(){
+  var ar=lang==="ar";
+  var r=LBX.records;
+  if(!r||!Object.keys(r).length)return"";
+  var h='<div class="card" style="margin-top:8px"><b>&#127941; '+(ar?"الأرقام القياسية":"Records hall")+'</b>';
+  if(r.best_month)h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>&#128176; '+(ar?"نقاط الشهر":"Month points")+'</span><b>'+esc(r.best_month.name)+' · '+r.best_month.val+'</b></div>';
+  if(r.max_streak)h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>&#128293; '+(ar?"أطول استمرارية":"Longest streak")+'</span><b>'+esc(r.max_streak.name)+' · '+r.max_streak.val+(ar?" يوم":" days")+'</b></div>';
+  h+='</div>';
+  return h;
+}
+function seasonCard(){
+  var s=LBX.season;if(!s)return"";
+  var ar=lang==="ar";
+  var pct=Math.min(100,Math.round(100*s.hires/s.target));
+  var h='<div class="card" style="margin-top:8px;border-color:'+(s.finished?"var(--ok)":"var(--acc)")+'"><div class="row"><b>&#127997; '+(ar?"موسم الفريق":"Team season")+': '+esc(s.name)+'</b>'+(s.finished?'<span class="badge">&#10004; '+(ar?"كملوا":"done")+'</span>':'')+'</div>'+
+    '<div class="mute" style="margin-top:4px">'+(ar?"التعيينات: ":"Hires: ")+'<b>'+s.hires+'</b> / '+s.target+' · '+(ar?"من ":"from ")+s.start+(ar?" لـ ":" to ")+s.end+'</div>'+
+    '<div style="height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:6px"><div style="width:'+pct+'%;height:100%;background:linear-gradient(90deg,#a50f0f,#f02a2a)"></div></div></div>';
+  return h;
 }
 function lbCard(){
   var d=LB.data;if(!d)return'<div class="card"><p class="mute">'+(lang==="ar"?"مفيش بيانات لسه. لو لسه فاضية، شغّل ملف promotions.sql في SQL Editor من الأول:":"No data yet. If still blank, run promotions.sql in the SQL Editor first:")+'</p></div>';
@@ -28,8 +72,17 @@ function lbCard(){
   h+='</div>';
   return h;
 }
-function lbRender(){var el=$("list");if(!el)return;el.innerHTML=lbCard()}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-lb]");if(b){lbLoad(b.dataset.lb);return}});
+function lbRender(){var el=$("list");if(!el)return;el.innerHTML=lbCard()+seasonCard()+recordsCard()+shoutCard()}
+document.addEventListener("click",async function(e){
+  var b=e.target.closest("[data-lb]");if(b){lbLoad(b.dataset.lb);return}
+  var sh=e.target.closest("[data-shoot]");if(!sh)return;
+  var to=$("sh_to").value,note=($("sh_note")||{}).value||"";
+  if(!to){toast(lang==="ar"?"اختار زميل":"Pick a teammate");return}
+  var r=await sb.rpc("send_shoutout",{p_to:to,p_note:note});
+  if(r.error){toast(r.error.message);return}
+  toast(lang==="ar"?"تشجيع اتبعت 👏":"Shoutout sent 👏");
+  await lbLoad();
+});
 
 /* home progress card (recruiters) */
 function progCard(){

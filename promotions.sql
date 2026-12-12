@@ -65,8 +65,37 @@ insert into public.badges(id,name_ar,name_en,icon) values
   ('ach_week4','الانتظام','Consistent','📆'),
   ('ach_goal3','على الهدف','On Goal','🎯'),
   ('ach_rescuer','المنقذ','Rescuer','🚑'),
-  ('ach_first100','أول ١٠٠','First to 100','📊')
+  ('ach_first100','أول ١٠٠','First to 100','📊'),
+  ('team_bond','الواحد','Team Bond','🤝'),
+  ('season_team','أبطال الموسم','Team Champions','🎌')
 on conflict (id) do nothing;
+
+create table if not exists public.shoutouts (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null,
+  to_id uuid not null,
+  note text,
+  at timestamptz not null default now(),
+  check (from_id <> to_id),
+  constraint shoutouts_from_fk foreign key (from_id) references public.profiles(id) on delete cascade,
+  constraint shoutouts_to_fk foreign key (to_id) references public.profiles(id) on delete cascade
+);
+alter table public.shoutouts enable row level security;
+revoke all on public.shoutouts from public, anon;
+grant select on public.shoutouts to authenticated;
+
+create table if not exists public.team_seasons (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  collective_target int not null,
+  start_date date not null default (now() at time zone 'Africa/Cairo')::date,
+  end_date date not null,
+  active boolean not null default true,
+  finished boolean not null default false
+);
+alter table public.team_seasons enable row level security;
+revoke all on public.team_seasons from public, anon;
+grant select on public.team_seasons to authenticated;
 alter table public.badges enable row level security;
 revoke all on public.badges from public, anon;
 grant select on public.badges to authenticated, anon;
@@ -448,6 +477,112 @@ begin
 end $fn$;
 revoke execute on function public.auto_promote_junior_senior() from public, anon;
 grant execute on function public.auto_promote_junior_senior() to authenticated;
+
+-- shoutout function
+create or replace function public.send_shoutout(p_to uuid, p_note text)
+returns text language plpgsql volatile security definer set search_path = public as $fn$
+declare
+  me uuid := auth.uid();
+  cnt int;
+begin
+  if me is null or me = p_to then return 'invalid'; end if;
+  -- limit 3 shoutouts per day per sender
+  select count(*) into cnt from public.shoutouts
+    where from_id = me and at >= (now() at time zone 'Africa/Cairo')::date::timestamptz;
+  if cnt >= 3 then return 'daily limit reached'; end if;
+
+  insert into public.shoutouts(from_id, to_id, note)
+  values (me, p_to, left(trim(p_note), 140));
+
+  -- check if recipient got 5 shoutouts this week -> award "team_bond"
+  select count(*) into cnt from public.shoutouts
+    where to_id = p_to and at >= date_trunc('week', (now() at time zone 'Africa/Cairo')::date::timestamp);
+  if cnt >= 5 then
+    insert into public.user_badges(user_id, badge_id) values (p_to, 'team_bond') on conflict do nothing;
+  end if;
+
+  return 'ok';
+end $fn$;
+revoke execute on function public.send_shoutout(uuid,text) from public, anon;
+grant execute on function public.send_shoutout(uuid,text) to authenticated;
+
+-- season status / collective progress
+create or replace function public.team_season_status()
+returns jsonb language plpgsql volatile security definer set search_path = public as $fn$
+declare
+  se record;
+  cur_hires int;
+begin
+  select * into se from public.team_seasons where active limit 1;
+  if se.id is null then return null; end if;
+
+  select count(*) into cur_hires from public.commissions c
+  where c.created_at >= se.start_date::timestamp and c.created_at <= se.end_date::timestamp + interval '1 day';
+
+  if cur_hires >= se.collective_target then
+    se.finished := true;
+    update public.team_seasons set finished = true where id = se.id;
+    -- award team_bond/season_team badge to all active team members
+    insert into public.user_badges(user_id, badge_id)
+    select p.id, 'season_team' from public.profiles p where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+    on conflict do nothing;
+  end if;
+
+  return jsonb_build_object(
+    'name', se.name,
+    'target', se.collective_target,
+    'hires', cur_hires,
+    'start', se.start_date,
+    'end', se.end_date,
+    'finished', se.finished
+  );
+end $fn$;
+revoke execute on function public.team_season_status() from public, anon;
+grant execute on function public.team_season_status() to authenticated;
+
+-- owner: create new season
+create or replace function public.create_season(p_name text, p_target int, p_end_date date)
+returns text language plpgsql volatile security definer set search_path = public as $fn$
+begin
+  if not public.is_boss() then raise exception 'not allowed'; end if;
+  update public.team_seasons set active = false;
+  insert into public.team_seasons(name, collective_target, end_date, active, finished)
+  values (left(trim(p_name), 100), greatest(p_target, 1), p_end_date, true, false);
+  return 'ok';
+end $fn$;
+revoke execute on function public.create_season(text,int,date) from public, anon;
+grant execute on function public.create_season(text,int,date) to authenticated;
+
+-- records hall
+create or replace function public.get_team_records()
+returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+declare
+  best_month record;
+  fastest_rec record;
+  max_streak record;
+  res jsonb := '{}';
+begin
+  -- max monthly points holder
+  select p.full_name, pts.points into best_month from public.profiles p
+  cross join lateral (select public.user_points(p.id, date_trunc('month',(now() at time zone 'Africa/Cairo')::date::timestamp), ((now() at time zone 'Africa/Cairo')+interval '1 day')::date) as points) pts
+  where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+  order by pts.points desc limit 1;
+  if best_month.full_name is not null then
+    res := jsonb_set(res, '{best_month}', jsonb_build_object('name', best_month.full_name, 'val', best_month.points));
+  end if;
+
+  -- max streak
+  select p.full_name, public.user_streak(p.id) as stk into max_streak from public.profiles p
+  where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+  order by stk desc limit 1;
+  if max_streak.full_name is not null and max_streak.stk > 0 then
+    res := jsonb_set(res, '{max_streak}', jsonb_build_object('name', max_streak.full_name, 'val', max_streak.stk));
+  end if;
+
+  return res;
+end $fn$;
+revoke execute on function public.get_team_records() from public, anon;
+grant execute on function public.get_team_records() to authenticated;
 
 -- owner-only: run the auto-promotion + badge sweep on demand (e.g. a "recalc now" button or cron)
 create or replace function public.recompute_levels()

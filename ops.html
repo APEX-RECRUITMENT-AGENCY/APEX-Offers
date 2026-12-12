@@ -180,6 +180,7 @@ async function loadPromo(){
   S.promo.log=err(await sb.from("promotions_log").select("*").order("at",{ascending:false}).limit(50))||[];
   S.promo.challs=err(await sb.from("weekly_challenges").select("*").order("week_start",{ascending:false}).limit(10))||[];
   S.promo.team=err(await sb.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"))||[];
+  var s=await sb.rpc("team_season_status");S.promo.season=s.error?null:s.data;
 }
 /* ---------- promotions (levels, badges, weekly challenge, approvals) ---------- */
 function pmRoleAr(r){return{recruiter:"ريكروتر (Junior)",senior_recruiter:"سينيور",team_leader:"تيم ليدر",unit_manager:"يونيت مانجر",admin:"أدمن",owner:"المالك"}[r]||r}
@@ -190,8 +191,10 @@ function pmHTML(){
     '<div><label>Junior→Senior (تعيينات في '+((jnsr||{}).period_days||90)+' يوم)</label><div class="ro"><input type="number" inputmode="numeric" style="width:90px" data-pmr="junior_senior_hires" value="'+(jnsr?jnsr.target:5)+'"><input type="number" inputmode="numeric" style="width:90px" data-pmrd="junior_senior_hires" value="'+(jnsr?jnsr.period_days:90)+'" placeholder="أيام"><button class="b s p" data-pmsave="junior_senior_hires">حفظ</button></div></div>'+
     '<div><label>Senior→TL (مقياس، الترقية هنا بموافقتك)</label><div class="ro"><input type="number" inputmode="numeric" style="width:90px" data-pmr="senior_tl_hires" value="'+(stl?stl.target:15)+'"><input type="number" inputmode="numeric" style="width:90px" data-pmrd="senior_tl_hires" value="'+(stl?stl.period_days:180)+'" placeholder="أيام"><button class="b s p" data-pmsave="senior_tl_hires">حفظ</button></div></div></div></div>';
   h+='<div class="card"><div class="nm">ترقية Senior → تيم ليدر (بموافقة)</div><div class="mu" style="margin:4px 0">اختر سينيور واعمله تيم ليدر:</div><div class="ro"><select data-pmuser>'+S.promo.team.filter(function(p){return p.role==="senior_recruiter"||p.role==="recruiter"}).map(function(p){return'<option value="'+p.id+'">'+esc(p.full_name)+' ('+pmRoleAr(p.role)+')</option>'}).join("")+'</select><button class="b s p" data-pmappro="1">وافق</button></div></div>';
+  h+='<div class="card"><div class="nm">ترقية تيم ليدر → يونيت مانجر (بموافقة)</div><div class="ro"><select data-pmumuser>'+S.promo.team.filter(function(p){return p.role==="team_leader"}).map(function(p){return'<option value="'+p.id+'">'+esc(p.full_name)+'</option>'}).join("")+'</select><button class="b s p" data-pmumappro="1">وافق</button></div></div>';
   h+='<div class="card"><div class="row"><span class="nm">💡 شكر وتقدير الأسبوع (Spotlight)</span><button class="b s p" data-pmspot="1">اعمل الكارت</button></div><div class="mu" style="margin-top:4px">كارت جاهز ينسخه وتبعتله في الجروب. أي مكافأة فلوس بتتحدد منك إنت.</div><div id="pm_spot" style="margin-top:6px"></div></div>';
   h+='<div class="card"><div class="nm">تحدي الأسبوع</div><div class="ro" style="margin-top:8px"><input id="ch_t" placeholder="عنوان التحدي" style="flex:1"><select id="ch_m"><option value="most_applications">أكتر تقديمات</option><option value="fastest_reply">أسرع رد</option><option value="most_interviews">أكتر إنترفيوهات حضروا</option></select><input type="number" id="ch_g" placeholder="الهدف" style="width:80px"><input id="ch_r" placeholder="المكافأة (نص)" style="flex:1"><button class="b s p" data-pmch="1">إضافة</button></div>'+(S.promo.challs||[]).map(function(c){return'<div class="lg" style="margin-top:6px"><span class="tm">'+fd(c.week_start)+'</span><span>'+esc(c.title||"")+' · '+({most_applications:"أكتر تقديمات",fastest_reply:"أسرع رد",most_interviews:"إنترفيوهات"}[c.metric]||c.metric)+(c.target?" · هدف "+c.target:"")+(c.reward_text?" · "+esc(c.reward_text):"")+'</span></div>'}).join("")+'</div>';
+  h+='<div class="card"><div class="nm">🎌 موسم الفريق</div><div class="mu" style="margin:4px 0">هدف جماعي: لما كل الفريق يوصله مع بعض، كلهم ياخدوا شارة أبطال الموسم 🎌</div><div class="ro" style="margin-top:8px"><input id="se_n" placeholder="اسم الموسم" style="flex:1"><input type="number" id="se_t" placeholder="الهدف (تعيين)" style="width:80px"><input type="date" id="se_d" style="width:140px"><button class="b s p" data-pmseason="1">ابدأ الموسم</button></div>'+(S.promo.season?'<div class="lg" style="margin-top:6px"><b>'+esc(S.promo.season.name)+'</b> · '+S.promo.season.hires+' / '+S.promo.season.target+' تعيين'+(S.promo.season.finished?' · ✅ كملوا':'')+' · حتى '+fd(S.promo.season.end)+'</div>':'<div class="mu" style="margin-top:6px">مفيش موسم مفتوح دلوقتي.</div>')+'</div>';
   var nmById={};(S.promo.team||[]).forEach(function(p){nmById[p.id]=p.full_name});
   h+='<div class="card"><div class="row"><span class="nm">سجل الترقيات</span><button class="b s p" data-pmrecalc="1">إعادة الحساب دلوقتي</button><button class="b s" data-pmaward="1">شارة أسطورة الأسبوع</button></div>'+((S.promo.log||[]).map(function(l){return'<div class="lg"><span class="tm">'+fd(l.at)+'</span><span>'+esc(nmById[l.user_id]||l.user_id)+' · '+(l.from_role?"من "+pmRoleAr(l.from_role)+" ← ":"")+pmRoleAr(l.to_role)+(l.is_auto?' <span class="pill b2">تلقائي</span>':' <span class="pill">موافقة</span>')+(l.reason?' · '+esc(l.reason):'')+'</span></div>'}).join("")||'<div class="empty">مفيش ترقيات لسه.</div>')+'</div>';
   h+='<div class="mu">رسالة تهنئة جاهزة: استخدم <b>data-pmwa</b> في الكود، أو انسخ النص من هنا: <span class="tm">"مبارك يا [الاسم]! تم ترقيتك. 🎉"</span></div>';
@@ -448,6 +451,11 @@ document.addEventListener("click",async function(e){
     if(!confirm("ترفع العضو ده لتيم ليدر؟ (بيغيّر الدور والصلاحيات)"))return;
     var rp=await sb.rpc("approve_promotion",{p_user:uid,p_reason:null});
     if(rp.error){toast(rp.error.message);return}toast("اتترقّى");await go("pm");return}
+  if(d.pmumappro){
+    var sel2=document.querySelector("[data-pmumuser]");var uid2=sel2?sel2.value:"";if(!uid2){toast("مفيش تيم ليدر");return}
+    if(!confirm("ترفع العضو ده ليونيت مانجر؟ (بيغيّر الدور والصلاحيات)"))return;
+    var ru=await sb.rpc("approve_um_promotion",{p_user:uid2,p_reason:null});
+    if(ru.error){toast(ru.error.message);return}toast("اتترقّى ليونيت مانجر");await go("pm");return}
   if(d.pmch){
     var ct=$("ch_t").value.trim(),cm=$("ch_m").value,cg=parseInt($("ch_g").value,10)||1,cr=$("ch_r").value.trim();
     if(!ct){toast("اكتب عنوان التحدي");return}
@@ -457,6 +465,8 @@ document.addEventListener("click",async function(e){
   if(d.pmspotcopy){var spEl=document.getElementById("pm_spot");var txt=spEl?spEl.innerText:"";if(navigator.clipboard)await navigator.clipboard.writeText(txt);toast("اتنسخ الكارت");return}
   if(d.pmrecalc){var rq=await sb.rpc("recompute_levels");if(rq.error){toast(rq.error.message);return}toast("اتحسب "+(rq.data||0)+" ترقية");await go("pm");return}
   if(d.pmaward){var ra=await sb.rpc("award_top_week");if(ra.error){toast(ra.error.message);return}toast(ra.data||"اتساب");return}
+  if(d.pmseason){var sn=$("se_n").value.trim(),st=parseInt($("se_t").value,10),sd=$("se_d").value;if(!sn||!st||!sd){toast("أكمل كل الحقول");return}
+    var rs=await sb.rpc("create_season",{p_name:sn,p_target:st,p_end_date:sd});if(rs.error){toast(rs.error.message);return}toast("اتفتح الموسم 🎌");await go("pm");return}
 });
 document.addEventListener("change",async function(e){
   var t=e.target;
