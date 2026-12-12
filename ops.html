@@ -115,7 +115,7 @@ function setLang(l){try{localStorage.setItem("apexLang",l)}catch(e){}location.re
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var C=window.APEX_CONFIG,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
-var S={me:null,tab:"fu",tpl:[],team:[],fu:[],perf:[],range:"7",from:"",to:"",gm:"",goals:[],day:"",daily:null,logs:[],logf:"",trash:[],rem:[],pays:[],payf:"all",clients:[],tplEdit:[],qs:[],qn:0};
+var S={me:null,tab:"fu",tpl:[],team:[],fu:[],perf:[],range:"7",from:"",to:"",gm:"",goals:[],day:"",daily:null,logs:[],logf:"",trash:[],rem:[],pays:[],payf:"all",clients:[],tplEdit:[],qs:[],qn:0,promo:{rules:[],log:[],challs:[],team:[]}};
 var RANK={owner:0,admin:1,unit_manager:2,team_leader:3,senior_recruiter:4,recruiter:5};
 var ROLE_AR={owner:"المالك",admin:"أدمن",unit_manager:"يونيت مانجر",team_leader:"تيم ليدر",senior_recruiter:"سينيور",recruiter:"ريكروتر"};
 var ST_AR={new:"جديد",contacted:"تم التواصل",interview:"إنترفيو",accepted:"مقبول",validated:"Validated",hired:"Hired",rejected:"مرفوض",no_answer:"لم يرد"};
@@ -134,7 +134,7 @@ function money(n){return(Number(n)||0).toLocaleString("en-US")+" EGP"}
 function fill(t,o){return String(t).replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
 
 var TABS=[
- {k:"fu",t:"&#128222; متابعات",all:1},{k:"pf",t:"&#128200; الأداء",all:1},{k:"gl",t:"&#127919; الأهداف",all:1},
+ {k:"fu",t:"&#128222; متابعات",all:1},{k:"pm",t:"&#127942; الترقيات",boss:1},{k:"pf",t:"&#128200; الأداء",all:1},{k:"gl",t:"&#127919; الأهداف",all:1},
  {k:"dy",t:"&#128221; تقرير اليوم",boss:1},{k:"qs",t:"&#10067; الأسئلة",boss:1},{k:"jn",t:"&#129309; طلبات الانضمام",boss:1},{k:"lg",t:"&#128269; السجل",boss:1},{k:"tr",t:"&#128465; المحذوفات",boss:1},
  {k:"tp",t:"&#128172; قوالب الرسائل",boss:1},{k:"py",t:"&#128179; الدفع والضمان",owner:1},{k:"cl",t:"&#127970; العملاء",owner:1},{k:"bk",t:"&#128190; نسخة احتياطية",boss:1}];
 function tabsHTML(){
@@ -157,7 +157,7 @@ async function go(k){
   S.tab=k;$("tabs").innerHTML=tabsHTML();$("app").innerHTML='<div class="empty">جاري التحميل...</div>';
   try{
     if(k==="fu")await loadFu();else if(k==="pf")await loadPerf();else if(k==="gl")await loadGoals();else if(k==="dy")await loadDaily();
-    else if(k==="lg")await loadLog();else if(k==="tr")await loadTrash();else if(k==="py")await loadPays();else if(k==="cl")await loadClients();else if(k==="tp")await loadTpl();else if(k==="qs")await loadQs();else if(k==="jn")await loadJn();
+    else if(k==="lg")await loadLog();else if(k==="tr")await loadTrash();else if(k==="py")await loadPays();else if(k==="cl")await loadClients();else if(k==="tp")await loadTpl();else if(k==="qs")await loadQs();else if(k==="jn")await loadJn();else if(k==="pm")await loadPromo();
   }catch(e){$("app").innerHTML='<div class="empty">تعذر التحميل: '+esc(e.message||e)+'<br>اتأكد إن ops_1.sql اتشغّل.</div>';return}
   draw();
 }
@@ -175,6 +175,28 @@ async function loadPays(){S.pays=err(await sb.from("commissions").select("*").or
 async function loadClients(){S.clients=err(await sb.rpc("clients_report"))||[]}
 async function loadQs(){S.qs=err(await sb.rpc("ai_questions_report"))||[];S.qn=S.qs.filter(function(q){return q.escalated&&!q.handled}).length;$("tabs").innerHTML=tabsHTML()}
 async function loadTpl(){var t=err(await sb.from("msg_templates").select("*").order("sort"));S.tpl=t||[]}
+async function loadPromo(){
+  S.promo.rules=err(await sb.from("level_rules").select("*"))||[];
+  S.promo.log=err(await sb.from("promotions_log").select("*").order("at",{ascending:false}).limit(50))||[];
+  S.promo.challs=err(await sb.from("weekly_challenges").select("*").order("week_start",{ascending:false}).limit(10))||[];
+  S.promo.team=err(await sb.from("profiles").select("id,full_name,role,active").eq("active",true).order("full_name"))||[];
+}
+/* ---------- promotions (levels, badges, weekly challenge, approvals) ---------- */
+function pmRoleAr(r){return{recruiter:"ريكروتر (Junior)",senior_recruiter:"سينيور",team_leader:"تيم ليدر",unit_manager:"يونيت مانجر",admin:"أدمن",owner:"المالك"}[r]||r}
+function pmHTML(){
+  var jnsr=S.promo.rules.find(function(r){return r.key==="junior_senior_hires"}),stl=S.promo.rules.find(function(r){return r.key==="senior_tl_hires"});
+  var h='<div class="sum"><div class="sc" style="--c:var(--blue)"><small>قاعدة Junior→Senior</small><b>'+(jnsr?jnsr.target:5)+'</b></div></div>';
+  h+='<div class="card"><div class="nm">شروط الترقية (تتغير من هنا)</div><div class="g2" style="margin-top:8px">'+
+    '<div><label>Junior→Senior (تعيينات مثبّطة في '+((jnsr||{}).period_days||90)+' يوم)</label><div class="ro"><input type="number" inputmode="numeric" style="width:90px" data-pmr="junior_senior_hires" value="'+(jnsr?jnsr.target:5)+'"><input type="number" inputmode="numeric" style="width:90px" data-pmrd="junior_senior_hires" value="'+(jnsr?jnsr.period_days:90)+'" placeholder="أيام"><button class="b s p" data-pmsave="junior_senior_hires">حفظ</button></div></div>'+
+    '<div><label>Senior→TL (مقياس، الترقية هنا بموافقتك)</label><div class="ro"><input type="number" inputmode="numeric" style="width:90px" data-pmr="senior_tl_hires" value="'+(stl?stl.target:15)+'"><input type="number" inputmode="numeric" style="width:90px" data-pmrd="senior_tl_hires" value="'+(stl?stl.period_days:180)+'" placeholder="أيام"><button class="b s p" data-pmsave="senior_tl_hires">حفظ</button></div></div></div></div>';
+  h+='<div class="card"><div class="nm">ترقية Senior → تيم ليدر (بموافقة)</div><div class="mu" style="margin:4px 0">اختر سينيور واعمله تيم ليدر:</div><div class="ro"><select data-pmuser>'+S.promo.team.filter(function(p){return p.role==="senior_recruiter"||p.role==="recruiter"}).map(function(p){return'<option value="'+p.id+'">'+esc(p.full_name)+' ('+pmRoleAr(p.role)+')</option>'}).join("")+'</select><button class="b s p" data-pmappro="1">وافق</button></div></div>';
+  h+='<div class="card"><div class="row"><span class="nm">💡 شكر وتقدير الأسبوع (Spotlight)</span><button class="b s p" data-pmspot="1">اعمل الكارت</button></div><div class="mu" style="margin-top:4px">كارت جاهز ينسخه وتبعتله في الجروب. أي مكافأة فلوس بتتحدد منك إنت.</div><div id="pm_spot" style="margin-top:6px"></div></div>';
+  h+='<div class="card"><div class="nm">تحدي الأسبوع</div><div class="ro" style="margin-top:8px"><input id="ch_t" placeholder="عنوان التحدي" style="flex:1"><select id="ch_m"><option value="most_applications">أكتر تقديمات</option><option value="fastest_reply">أسرع رد</option><option value="most_interviews">أكتر إنترفيوهات حضروا</option></select><input type="number" id="ch_g" placeholder="الهدف" style="width:80px"><input id="ch_r" placeholder="المكافأة (نص)" style="flex:1"><button class="b s p" data-pmch="1">إضافة</button></div>'+(S.promo.challs||[]).map(function(c){return'<div class="lg" style="margin-top:6px"><span class="tm">'+fd(c.week_start)+'</span><span>'+esc(c.title||"")+' · '+({most_applications:"أكتر تقديمات",fastest_reply:"أسرع رد",most_interviews:"إنترفيوهات"}[c.metric]||c.metric)+(c.target?" · هدف "+c.target:"")+(c.reward_text?" · "+esc(c.reward_text):"")+'</span></div>'}).join("")+'</div>';
+  var nmById={};(S.promo.team||[]).forEach(function(p){nmById[p.id]=p.full_name});
+  h+='<div class="card"><div class="row"><span class="nm">سجل الترقيات</span><button class="b s p" data-pmrecalc="1">إعادة الحساب دلوقتي</button><button class="b s" data-pmaward="1">شارة أسطورة الأسبوع</button></div>'+((S.promo.log||[]).map(function(l){return'<div class="lg"><span class="tm">'+fd(l.at)+'</span><span>'+esc(nmById[l.user_id]||l.user_id)+' · '+(l.from_role?"من "+pmRoleAr(l.from_role)+" ← ":"")+pmRoleAr(l.to_role)+(l.is_auto?' <span class="pill b2">تلقائي</span>':' <span class="pill">موافقة</span>')+(l.reason?' · '+esc(l.reason):'')+'</span></div>'}).join("")||'<div class="empty">مفيش ترقيات لسه.</div>')+'</div>';
+  h+='<div class="mu">رسالة تهنئة جاهزة: استخدم <b>data-pmwa</b> في الكود، أو انسخ النص من هنا: <span class="tm">"مبارك يا [الاسم]! تم ترقيتك. 🎉"</span></div>';
+  return h;
+}
 
 function draw(){
   var k=S.tab,h="";
@@ -416,6 +438,25 @@ document.addEventListener("click",async function(e){
     if(r11.error){toast(r11.error.message);return}
     var i=S.pays.findIndex(function(x){return x.id===d.ps});if(i>-1)S.pays[i]=r11.data;draw();toast("اتحفظ");return}
   if(d.bk){await doBackup(d.bk);return}
+  if(d.pmsave){
+    var tgt=parseInt(document.querySelector('[data-pmr="'+d.pmsave+'"]').value,10);
+    var per=parseInt(document.querySelector('[data-pmrd="'+d.pmsave+'"]').value,10)||null;
+    var rr=await sb.rpc("set_level_rule",{p_key:d.pmsave,p_target:isNaN(tgt)?null:tgt,p_period_days:per});
+    if(rr.error){toast(rr.error.message);return}toast("اتحفظ");await go("pm");return}
+  if(d.pmappro){
+    var sel=document.querySelector("[data-pmuser]");var uid=sel?sel.value:"";if(!uid){toast("اختر سينيور");return}
+    if(!confirm("ترفع العضو ده لتيم ليدر؟ (بيغيّر الدور والصلاحيات)"))return;
+    var rp=await sb.rpc("approve_promotion",{p_user:uid,p_reason:null});
+    if(rp.error){toast(rp.error.message);return}toast("اتترقّى");await go("pm");return}
+  if(d.pmch){
+    var ct=$("ch_t").value.trim(),cm=$("ch_m").value,cg=parseInt($("ch_g").value,10)||1,cr=$("ch_r").value.trim();
+    if(!ct){toast("اكتب عنوان التحدي");return}
+    var rc=await sb.rpc("create_challenge",{p_title:ct,p_metric:cm,p_target:cg,p_reward:cr||null});
+    if(rc.error){toast(rc.error.message);return}toast("اتضاف");await go("pm");return}
+  if(d.pmspot){var rs=await sb.rpc("recruiter_spotlight");var el=document.getElementById("pm_spot");if(rs.error){toast(rs.error.message);return}var sp=rs.data;el.innerHTML=sp.found?'<div class="card" style="border-color:var(--acc);margin-top:6px"><b>'+esc(sp.name||"")+'</b><div class="mu" style="margin-top:4px;white-space:pre-wrap">'+esc(sp.card||"")+'</div><button class="b s" style="margin-top:8px" data-pmspotcopy="1">انسخ</button></div>':'<div class="mu">مفيش بيانات للأسبوع ده.</div>';return}
+  if(d.pmspotcopy){var spEl=document.getElementById("pm_spot");var txt=spEl?spEl.innerText:"";if(navigator.clipboard)await navigator.clipboard.writeText(txt);toast("اتنسخ الكارت");return}
+  if(d.pmrecalc){var rq=await sb.rpc("recompute_levels");if(rq.error){toast(rq.error.message);return}toast("اتحسب "+(rq.data||0)+" ترقية");await go("pm");return}
+  if(d.pmaward){var ra=await sb.rpc("award_top_week");if(ra.error){toast(ra.error.message);return}toast(ra.data||"اتساب");return}
 });
 document.addEventListener("change",async function(e){
   var t=e.target;
