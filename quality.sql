@@ -32,17 +32,31 @@ end;
 $$;
 
 -- Audit trigger for profile role changes
-create trigger if not exists trg_profile_role_audit
+drop trigger if exists trg_profile_role_audit on public.profiles;
+create trigger trg_profile_role_audit
   after update of role on public.profiles
   for each row
   when (old.role is distinct from new.role)
 execute function public.log_role_change();
 
+-- Audit table for role changes
+create table if not exists public.role_audit (
+  id uuid primary key default gen_random_uuid(),
+  recruiter_id uuid references public.profiles(id) on delete cascade,
+  old_role text,
+  new_role text,
+  changed_at timestamptz default now(),
+  note text
+);
+alter table public.role_audit enable row level security;
+revoke all on public.role_audit from public, anon;
+grant select on public.role_audit to authenticated;
+
 -- Function to log role changes
 create or replace function public.log_role_change()
-returns trigger language plpgsql stable set search_path=public as $$
+returns trigger language plpgsql security definer set search_path=public as $$
 begin
-  insert into public.promo_test -- reuse existing audit table or create one
+  insert into public.role_audit
     (recruiter_id, old_role, new_role, changed_at, note)
   values
     (new.id, old.role, new.role, now(), 'Role transition recorded via quality.sql');
