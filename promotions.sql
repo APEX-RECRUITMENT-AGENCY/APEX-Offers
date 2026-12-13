@@ -553,6 +553,40 @@ end $fn$;
 revoke execute on function public.create_season(text,int,date) from public, anon;
 grant execute on function public.create_season(text,int,date) to authenticated;
 
+-- Hall of Fame: top recruiters by points (last 90 days)
+create or replace function public.hall_of_fame(p_limit int default 10)
+returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+declare
+  result jsonb := '{}';
+  d90_from date := (now() - interval '90 days')::date;
+  p_to date := ((now() at time zone 'Africa/Cairo')+interval '1 day')::date;
+  ranked jsonb;
+begin
+  if p_limit is null then p_limit := 10; end if;
+
+  select jsonb_agg(jsonb_build_object('rank', x.rank, 'name', x.full_name, 'role', x.role,
+    'points_90d', x.points, 'badges', x.badges, 'titles', x.titles, 'streak', x.streak))
+    into ranked
+  from (
+    select dense_rank() over (order by p.points desc) as rank,
+           p.id, p.full_name, p.role,
+           coalesce(public.user_points(p.id, d90_from, p_to), 0) as points,
+           (select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
+            from public.badges b join public.user_badges ub on ub.badge_id = b.id
+            where ub.user_id = p.id) as badges,
+           public.user_titles(p.id) as titles,
+           public.user_streak(p.id) as streak
+    from public.profiles p
+    where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+    order by points desc, p.full_name
+    limit p_limit
+  ) x;
+  result := jsonb_set(result, '{recruiters}', coalesce(ranked,'[]'::jsonb));
+  return result;
+end $fn$;
+revoke execute on function public.hall_of_fame(int) from public, anon;
+grant execute on function public.hall_of_fame(int) to authenticated;
+
 -- records hall
 create or replace function public.get_team_records()
 returns jsonb language plpgsql stable security definer set search_path = public as $fn$
@@ -819,6 +853,138 @@ begin
 end $fn$;
 revoke execute on function public.leaderboard(text) from public, anon;
 grant execute on function public.leaderboard(text) to authenticated;
+
+-- ============ recruiter profile & Hall of Fame ============
+
+-- get a recruiter's full profile data (level, points, badges, titles, progress, weekly challenge)
+create or replace function public.recruiter_profile(p_uid uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+declare
+  me public.profiles%rowtype;
+  rule record;
+  wk record;
+  mine int;
+  wk_from date := date_trunc('week', (now() at time zone 'Africa/Cairo')::date::timestamp)::date;
+  mo_from date := date_trunc('month', (now() at time zone 'Africa/Cairo')::date::timestamp)::date;
+  d90_from date := (now() - interval '90 days')::date;
+  d_to date := ((now() at time zone 'Africa/Cairo')+interval '1 day')::date;
+  my_pts int;
+  result jsonb := '{}';
+begin
+  select * into me from public.profiles where id = p_uid and active;
+  if me.id is null then return '{"found": false}'; end if;
+
+  -- level & points for last 90 days
+  my_pts := coalesce(public.user_points(me.id, d90_from, d_to), 0);
+
+  -- badges earned by this user
+  result := jsonb_set(result, '{badges}', coalesce(
+    (select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
+     from public.badges b join public.user_badges ub on ub.badge_id = b.id
+     where ub.user_id = me.id), '[]'::jsonb));
+
+  -- titles (top of team this week/month/90d, fastest, fortress, streak king)
+  result := jsonb_set(result, '{titles}', public.user_titles(p_uid));
+
+  -- confirmed hires in 90d
+  result := jsonb_set(result, '{confirmed_90d}', to_jsonb(coalesce(public.confirmed_hires(me.id, 90), 0)));
+
+  -- streak days
+  result := jsonb_set(result, '{streak_days}', to_jsonb(coalesce(public.user_streak(me.id), 0)));
+
+  -- weekly challenge progress
+  select * into wk from public.weekly_challenges
+    where active and week_start = wk_from
+    order by week_start desc limit 1;
+  if wk.id is not null then
+    result := jsonb_set(result, '{challenge}', jsonb_build_object(
+      'title', wk.title, 'metric', wk.metric, 'target', wk.target, 'reward', wk.reward_text, 'mine', 0));
+  end if;
+
+  -- monthly points
+  result := jsonb_set(result, '{points_month}', to_jsonb(my_pts));
+
+  return result;
+end $fn$;
+revoke execute on function public.recruiter_profile(uuid) from public, anon;
+grant execute on function public.recruiter_profile(uuid) to authenticated;
+
+-- Hall of Fame: top recruiters by points (last 90 days), with their badges and titles
+create or replace function public.hall_of_fame(p_limit int default 10)
+returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+declare
+  result jsonb := '{}';
+  r record;
+  ranked jsonb;
+begin
+  select jsonb_agg(jsonb_build_object('rank', x.rank, 'name', x.full_name, 'role', x.role,
+    'points_90d', x.points, 'badges', x.badges, 'titles', x.titles, 'streak', x.streak))
+    into ranked
+  from (
+    select dense_rank() over (order by p.points desc) as rank,
+           p.id, p.full_name, p.role,
+           coalesce(public.user_points(p.id, d90_from, d_to), 0) as points,
+           (select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
+            from public.badges b join public.user_badges ub on ub.badge_id = b.id
+            where ub.user_id = p.id) as badges,
+           public.user_titles(p.id) as titles,
+           public.user_streak(p.id) as streak
+    from public.profiles p
+    where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
+    order by points desc, p.full_name
+    limit p_limit
+  ) x;
+  result := jsonb_set(result, '{recruiters}', coalesce(ranked,'[]'::jsonb));
+  return result;
+end $fn$;
+revoke execute on function public.hall_of_fame(int) from public, anon;
+grant execute on function public.hall_of_fame(int) to authenticated;
+
+-- get a specific recruiter's Hall of Fame card (name + role + weekly points + streak + badge summary)
+create or replace function public.recruiter_hall_card(p_uid uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $fn$
+declare
+  me public.profiles%rowtype;
+  pts int;
+  stk int;
+  badges jsonb;
+  titles jsonb;
+  role_label text;
+begin
+  select * into me from public.profiles where id = p_uid and active;
+  if me.id is null then return '{"found": false}'; end if;
+
+  role_label := case me.role when 'recruiter' then 'جونيور' when 'senior_recruiter' then 'سينيور' when 'team_leader' then 'تيم ليدر' else me.role end;
+  pts := coalesce(public.user_points(me.id, date_trunc('week', (now() at time zone 'Africa/Cairo')::date::timestamp)::date, ((now() at time zone 'Africa/Cairo')+interval '1 day')::date), 0);
+  stk := coalesce(public.user_streak(me.id), 0);
+  badges := (select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
+             from public.badges b join public.user_badges ub on ub.badge_id = b.id
+             where ub.user_id = me.id);
+  titles := public.user_titles(me.id);
+
+  return jsonb_build_object(
+    'found', true,
+    'name', me.full_name,
+    'role', role_label,
+    'points_week', pts,
+    'streak_days', stk,
+    'badges', badges,
+    'titles', titles,
+    'level_icon', case me.role when 'recruiter' then '🥉' when 'senior_recruiter' then '🥈' when 'team_leader' then '🥇' else '🎖️' end
+  );
+end $fn$;
+revoke execute on function public.recruiter_hall_card(uuid) from public, anon;
+grant execute on function public.recruiter_hall_card(uuid) to authenticated;
+
+-- helper: list badge names for a user
+create or replace function public.user_profile_badges(p_uid uuid)
+returns jsonb language sql stable security definer set search_path = public as $fn$
+  select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
+  from public.badges b join public.user_badges ub on ub.badge_id = b.id
+  where ub.user_id = p_uid
+$fn$;
+revoke execute on function public.user_profile_badges(uuid) from public, anon;
+grant execute on function public.user_profile_badges(uuid) to authenticated;
 
 -- ============ fire after every new hire (safe: a failure never blocks the commission insert) ============
 create or replace function public.after_hire_recompute()
