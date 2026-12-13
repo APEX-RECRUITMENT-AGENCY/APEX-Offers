@@ -164,7 +164,7 @@ function rrWa(){
 async function rrData(){
   var r=await Promise.all([
     sb.rpc("recruit_stats",{p_sponsor:S.me.id}),
-    sb.rpc("recruit_rewards_for_sponsor",{p_sponsor:S.me.id}),
+    sb.rpc("recruit_rewards_named",{p_sponsor:S.me.id}),
     sb.from("reward_settings").select("amount,max_monthly_recruits,note").eq("id",1).maybeSingle()]);
   return {stats:r[0].data||{},rewards:r[1].data||[],settings:(r[2].data||{amount:0,max_monthly_recruits:0,note:""})};
 }

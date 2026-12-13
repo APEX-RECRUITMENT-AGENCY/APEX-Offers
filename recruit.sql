@@ -15,6 +15,9 @@ create table if not exists public.reward_settings(
 alter table public.reward_settings enable row level security;
 revoke all on public.reward_settings from public, anon;
 grant select on public.reward_settings to authenticated;
+create policy reward_settings_read on public.reward_settings for select to authenticated using (true);
+drop policy if exists reward_settings_read on public.reward_settings;
+create policy reward_settings_read on public.reward_settings for select to authenticated using (true);
 insert into public.reward_settings(id, amount, max_monthly_recruits, note) values
   (1, 0, 0, 'المبلغ يحدده المالك من جوه النظام. لا تظهر أرقام دخل على أي صفحة عامة.')
 on conflict (id) do nothing;
@@ -24,6 +27,7 @@ create table if not exists public.recruit_rewards(
   id uuid primary key default gen_random_uuid(),
   sponsor_id uuid not null references public.profiles(id) on delete cascade,
   recruit_id uuid not null references public.profiles(id) on delete cascade,
+  recruit_name text,
   status text not null default 'pending' check (status in ('pending','earned','paid','cancelled')),
   amount int not null default 0,
   earned_at timestamptz,
@@ -135,7 +139,48 @@ begin
     where rr.status = 'paid' and rr.sponsor_id = coalesce(p_sponsor, me)
       and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
 
-  select coalesce(sum(rr.amount),0) into ea from public.recruit_rewards rr
+  -- Enrich rows with the recruit's display name at read time (name is read live from profiles).
+create or replace function public.recruit_rewards_named(p_sponsor uuid default null)
+returns table (id uuid, sponsor_id uuid, recruit_id uuid, status text, amount int, earned_at timestamptz, paid_at timestamptz, note text, created_at timestamptz, recruit_name text)
+language plpgsql stable security definer set search_path=public as $fn$
+declare me uuid;
+begin
+  select auth.uid() into me;
+  if public.is_boss() then
+    return query
+      select rr.id, rr.sponsor_id, rr.recruit_id, rr.status, rr.amount, rr.earned_at, rr.paid_at, rr.note, rr.created_at, coalesce(p.full_name,'-') as recruit_name
+      from public.recruit_rewards rr left join public.profiles p on p.id = rr.recruit_id
+      where p_sponsor is null or rr.sponsor_id = p_sponsor
+      order by rr.created_at desc limit 500;
+  end if;
+  return query
+    select rr.id, rr.sponsor_id, rr.recruit_id, rr.status, rr.amount, rr.earned_at, rr.paid_at, rr.note, rr.created_at, coalesce(p.full_name,'-') as recruit_name
+    from public.recruit_rewards rr left join public.profiles p on p.id = rr.recruit_id
+    where rr.sponsor_id = coalesce(p_sponsor, me)
+    order by rr.created_at desc limit 500;
+end $fn$;
+revoke execute on function public.recruit_rewards_named(uuid) from public, anon;
+grant execute on function public.recruit_rewards_named(uuid) to authenticated;
+
+-- original list function stays for API compat (no name column)
+create or replace function public.recruit_rewards_for_sponsor(p_sponsor uuid default null) returns setof public.recruit_rewards
+language plpgsql stable security definer set search_path=public as $fn$
+declare me uuid;
+begin
+  select auth.uid() into me;
+  if public.is_boss() then
+    return query select * from public.recruit_rewards
+      where p_sponsor is null or sponsor_id = p_sponsor
+      order by created_at desc limit 500;
+  end if;
+  return query select * from public.recruit_rewards
+    where sponsor_id = coalesce(p_sponsor, me)
+    order by created_at desc limit 500;
+end $fn$;
+revoke execute on function public.recruit_rewards_for_sponsor(uuid) from public, anon;
+grant execute on function public.recruit_rewards_for_sponsor(uuid) to authenticated;
+
+select coalesce(sum(rr.amount),0) into ea from public.recruit_rewards rr
     where rr.status = 'earned' and rr.sponsor_id = coalesce(p_sponsor, me)
       and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
   select coalesce(sum(rr.amount),0) into paamt from public.recruit_rewards rr
@@ -144,6 +189,7 @@ begin
 
   return jsonb_build_object(
     'total', t, 'pending', p, 'earned', e, 'paid', pa,
+    'first_hires', (e + pa),
     'pending_amount', ea, 'paid_amount', paamt
   );
 end $fn$;
