@@ -51,7 +51,7 @@ function fromCSV(t){
     rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
     if(/^active$/i.test(o.status||"")&&o.t&&o.c){var w=(o.w||"").toUpperCase();o.w=w==="HYBRID"?"Hybrid":(w==="WFH"?"WFH":"WFS");out.push(o)}}
   return out}
-function jobId(o){var x=5381,i,k=(o.c+"|"+o.t+"|"(o.loc||"")).toLowerCase();for(i=0;i<k.length;i++)x=((x<<5)+x+k.charCodeAt(i))>>>0;return x.toString(36)}
+function jobId(o){var x=5381,i,k=(o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase();for(i=0;i<k.length;i++)x=((x<<5)+x+k.charCodeAt(i))>>>0;return x.toString(36)}
 function wrapTxt(c,t,x,y,w,lh,max){var words=String(t).split(/\s+/),line="",n=0;for(var i=0;i<words.length;i++){var tt=line?line+" "+words[i]:words[i];if(c.measureText(tt).width>w&&line){if(++n>=max){c.fillText(line.replace(/[;,.]?$/,"")+"…",x,y);return y+lh}c.fillText(line,x,y);y+=lh;line=words[i]}else line=tt}if(line){c.fillText(line,x,y);y+=lh}return y}
 function refCode(){return $("rf").value.trim()}
 function link(o){return SITE+"offers?job="+jobId(o)+"&src=fb"+(refCode()?"&ref="+encodeURIComponent(refCode()):"")}
