@@ -42,6 +42,7 @@ function appView(){
 (RANK[me.role]<=1?'<button class="tab'+(S.tab==="cp"?" on":"")+'" data-tab="cp">&#128279; '+(lang==="ar"?"بوابة العميل":"Client Portal")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
 '<button class="tab'+(S.tab==="lb"?" on":"")+'" data-tab="lb">&#127942; '+(lang==="ar"?"الترتيب":"Leaderboard")+'</button>'+
+'<button class="tab'+(S.tab==="rr"?" on":"")+'" data-tab="rr">&#129309; '+(lang==="ar"?"أحضر عشرة":"Bring 10")+'</button>'+
   '<a class="tab" href="achievements.html" style="text-decoration:none;color:inherit">&#127941; '+(lang==="ar"?"الإنجازات":"Achievements")+'</a>'+
 '<button class="tab'+(S.tab==="jl"?" on":"")+'" data-tab="jl">&#128279; '+(lang==="ar"?"لينكات الوظايف":"Job links")+'</button>'+
   '<button class="tab'+(S.tab==="me"?" on":"")+'" data-tab="me">&#128100; '+(lang==="ar"?"بروفايلي":"Profile")+'</button>'+
@@ -57,6 +58,7 @@ function renderList(){
   if(S.tab==="home"){homeRender();return}
   if(S.tab==="amb"){ambRender();return}
   if(S.tab==="iq"){iqRender();if(!IQ.rows&&!IQ.busy)iqLoad();return}
+  if(S.tab==="rr"){rrRender();return}
   if(S.tab==="pri"){tpRender();if(!TP.rows&&!TP.busy)tpLoad();return}
   if(S.tab==="cl"){clRender();if((!CL.rows||CL.err)&&!CL.busy)clLoad();return}
 if(S.tab==="cp"){cpRender();if((!S.cp.rows||S.cp.err)&&!S.cp.busy)cpLoad();return}
@@ -151,6 +153,57 @@ function cnHTML(a){
 function openCand(id){S.candScroll=window.scrollY;S.cand=id;loadNotes(id);try{history.pushState({c:id},"","#cand="+id)}catch(x){}render();window.scrollTo(0,0)}
 function cpReasonLabel(c){var ar=lang==="ar",m={language:ar?"اللغة":"Language level",experience:ar?"الخبرة":"Experience",location:ar?"المكان":"Location",dates:ar?"المواعيد":"Dates",not_suitable:ar?"مش مناسب":"Not suitable",other:ar?"غيره":"Other"};return m[c]||c}
 async function cpLoad(){if(S.cp.busy)return;S.cp.busy=true;try{var r=await sb.rpc("portal_decisions");S.cp.rows=(r.data&&r.data.length)?r.data:[];S.cp.err=r.error?r.error.message:""}catch(e){S.cp.rows=[]}S.cp.busy=false;if(S.tab==="cp")cpRender()}
+/* ===== Bring 10: recruiter referral rewards panel ===== */
+function rrBase(){return base()+"join?rr="+esc(S.me.ref_code||"");}
+function rrOpen(){window.open(rrBase(),"_blank","noopener")}
+function rrCopy(){copy(rrBase());toast(ar?"اتنسخ لينك التجنيد":"Recruit link copied")}
+function rrWa(){
+  var ar=lang==="ar";
+  var txt=ar?"انضموا لفريق ريكروترز ايجينسي Apex واستخدموا لينكك الخاص:\n"+rrBase()+"\nمكافأة على كل تعيين مؤكد بعد فترة الضمان.":"Join Apex recruiter team using your personal link:\n"+rrBase()+"\nReward for every confirmed hire after the guarantee period.";
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener")}
+async function rrData(){
+  var r=await Promise.all([
+    sb.rpc("recruit_stats",{p_sponsor:S.me.id}),
+    sb.rpc("recruit_rewards_for_sponsor",{p_sponsor:S.me.id}),
+    sb.from("reward_settings").select("amount,max_monthly_recruits,note").eq("id",1).maybeSingle()]);
+  return {stats:r[0].data||{},rewards:r[1].data||[],settings:(r[2].data||{amount:0,max_monthly_recruits:0,note:""})};
+}
+async function rrRender(){
+  var el=$("list");if(!el)return;var ar=lang==="ar";
+  var d=await rrData();
+  var st=d.stats,rc=d.rewards,se=d.settings,me=S.me;
+  var owner=me.role==="owner"||me.role==="admin";
+  var h='<div class="card"><div class="name">&#129309; '+(ar?"أحضر عشرة — مكافآت التجنيد":"Bring 10 — Recruiter referral rewards")+'</div>';
+  h+='<div class="mute" style="margin-top:6px">'+(ar?"لينك التجنيد الخاص بك (كل من يسجل من خلاله يُحسب لك مجنّد):":"Your recruit link (everyone who signs up through it counts as your recruit):")+'</div>';
+  h+='<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:8px"><div class="link" style="flex:1;min-width:240px">'+esc(rrBase())+'</div>'+
+    '<button class="btn sm pri" data-act="rrcopy">&#128203; '+ar?"نسخ":"Copy"+'</button>'+
+    '<button class="btn sm" data-act="rrwa">&#128172; '+ar?"واتساب":"WhatsApp"+'</button></div>';
+  h+='<div class="kpis" style="margin-top:10px"><div class="kpi"><b>'+(st.total||0)+'</b><span>'+ar?"مجنّدون":"Recruits"+'</span></div><div class="kpi"><b>'+(st.first_hires||0)+'</b><span>'+ar?"أول تعيين":"First hires"+'</span></div><div class="kpi"><b>'+(st.pending||0)+'</b><span>'+ar?"معلقة":"Pending"+'</span></div><div class="kpi"><b>'+(st.earned||0)+'</b><span>'+ar?"مستحقة":"Earned"+'</span></div></div>';
+  h+='<div style="margin-top:10px"><b>'+ar?"المكافآت":"Rewards"+'</b></div>';
+  if(!rc.length)h+='<p class="mute" style="margin-top:6px">'+ar?"مفيش مكافآت لسه.":"No rewards yet."+'</p>';
+  else{
+    h+='<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:start"><th>'+ar?"تاريخ":"Date"+'</th><th>'+ar?"المجنّد":"Recruit"+'</th><th>'+ar?"الحالة":"Status"+'</th><th>'+ar?"المبلغ":"Amount"+'</th></tr></thead><tbody>';
+    rc.forEach(function(r){
+      var stt=ar?(r.status==="earned"?"مستحقة":(r.status==="paid"?"مدفوعة":(r.status==="cancelled"?"ملغاة":"قيد الانتظار"))):r.status;
+      h+='<tr><td style="padding:6px 4px">'+fmt(r.created_at||'')+'</td><td style="padding:6px 4px">'+esc(r.recruit_name||'')+'</td><td style="padding:6px 4px"><span class="pill '+(r.status==="paid"?"ok":(r.status==="earned"?"warn":""))+'">'+stt+'</span></td><td style="padding:6px 4px;text-align:end">'+(r.amount||0)+' EGP</td></tr>';
+    });
+    h+='</tbody></table>';
+  }
+  if(owner){
+    h+='<div style="margin-top:14px"><hr style="border:none;border-top:1px solid var(--line);margin:8px 0"><div class="name">'+ar?"تعديل إعدادات المكافآت (المالك فقط)":"Edit reward settings (owner only)"+'</div>'+
+      '<label class="mute" style="margin-top:6px;display:block">'+ar?"المبلغ للمجنّد الواحد (جنيه مصري)":"Amount per recruit (EGP)"+'</label><input id="rr_amt" type="number" value="'+(se.amount||0)+'" style="width:140px;margin-top:4px">'+
+      '<label class="mute" style="margin-top:10px;display:block">'+ar?"الحد الأقصى للمجنّدين في الشهر (صفر = بدون حد)":"Max recruits per month (0 = unlimited)"+'</label><input id="rr_cap" type="number" value="'+(se.max_monthly_recruits||0)+'" style="width:140px;margin-top:4px">'+
+      '<button class="btn sm pri" data-act="rrsave" style="margin-top:10px">'+ar?"حفظ":"Save"+'</button><p class="hint" style="margin-top:6px">'+ar?"لا تظهر أرقام الدخل على أي صفحة عامة.":"Income figures are never shown on public pages."+'</p></div>';
+  }
+  h+='</div>';el.innerHTML=h;
+  document.querySelectorAll("[data-act=rrcopy]").forEach(function(b){b.addEventListener("click",rrCopy)});
+  document.querySelectorAll("[data-act=rrwa]").forEach(function(b){b.addEventListener("click",rrWa)});
+  var bs=document.querySelectorAll("[data-act=rrsave]");if(bs.length)bs[0].addEventListener("click",async function(){
+    var amt=+($("rr_amt")||{}).value||0,cap=+($("rr_cap")||{}).value||0;
+    var r=await sb.rpc("save_reward_settings",{p_amount:amt,p_max_monthly:cap});
+    if(r.error){toast(r.error.message);return}toast(ar?"اتحفظت الإعدادات":"Settings saved");rrRender();
+  });
+}
 function cpRender(){
   var el=$("list");if(!el)return;var ar=lang==="ar",h="";
   if(S.cp.err)h+='<div class="mute" style="color:#ff8a80;margin-top:6px">'+esc(S.cp.err)+'</div>';
