@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex,nofollow">
+<title>قمع التجنيد - Apex</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<style>
+.funnel{display:grid;gap:10px;margin-top:12px}
+.fstage{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fstage .n{font-family:var(--head);font-weight:800;font-size:26px;text-align:center}
+.fstage .t{font-weight:600;font-size:15px}
+.fstage .s{color:var(--mute);font-size:13px}
+.fconv{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:0 0 0 4px;font-size:12px;color:var(--mute)}
+.fconv i{display:block;height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.fconv i b{display:block;height:100%;background:var(--accent);border-radius:4px}
+.lead-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.lead-card .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.lead-card .nm{font-weight:700;font-size:16px}
+.stage{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--mute)}
+.stage.new{border-color:var(--warn);color:var(--warn)}
+.stage.active{border-color:var(--ok);color:var(--ok)}
+.meta{color:var(--mute);font-size:13px;margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tpl-row{display:grid;gap:6px;margin-top:10px}
+@media(min-width:640px){.tpl-row{grid-template-columns:1fr 1fr}}
+input.tpl-in{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-family:var(--head);font-weight:800;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<main class="wrap wide">
+  <div class="ph anim">
+    <div class="eyebrow" data-ar="التجنيد والقمع" data-en="Recruiting funnel">التجنيد والقمع</div>
+    <h1 data-ar="قمع تجنيد الريكروترز" data-en="Recruiter funnel">قمع تجنيد الريكروترز</h1>
+    <p class="lead" data-ar="ليه مهتمين بوظيفة ريكروتر ووين واقفين في الطريق. للمالك وللتيم ليدرز والسنيورز." data-en="Interested-in-recruiter leads and where they stand. For owner, team leaders and seniors.">ليه مهتمين بوظيفة ريكروتر ووين واقفين في الطريق. للمالك وللتيم ليدرز والسنيورز.</p>
+  </div>
+
+  <section class="card" id="login" hidden>
+    <p data-ar="سجّل دخول بحساب التيم." data-en="Sign in with your team account.">سجّل دخول بحساب التيم.</p>
+    <div class="fld"><label for="em">الإيميل</label><input id="em" type="email" dir="ltr" autocomplete="username"></div>
+    <div class="fld"><label for="pw">الباسورد</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"></div>
+    <div class="err" id="lerr"></div>
+    <button class="btn p" id="lgo" type="button"><span data-ar="دخول" data-en="Sign in">دخول</span></button>
+  </section>
+
+  <div id="msg" class="hint" style="margin-top:20px"></div>
+
+  <div id="dash" hidden>
+    <div class="row" style="margin-top:10px;align-items:center;justify-content:space-between">
+      <span class="hint" id="who"></span>
+      <div class="row"><button class="btn sm" id="rf" type="button">تحديث</button><button class="btn sm" id="lo" type="button">خروج</button></div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card" style="margin-top:16px">
+      <h2 style="font-size:19px;font-weight:800" data-ar="مسار التحويل" data-en="Conversion path">مسار التحويل</h2>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2 style="font-size:19px;font-weight:800" data-ar="واقفين ٣ أيام أو أكتر" data-en="Stuck 3+ days">واقفين ٣ أيام أو أكتر</h2>
+      <div id="stale"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2 style="font-size:19px;font-weight:800" data-ar="كل الطلبات" data-en="All leads">كل الطلبات</h2>
+      <div id="leads"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px" id="linksec">
+      <h2 style="font-size:19px;font-weight:800" data-ar="ربط المهتم بحسابه" data-en="Link lead to account">ربط المهتم بحسابه</h2>
+      <p class="hint" data-ar="المالك: لما المهتم يفتح حسابه من لينك الدفعة، اربط طلبه برقمه عشان المراحل المتقدمة تتحسب لوحدها." data-en="Owner: when a lead signs up via the batch link, link their request by phone so the later stages count automatically.">المالك: لما المهتم يفتح حسابه من لينك الدفعة، اربط طلبه برقمه عشان المراحل المتقدمة تتحسب لوحدها.</p>
+      <div id="unlink" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px" id="tplsec">
+      <h2 style="font-size:19px;font-weight:800" data-ar="تحرير رسائل واتساب الجاهزة" data-en="Edit WhatsApp messages">تحرير رسائل واتساب الجاهزة</h2>
+      <p class="hint" data-ar="المالك فقط. {name} بيتحط اسم المهتم و{when} موعّد التدريب." data-en="Owner only. {name} becomes the lead's name, {when} the training time.">المالك فقط. {name} بيتحط اسم المهتم و{when} موعّد التدريب.</p>
+      <div id="tpls" style="margin-top:10px"></div>
+    </section>
+  </div>
+</main>
+<div id="foot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="tools.js"></script>
+<script>
+(function(){
+  var d=document,A=APEX,$=function(i){return d.getElementById(i)},CF=window.APEX_CONFIG||{},sb=null,DATA=null,ME=null,TPL={};
+  try{if(CF.SUPABASE_URL&&CF.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_ANON_KEY)}catch(e){}
+  var STG={new:["جديد","New"],contacted:["اتواصلنا","Contacted"],trained:["بيدرّب / خلّص","In/finished training"],active:["بشتغل","Active"],dropped:["اتوقف","Dropped"]};
+  var WA_STAGES=Object.keys(STG);
+  function esc(s){return A.esc(s)}
+  function ar(){return A.lang()==="ar"}
+  function n(v){return Number(v||0).toLocaleString(ar()?"ar-EG":"en-US")}
+  function waNum(p){var x=String(p||"").replace(/\D/g,"");return x.charAt(0)==="0"?"2"+x:x}
+  function tpl(stage,lang){return (TPL[stage]&&TPL[stage][lang])||""}
+  function fill(body,lead){return body.replace(/\{name\}/g,lead.full_name||"").replace(/\{when\}/g,"____")}
+
+  function show(which,text){
+    $('login').hidden=which!=="login";$('dash').hidden=which!=="dash";$('msg').textContent=text||"";
+  }
+
+  async function load(){
+    if(!sb){show("none",A.t("الاتصال بالقاعدة غير جاهز.","Database connection not ready."));return}
+    var s=(await sb.auth.getSession()).data.session;
+    if(!s){show("login");return}
+    show("none",A.t("بنحمّل…","Loading…"));
+    var mp=await sb.from("profiles").select("id,full_name,role").eq("id",s.user.id).maybeSingle();
+    ME=mp.data;
+    var jobs=[sb.rpc("recruiting_funnel"),sb.rpc("stale_leads",{p_days:3}),sb.rpc("recruiter_leads_list"),sb.from("message_templates").select("*")];
+    var out=await Promise.all(jobs);
+    var f=out[0];
+    if(f.error){
+      if(/not allowed/i.test(f.error.message||""))show("none",A.t("الصفحة دي للمالك، التيم ليدرز، والسنيورز.","This page is for the owner, team leaders and seniors."));
+      else if(/function .recruiting_funnel|schema cache/i.test(f.error.message||""))show("none",A.t("لازم تشغّل join_2.sql في Supabase الأول.","Run join_2.sql in Supabase first."));
+      else show("none",A.t("مش قادر أحمّل الأرقام: ","Could not load: ")+(f.error.message||""));
+      return;
+    }
+    DATA={funnel:f.data};
+    DATA.stale=out[2].error?[]:(out[1].data||[]);
+    DATA.leads=out[3].error?[]:(out[2].data||[]);
+    TPL={};(out[3].data||[]).forEach(function(t){TPL[t.stage]=TPL[t.stage]||{};TPL[t.stage][t.lang]=t});
+    var RL={owner:A.t("المالك","Owner"),admin:A.t("أدمن","Admin"),unit_manager:A.t("يونت مانجر","Unit manager"),team_leader:A.t("تيم ليدر","Team leader"),senior_recruiter:A.t("سنيور","Senior")};
+    $('who').textContent=ME?(ME.full_name+" · "+(RL[ME.role]||ME.role)):"";
+    $('tplsec').style.display=(ME&&ME.role==="owner")?"":"none";
+    $('linksec').style.display=(ME&&(ME.role==="owner"||ME.role==="admin"))?"":"none";
+    show("dash");render();
+  }
+
+  function render(){
+    if(!DATA)return;
+    var F=DATA.funnel||{},L=ar()?0:1;
+    var names=[A.t("قدّم","Submitted"),A.t("اتواصلنا معاه","We contacted"),A.t("حضر / بدأ التدريب","Started training"),A.t("خلّص وفعّل","Trained & active"),A.t("أول تقديم من لينكه","First application via his link"),A.t("وصل إنترفيو","Reached interview"),A.t("أول تعيين مؤكد","First confirmed hire")];
+    var vals=[F.s1||0,F.s2||0,F.s3||0,F.s4||0,F.s5||0,F.s6||0,F.s7||0];
+    $('kpis').innerHTML=[[vals[0],A.t("إجمالي المهتمين","Total interested")],[vals[3],A.t("بيشتغلوا دلوقتي","Active now")],[vals[4],A.t("جالبوا تقديمات","Bringing applications")],[vals[6],A.t("أول تعيين مؤكد","First confirmed hires")]]
+      .map(function(k){return '<div class="kpi"><b>'+n(k[0])+'</b><span>'+k[1]+'</span></div>'}).join('');
+    var h="";
+    for(var i=0;i<vals.length;i++){
+      h+='<div class="fstage"><div class="n">'+n(vals[i])+'</div><div><div class="t">'+names[i]+'</div></div><div class="s">'+(i?Math.round(vals[i]/Math.max(vals[i-1],1)*100)+"%":"")+'</div></div>';
+      if(i<vals.length-1){var cv=Math.round(vals[i+1]/Math.max(vals[i],1)*100);h+='<div class="fconv"><span>'+A.t("التحويل للمرحلة الجاية: ","Next stage: ")+'<b style="color:var(--ink)">'+cv+'%</b><i><b style="width:'+cv+'%"></b></i></span><div></div></div>'}
+    }
+    $('funnel').innerHTML=h;
+    renderStale();renderLeads();renderUnlink();renderTpls();
+  }
+
+  function leadCard(l,isStale){
+    var L=ar()?0:1,days=Math.max(0,Math.floor((Date.now()-new Date(l.stage_changed_at))/864e5));
+    var stuck=isStale?A.t("واقف من ","Stuck ")+days+" "+A.t("أيام","days"):'';
+    var h='<div class="lead-card" id="lc_'+l.id+'"><div class="top"><span class="nm">'+esc(l.full_name)+'</span>'+
+      '<span class="stage '+(l.stage==="active"?"active":(l.stage==="new"?"new":""))+'" style="margin-inline-start:6px">'+(STG[l.stage]||[l.stage,l.stage])[L]+'</span></div>'+
+      '<div class="meta">'+esc(l.phone||"")+(l.governorate?' · '+esc(l.governorate):"")+(l.source?' · '+esc(l.source):"")+(l.ref_code?' · rr:'+esc(l.ref_code):"")+' · '+stuck+'</div>';
+    if(l.notes)h+='<div class="hint">'+esc(l.notes)+'</div>';
+    h+='<div class="acts">'+
+      (tpl(l.stage,ar()?"ar":"en")?'<button class="btn sm" data-wa="'+l.id+'">&#128172; '+A.t("واتساب: "+STG[l.stage][L],"WhatsApp: "+STG[l.stage][1])+'</button>':"")+
+      '<select class="stage-sel" data-stage="'+l.id+'" style="background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px">';
+    Object.keys(STG).forEach(function(k){h+='<option value="'+k+'"'+(l.stage===k?' selected':'')+'>'+STG[k][L]+'</option>'});
+    h+='</select></div></div>';
+    return h;
+  }
+
+  function renderStale(){
+    var L=ar()?0:1;
+    var rows=DATA.stale;
+    $('stale').innerHTML=rows.length?rows.map(function(l){return leadCard(l,true)}).join(""):'<p class="hint">'+A.t("مفيش حد واقف من ٣ أيام. 👌","Nobody is stuck 3+ days. 👌")+'</p>';
+  }
+
+  function renderLeads(){
+    var byStage={};
+    DATA.leads.forEach(function(l){(byStage[l.stage]=byStage[l.stage]||[]).push(l)});
+    var h="",any=false;
+    Object.keys(STG).forEach(function(k){
+      var arr=byStage[k]||[];if(!arr.length)return;any=true;
+      h+='<div class="hint" style="margin-top:10px;font-weight:700">'+STG[k][ar()?0:1]+' ('+arr.length+')</div>'+arr.map(function(l){return leadCard(l,false)}).join("");
+    });
+    $('leads').innerHTML=any?h:'<p class="hint">'+A.t("مفيش طلبات لسه.","No leads yet.")+'</p>';
+  }
+
+  function renderUnlink(){
+    var orphans=DATA.leads.filter(function(l){return l.stage==="active"&&l.profile_id==null});
+    if(!orphans.length){$('unlink').innerHTML='<p class="hint">'+A.t("كل المهتمين الشغالين مربوطين بحساباتهم.","All active leads are linked to their accounts.")+'</p>';return}
+    $('unlink').innerHTML=orphans.map(function(l){
+      return '<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>'+esc(l.full_name)+' <span class="hint">('+esc(l.phone)+')</span></b>'+
+        '<button class="btn sm" data-link="'+l.id+'">'+A.t("ربط برقمه","Link by phone")+'</button></div>';
+    }).join("");
+  }
+
+  function renderTpls(){
+    if(!(ME&&ME.role==="owner"))return;
+    var L=["ar","en"];
+    $('tpls').innerHTML=WA_STAGES.map(function(st){
+      var h='<div style="margin-bottom:14px"><b>'+STG[st][ar()?0:1]+'</b><div class="tpl-row">';
+      L.forEach(function(lg){
+        var t=tpl(st,lg)||"";
+        h+='<label class="hint" style="font-weight:600">'+(lg==="ar"?"عربي":"English")+'</label>'+
+           '<textarea class="tpl-in" data-tpl="'+st+'|'+lg+'" rows="3">'+esc(t)+'</textarea>';
+      });
+      h+='<div class="acts"><button class="btn sm" data-savetpl="'+st+'">'+A.t("حفظ الرسائل","Save messages")+'</button></div></div></div>';
+      return h;
+    }).join("");
+  }
+
+  d.addEventListener("click",async function(e){
+    var b=e.target.closest("button");if(!b||!b.dataset)return;var dd=b.dataset;
+    if(dd.wa){
+      var lead=DATA.leads.find(function(x){return x.id===dd.wa});if(!lead)return;
+      var lg=ar()?"ar":"en",body=fill(tpl(lead.stage,lg),lead);
+      if(!body)return;
+      window.open("https://wa.me/"+waNum(lead.phone)+"?text="+encodeURIComponent(body),"_blank","noopener");
+    }
+    if(dd.link){
+      var r3=await sb.rpc("lead_link_profile",{p_id:dd.link,p_profile:null,p_match_by_phone:true});
+      if(r3.error){alert(r3.error.message);return}
+      load();
+    }
+    if(dd.savetpl){
+      var st=dd.savetpl;
+      var jobs=[];
+      ["ar","en"].forEach(function(lg){
+        var ta=d.querySelector('textarea[data-tpl="'+st+'|'+lg+'"]');
+        if(!ta)return;
+        jobs.push(sb.rpc("save_message_template",{p_stage:st,p_lang:lg,p_body:ta.value}).then(function(res){if(res.error)throw new Error(res.error.message)}));
+      });
+      try{await Promise.all(jobs);alert(ar()?"اتحفظت الرسائل ✅":"Messages saved ✅")}
+      catch(err){alert(err.message)}
+      load();
+    }
+  });
+
+  // stage select change → save
+  d.addEventListener("change",function(e){
+    var s=e.target;if(s.tagName!=="SELECT"||!s.dataset.stage)return;
+    var val=s.value,id=s.dataset.stage;
+    sb.rpc("lead_set_stage",{p_id:id,p_stage:val}).then(function(r){
+      if(r.error){alert(r.error.message);return}
+      DATA.leads.forEach(function(l){if(l.id===id)l.stage=val});renderStale();renderLeads();
+    });
+  });
+
+  $('lgo').addEventListener("click",async function(){
+    $('lerr').textContent="";if(!sb)return;
+    var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+    if(r.error){$('lerr').textContent=A.t("الإيميل أو الباسورد غلط.","Wrong email or password.");return}
+    $('pw').value="";load()});
+  $('pw').addEventListener("keydown",function(e){if(e.key==="Enter")$('lgo').click()});
+  $('rf').addEventListener("click",load);
+  $('lo').addEventListener("click",async function(){if(sb)await sb.auth.signOut();DATA=null;show("login")});
+
+  A.start({});A.onLang(function(){d.title=ar()?"قمع التجنيد - Apex":"Recruiter funnel - Apex";if(DATA)render()});load();
+})();
+</script>
+</body>
+</html>

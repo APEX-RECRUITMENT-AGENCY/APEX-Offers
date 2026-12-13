@@ -1,823 +1,311 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>انضم لفريق Apex</title>
+<title>اشتغل معانا ريكروتر - Apex</title>
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
-/* ============ DESIGN SYSTEM ============ */
-/* Modern Dark Mode Onboarding - SaaS Gamified Style */
 :root{
-  /* Deep dark palette with radial glow accent */
   --bg:#0B0B0F; --bg-radial: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,81,47,0.15), transparent 50%);
   --card:#141418; --card-elevated:#1a1a20;
   --ink:#FFFFFF; --ink-secondary:#A1A1AA;
   --mute:#6B6B80; --mute-soft:rgba(107,107,128,0.4);
   --line:#2A2A3A; --line-subtle:rgba(42,42,58,0.5);
-  /* Primary accent: orange-red gradient */
   --acc-primary:#FF512F; --acc-secondary:#F09819;
   --acc-gradient:linear-gradient(135deg,var(--acc-primary) 0%,var(--acc-secondary) 100%);
   --acc-soft:rgba(255,81,47,0.15);
-
-  /* Shadows */
-  --shadow-sm:0 1px 2px 0 rgba(0,0,0,0.3);
   --shadow-md:0 4px 12px -2px rgba(0,0,0,0.4),0 2px 4px -2px rgba(0,0,0,0.2);
-  --shadow-lg:0 20px 40px -10px rgba(0,0,0,0.5);
-
-  /* Border radius */
   --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:500px;
-
-  /* Transition */
   --transition-fast:all 0.2s ease;
-  --transition-slow:all 0.4s cubic-bezier(0.4,0,0.2,1);
+  --ok:#4fd08f; --bad:#ff6b6b;
 }
-
-/* Dark mode overlay - keeps light mode working */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0B0B0F; --bg-radial: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,81,47,0.15), transparent 50%);
-  --card:#141418; --card-elevated:#1a1a20;
-  --ink:#FFFFFF; --ink-secondary:#A1A1AA;
-  --mute:#6B6B80; --mute-soft:rgba(107,107,128,0.4);
+  --bg:#0B0B0F; --card:#141418; --card-elevated:#1a1a20;
+  --ink:#FFFFFF; --ink-secondary:#A1A1AA; --mute:#6B6B80;
   --line:#2A2A3A; --line-subtle:rgba(42,42,58,0.5);
-  --acc-primary:#FF512F; --acc-secondary:#F09819;
-  --acc-gradient:linear-gradient(135deg,var(--acc-primary) 0%,var(--acc-secondary) 100%);
-  --acc-soft:rgba(255,81,47,0.15);
 }}
-
-:root[data-theme="light"]{
-  --bg:#F8F9FA; --bg-radial: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(255,81,47,0.08), transparent 50%);
-  --card:#FFFFFF; --card-elevated:#F5F5F7;
-  --ink:#111111; --ink-secondary:#656577;
-  --mute:#8888A0; --mute-soft:rgba(136,136,160,0.3);
+:root[data-theme="light"],.light{
+  --bg:#F8F9FA; --card:#FFFFFF; --card-elevated:#F5F5F7;
+  --ink:#111111; --ink-secondary:#656577; --mute:#8888A0;
   --line:#E0E0E0; --line-subtle:rgba(224,224,230,0.5);
-  --acc-primary:#FF512F; --acc-secondary:#F09819;
-  --acc-gradient:linear-gradient(135deg,var(--acc-primary) 0%,var(--acc-secondary) 100%);
-  --acc-soft:rgba(255,81,47,0.15);
 }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Cairo','IBM Plex Sans Arabic',system-ui,sans-serif;
+  background:var(--bg);background-image:var(--bg-radial);color:var(--ink);line-height:1.6}
+.w{max-width:900px;margin:0 auto;padding:0 18px}
 
-/* ============ BASE STYLES ============ */
-*{
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
-}
+/* hero */
+.hero{padding:90px 0 44px;position:relative}
+.hero .badge{display:inline-flex;align-items:center;gap:6px;background:var(--acc-soft);color:var(--acc-primary);
+  padding:4px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;margin-bottom:20px}
+.hero h1{font-size:clamp(30px,6vw,44px);font-weight:800;line-height:1.25;margin:0 0 14px;letter-spacing:-0.02em}
+.hero h1 .brand-accent{color:var(--acc-primary)}
+.hero p{font-size:17px;color:var(--ink-secondary);max-width:560px;margin:0 0 24px;line-height:1.8}
 
-body{
-  margin:0;
-  font-family:'Cairo', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-  background:var(--bg);
-  background:var(--bg), var(--bg-radial);
-  color:var(--ink);
-  line-height:1.6;
-}
+/* sticky CTA (mobile) */
+.sticky-cta{display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--card);
+  border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.sticky-cta .action-btn{margin-top:0}
+@media (max-width:560px){.sticky-cta{display:block}.w{padding-bottom:80px}}
 
-/* Enable smooth scrolling but respect reduced motion */
-@media (prefers-reduced-motion:reduce){
-  *, *::before, *::after{
-    transition:none!important;
-    animation:none!important;
-    scroll-behavior:auto!important;
-  }
-}
+/* sections */
+.section{margin:0 0 52px}
+.section:last-of-type{margin-bottom:0}
+.section .section-title{display:flex;align-items:center;gap:8px;margin:0 0 22px}
+.badge-small{flex-shrink:0;background:var(--acc-soft);color:var(--acc-primary);padding:4px 8px;border-radius:var(--radius-sm);
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.3em}
+.section h2{font-size:22px;font-weight:700;margin:0}
 
-/* ============ LAYOUT ============ */
-html{scroll-behavior:smooth;}
+/* steps */
+.steps-list{counter-reset:step;margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.steps-list li{counter-increment:step;padding:16px 14px 16px 56px;position:relative;
+  background:var(--card-elevated);border:1px solid var(--line-subtle);border-radius:var(--radius-md)}
+.steps-list li::before{content:counter(step);position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:50%;background:var(--acc-gradient);color:#fff;font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.steps-list li h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.steps-list li p{color:var(--ink-secondary);font-size:14px;margin:0}
 
-.w{max-width:960px;margin:0 auto;padding:24px 24px 40px;}
-
-/* Page transitions */
-.page-enter{opacity:0;transform:translateY(20px);}
-.page-enter-active{opacity:1;transform:translateY(0);transition:opacity 400ms ease,transform 400ms ease;}
-.page-exit{opacity:1;transform:translateY(0);}
--page-exit-active{opacity:0;transform:translateY(-20px);transition:opacity 300ms ease,transform 300ms ease;}
-
-/* ============ TOP CTA BUTTON ============ */
-.top-cta{
-  position:fixed;
-  top:24px;
-  right:24px;
-  z-index:100;
-}
-
-.cta-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  background:var(--acc-gradient);
-  padding:10px 20px;
-  border-radius:var(--radius-pill);
-  font-family:'Cairo', sans-serif;
-  font-weight:600;
-  font-size:13px;
-  color:#FFFFFF;
-  text-decoration:none;
-  box-shadow:0 4px 14px rgba(255,81,47,0.35);
-  transition:var(--transition-fast);
-  transform:translateY(0);
-}
-
-.cta-pill:hover{
-  transform:translateY(-2px);
-  box-shadow:0 8px 24px rgba(255,81,47,0.45);
-}
-
-.cta-pill:focus-visible{
-  outline:2px solid var(--ink);
-  outline-offset:4px;
-}
-
-/* ============ HERO SECTION ============ */
-.hero{
-  padding:120px 0 60px;
-  position:relative;
-  min-height:600px;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:center;
-}
-
-.hero::before{
-  content:"";
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%, -50%);
-  width:400px;
-  height:400px;
-  background:radial-gradient(circle, rgba(255,81,47,0.12) 0%, transparent 70%);
-  pointer-events:none;
-  z-index:0;
-}
-
-.hero .badge{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:var(--acc-soft);
-  color:var(--acc-primary);
-  padding:4px 12px;
-  border-radius:var(--radius-sm);
-  font-size:11px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:0.5px;
-  margin-bottom:24px;
-  animation:float 3s ease-in-out infinite;
-}
-
-@keyframes float{
-  0%,100%{transform:translateY(0);}
-  50%{transform:translateY(-6px);}
-}
-
-.hero .icon-glow{
-  width:120px;
-  height:120px;
-  background:var(--acc-gradient);
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  margin:0 0 32px;
-  padding:12px;
-  box-shadow:0 0 30px rgba(255,81,47,0.4);
-  animation:float 3s ease-in-out infinite;
-  border:3px solid var(--card);
-}
-
-.hero .icon-glow svg{
-  width:48px;
-  height:48px;
-  filter:drop-shadow(0 0 20px rgba(255,81,47,0.5));
-}
-
-.hero h1{
-  font-size:clamp(32px,6vw,48px);
-  font-weight:700;
-  line-height:1.2;
-  margin:0 0 16px;
-  letter-spacing:-0.02em;
-}
-
-.hero h1 .brand-accent{
-  color:var(--acc-primary);
-  background:var(--acc-gradient);
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-  background-clip:text;
-}
-
-.hero p{
-  font-size:18px;
-  color:var(--ink-secondary);
-  max-width:560px;
-  margin:16px 0 0;
-  line-height:1.7;
-}
-
-/* ============ SECTIONS ============ */
-.section{
-  margin:0 0 60px;
-  padding:0 0 40px;
-  border-bottom:1px solid var(--line-subtle);
-}
-
-.section:last-child{margin:0 0 0; padding:0 0 0; border:none;}
-
-.section .section-title{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin:0 0 32px;
-}
-
-.section .badge-small{
-  flex-shrink:0;
-  background:var(--acc-soft);
-  color:var(--acc-primary);
-  padding:4px 8px;
-  border-radius:var(--radius-sm);
-  font-size:10px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:0.3em;
-}
-
-.section h2{
-  font-size:22px;
-  font-weight:600;
-  color:var(--ink);
-  margin:0;
-  margin-bottom:8px;
-}
-
-.section p{
-  color:var(--ink-secondary);
-  font-size:15px;
-  line-height:1.7;
-  margin:0;
-}
-
-/* ============ GRID CARDS ============ */
-.cards-grid{
-  display:grid;
-  gap:16px;
-}
-
+/* cards */
+.cards-grid{display:grid;gap:12px}
 @media(min-width:560px){.cards-grid{grid-template-columns:1fr 1fr}}
-@media(min-width:820px){.cards-grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line-subtle);border-radius:var(--radius-md);padding:20px}
+.card h3{font-size:15px;font-weight:600;margin:0 0 6px}
+.card p{color:var(--ink-secondary);font-size:14px;line-height:1.6;margin:0}
 
-.card{
-  background:var(--card);
-  border:1px solid var(--line-subtle);
-  border-radius:var(--radius-md);
-  padding:24px;
-  position:relative;
-  overflow:hidden;
-  transition:var(--transition-fast);
-}
+/* FAQ */
+details{background:var(--card-elevated);border:1px solid var(--line-subtle);border-radius:var(--radius-md);
+  padding:14px 16px;margin-bottom:8px}
+summary{font-weight:600;font-size:15px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{color:var(--ink-secondary);font-size:14px;margin:10px 0 0;line-height:1.7}
 
-.card::before{
-  content:"";
-  position:absolute;
-  top:0;
-  left:0;
-  width:3px;
-  height:100%;
-  background:var(--acc-gradient);
-  opacity:0;
-  transition:var(--transition-fast);
-}
+/* form */
+.form-card{background:var(--card);border:1px solid var(--line-subtle);border-radius:var(--radius-lg);padding:22px 20px}
+.form-label{display:block;font-size:14px;font-weight:500;color:var(--ink-secondary);margin:0 0 6px}
+.form-input,.form-select{width:100%;background:var(--card-elevated);border:1px solid var(--line-subtle);
+  border-radius:var(--radius-md);padding:12px 14px;font-family:inherit;font-size:15px;color:var(--ink);transition:var(--transition-fast)}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--acc-primary);box-shadow:0 0 0 3px var(--acc-soft)}
+.form-input::placeholder{color:var(--mute-soft)}
+.form-row{display:grid;gap:12px;margin-bottom:12px}
+@media(min-width:560px){.form-row{grid-template-columns:1fr 1fr}}
+.hp-field{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0}
+.consent input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc-primary);flex-shrink:0}
+.consent label{font-size:13px;color:var(--ink-secondary);line-height:1.6}
 
-.card:hover{
-  border-color:rgba(255,81,47,0.3);
-  transform:translateY(-4px);
-  box-shadow:var(--shadow-md);
-}
+/* button */
+.action-btn{width:100%;background:var(--acc-gradient);border:0;border-radius:var(--radius-md);padding:15px 24px;
+  font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;color:#fff;cursor:pointer;transition:var(--transition-fast)}
+.action-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,81,47,0.4)}
+.action-btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.form-msg{font-size:14px;margin:10px 0 0;min-height:20px}
+.form-msg.ok{color:var(--ok)}
+.form-msg.bad{color:var(--bad)}
+.rr-note{font-size:13px;color:var(--acc-primary);background:var(--acc-soft);border-radius:var(--radius-sm);
+  padding:8px 12px;margin:0 0 14px;display:none}
 
-.card:hover::before{opacity:0.6;}
-
-.card h3{
-  font-size:16px;
-  font-weight:600;
-  color:var(--ink);
-  margin:0 0 8px;
-}
-
-.card p{
-  color:var(--ink-secondary);
-  font-size:14px;
-  line-height:1.6;
-  margin:0;
-}
-
-/* ============ NUMBERED STEPS ============ */
-.steps-list{
-  counter-reset:step;
-  margin:0 -8px;
-  padding:0;
-  list-style:none;
-}
-
-.steps-list li{
-  padding:16px 8px 16px 48px;
-  position:relative;
-  margin-bottom:8px;
-  background:var(--card-elevated);
-  border:1px solid var(--line-subtle);
-  border-radius:var(--radius-md);
-  transition:var(--transition-fast);
-}
-
-.steps-list li::before{
-  counter-increment:step;
-  content:counter(step);
-  position:absolute;
-  left:16px;
-  top:50%;
-  transform:translateY(-50%);
-  width:32px;
-  height:32px;
-  border-radius:50%;
-  background:var(--acc-gradient);
-  color:#FFFFFF;
-  font-size:14px;
-  font-weight:700;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  line-height:1;
-}
-
-.steps-list li:hover{
-  border-color:rgba(255,81,47,0.4);
-  transform:translateX(8px);
-}
-
-.steps-list li h3{
-  font-size:15px;
-  font-weight:600;
-  color:var(--ink);
-  margin:0 0 4px;
-}
-
-.steps-list li p{
-  color:var(--ink-secondary);
-  font-size:13px;
-  margin:0;
-}
-
-/* ============ FEATURES GRID ============ */
-.features-row{
-  display:grid;
-  gap:12px;
-}
-
-@media(min-width:560px){.features-row{grid-template-columns:1fr 1fr}}
-@media(min-width:820px){.features-row{grid-template-columns:1fr 1fr 1fr}}
-
-.feature-item{
-  background:var(--card-elevated);
-  border:1px solid var(--line-subtle);
-  border-radius:var(--radius-md);
-  padding:20px;
-  display:flex;
-  align-items:flex-start;
-  gap:16px;
-  transition:var(--transition-fast);
-}
-
-.feature-item:hover{
-  border-color:rgba(255,81,47,0.3);
-  transform:translateY(-2px);
-}
-
-.feature-item .icon-circle{
-  width:40px;
-  height:40px;
-  background:var(--acc-soft);
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-  margin-top:4px;
-}
-
-.feature-item .icon-circle svg{
-  width:20px;
-  height:20px;
-  color:var(--acc-primary);
-}
-
-.feature-item .detail{
-  flex:1;
-}
-
-.feature-item .detail h4{
-  font-size:15px;
-  font-weight:600;
-  color:var(--ink);
-  margin:0 0 4px;
-}
-
-.feature-item .detail p{
-  color:var(--ink-secondary);
-  font-size:13px;
-  line-height:1.5;
-  margin:0;
-}
-
-/* ============ WATERMARK / BRAND ============ */
-.watermark{
-  position:fixed;
-  top:-100px;
-  right:-100px;
-  font-family:'Cairo', sans-serif;
-  font-size:200px;
-  font-weight:800;
-  color:rgba(255,81,47,0.08);
-  pointer-events:none;
-  z-index:-1;
-  line-height:1;
-}
-
-/* ============ FORM ELEMENTS ============ */
-.form-group{
-  margin:0 0 20px;
-}
-
-.form-label{
-  display:block;
-  font-size:14px;
-  font-weight:500;
-  color:var(--ink-secondary);
-  margin:0 0 8px;
-}
-
-.form-input,
-.form-select,
-.form-textarea{
-  width:100%;
-  background:var(--card);
-  border:1px solid var(--line-subtle);
-  border-radius:var(--radius-md);
-  padding:12px 16px;
-  font-family:'Cairo', sans-serif;
-  font-size:14px;
-  color:var(--ink);
-  transition:var(--transition-fast);
-  resize:vertical;
-}
-
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus{
-  outline:none;
-  border-color:var(--acc-primary);
-  box-shadow:0 0 0 3px var(--acc-soft);
-}
-
-.form-textarea{min-height:120px;}
-
-.form-input::placeholder{
-  color:var(--mute-soft);
-}
-
-/* ============ ACTION BUTTON ============ */
-.action-btn{
-  width:100%;
-  background:var(--acc-gradient);
-  border:0;
-  border-radius:var(--radius-md);
-  padding:14px 24px;
-  font-family:'Cairo', sans-serif;
-  font-size:15px;
-  font-weight:600;
-  color:#FFFFFF;
-  cursor:pointer;
-  transition:var(--transition-fast);
-  margin-top:20px;
-  position:relative;
-  overflow:hidden;
-}
-
-.action-btn::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
-  opacity:0;
-  transition:opacity 0.3s ease;
-}
-
-.action-btn:hover::before{opacity:0.4;}
-
-.action-btn:hover{
-  transform:translateY(-2px);
-  box-shadow:0 8px 20px rgba(255,81,47,0.4);
-}
-
-.action-btn:focus-visible{
-  outline:2px solid var(--ink);
-  outline-offset:4px;
-}
-
-/* ============ ROLE CARDS ============ */
-.role-card{
-  background:var(--card);
-  border:1px solid var(--line-subtle);
-  border-radius:var(--radius-md);
-  padding:24px;
-  cursor:pointer;
-  transition:var(--transition-fast);
-  position:relative;
-  overflow:hidden;
-}
-
-.role-card::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--acc-gradient);
-  opacity:0;
-  transition:var(--transition-fast);
-}
-
-.role-card:hover{
-  border-color:rgba(255,81,47,0.3);
-  transform:translateY(-4px);
-  box-shadow:var(--shadow-md);
-}
-
-.role-card:hover::before{opacity:0.2;}
-
-.role-card .role-name{
-  font-size:18px;
-  font-weight:600;
-  color:var(--ink);
-  margin:0 0 4px;
-}
-
-.role-card .role-desc{
-  color:var(--ink-secondary);
-  font-size:13px;
-  margin:0;
-}
-
-/* ============ PAGE STRUCTURE ============ */
-.page{
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-}
-
-.main-content{
-  flex:1;
-}
-
-/* ============ REDUCED MOTION ============ */
-@media (prefers-reduced-motion:reduce){
-  .hero .badge{animation:none;}
-  .hero .icon-glow{animation:none;}
-  .card:hover{transform:none;box-shadow:none;}
-  .steps-list li:hover{transform:none;border-color:var(--line-subtle);}
-  .feature-item:hover{transform:none;}
-  .role-card:hover{transform:none;border-color:var(--line-subtle);box-shadow:none;}
-  .action-btn:hover{transform:none;box-shadow:none;}
-  .top-cta .cta-pill{transition:none;}
-}
+/* footer */
+footer{padding:30px 0 40px;border-top:1px solid var(--line-subtle);text-align:center;color:var(--ink-secondary);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-  <!-- Background watermark -->
-  <div class="watermark">Apex</div>
-
-  <!-- Top CTA -->
-  <a href="#dashboard" class="top-cta">
-    <span class="cta-pill"> dashboard </span>
-  </a>
-
-  <!-- Hero Section -->
+<div class="w">
+  <!-- Hero -->
   <header class="hero">
-    <div class="badge">مقدمة ترحيبية</div>
-    <div class="icon-glow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-        <circle cx="9" cy="7" r="4"/>
-        <path d="M23 21v-2a10 10 0 0 1-10-10H1"/>
-      </svg>
-    </div>
-    <h1>مرحباً بك في <span class="brand-accent">Apex</span></h1>
-    <p>بصفتي recruter، سيمكنك من منصة Apex الوصول إلى أفضل الفرص ووظيفتك المثالية بأسلوب احترافي وسريع. انضم لأكبر شبكة توظيف واستفد من أدواتنا المتقدمة.</p>
+    <div class="badge">فرصة ريكروتر</div>
+    <h1>اشتغل ريكروتر مع <span class="brand-accent">Apex</span></h1>
+    <p>أنت مش بس بتقدّم على شغل، أنت بتبني مسار مهني كامل: تدريب، لينكاتك الخاصة، وعمولة على كل تعيين مؤكد بعد فترة الضمان. مفيش التزامات مالية على طرفك.</p>
+    <button class="action-btn" onclick="document.getElementById('form').scrollIntoView({behavior:'smooth'})">قدّم دلوقتي</button>
   </header>
 
-  <!-- Main Content -->
-  <main class="main-content">
-    <!-- Why Join Us Section -->
-    <section class="section" id="why">
-      <div class="section .section-title">
-        <span class="badge-small">لماذا انضم لنا</span>
-        <h2>بناء مستقبلك معنا</h2>
-      </div>
-      <p>في Apex نؤمن بأن الموظف هو أهم Assets الشركة. نقدم بيئة عمل تحفز الإبداع وتوفر فرص النمو المستمر.</p>
-    </section>
+  <!-- 3 steps -->
+  <section class="section">
+    <div class="section-title">
+      <span class="badge-small">الطريق</span>
+      <h2>ثلاث خطوات وبتبدأ</h2>
+    </div>
+    <ol class="steps-list">
+      <li><h3>قدّم</h3><p>املا فورم قصير بالاسم ورقم الواتساب. فريقنا هيحصلك خلال يومين عشان يتأكدوا إنك مناسب.</p></li>
+      <li><h3>اتدرّب</h3><p>تدريب أساسي قصير على طريقة شغلنا: إزاي تشارك اللينكات، إزاي تتابع المرشح، وإزاي تكتبل تقارير واضحة. هتنجح فيه قبل ما لينكاتك تفتح.</p></li>
+      <li><h3>ابدأ بلينكك</h3><p>هتحصل على لينكاتك الخاصة. كل مرشح يتقدّم من لينكك بيتسجل باسمك، ولما يتعيّن بعد فترة الضمان تاخد عمولتك.</p></li>
+    </ol>
+  </section>
 
-    <!-- Benefits / Features Section -->
-    <section class="section">
-      <div class="section .section-title">
-        <span class="badge-small">المميزات</span>
-        <h2>ما الذي نقدمه</h2>
-      </div>
+  <!-- what you get -->
+  <section class="section">
+    <div class="section-title">
+      <span class="badge-small">معانا</span>
+      <h2>إيه اللي هتحصل عليه</h2>
+    </div>
+    <div class="cards-grid">
+      <div class="card"><h3>أوفرز جاهزة للنشر</h3><p>كل يوم هتعرف على عروض من شركات حقيقية، ومحتوى جاهز تقدر تنشره بلينكك الخاص.</p></div>
+      <div class="card"><h3>تدريب وتقييم</h3><p>مسار واضح من جديد لسنير ولتيم ليدر، وشهادات وشارات توضح مستواك.</p></div>
+      <div class="card"><h3>عمولة على النتائج</h3><p>العمولة بتتدفع بعد تعيين مؤكد بعد فترة الضمان. مفيش أرقام مضمونة، لكن كل تعيين حقيقي = عمولة حقيقية.</p></div>
+      <div class="card"><h3>فريق وقيادة</h3><p>مش شغال لوحدك: تيم ليدر بيتابعك، وتقرير أسبوعي، ومكانك واضح في الهيكل.</p></div>
+    </div>
+  </section>
 
-      <div class="cards-grid">
-        <div class="card">
-          <h3>نظام الذكاء الاصطناعي</h3>
-          <p>تقنيات متطورة لتقييم المرشحين وحجز المقابلات بأسلوب أوتوماتيكي يوفر وقتك وجهدك.</p>
+  <!-- FAQ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="badge-small">أسئلة</span>
+      <h2>أسئلة شائعة</h2>
+    </div>
+    <details>
+      <summary>العمل ده بيكلفني فلوس؟</summary>
+      <p>مفيش أي تكلفة عليك. أنت مش بتدفع أي مبالغ عشان تتسجل أو تتدرّب أو تشتغل عندنا.</p>
+    </details>
+    <details>
+      <summary>كام يوم من التقديم لحد ما أبدأ أشتغل؟</summary>
+      <p>يعتمد على الدفعات التدريبية. بعد ما نكلمك ونأكد بياناتك، هنبعت لك لينك الدفعة الجاية وبتسجل فيه وتبدأ.</p>
+    </details>
+    <details>
+      <summary>إزاي العمولة بتتدفع؟</summary>
+      <p>كل مرشح يتقدّم من لينكك ويتعيّن عند العميل، وبعد ما يكمّل فترة الضمان، بتتحسب لك عمولة. القيم محددة من الشركة.</p>
+    </details>
+    <details>
+      <summary>لو مخلصتش التدريب، هل لينكاتي هتشتغل؟</summary>
+      <p>لأ، اللينكات بتتفعّل بعد نجاحك في التدريب الأساسي. ده عشان أي حد بيشغل باسم Apex يكون جاهز فعلاً.</p>
+    </details>
+    <details>
+      <summary>هل بطلب خبرة سابقة في التوظيف؟</summary>
+      <p>مفيش. أهم حاجة تكون فاهم شغل الريليشن: تواصل، متابعة، التزام. الباقي بيتعلم.</p>
+    </details>
+  </section>
+
+  <!-- Form -->
+  <section class="section" id="form">
+    <div class="section-title">
+      <span class="badge-small">الفورم</span>
+      <h2>قدّم دلوقتي</h2>
+    </div>
+    <div class="form-card">
+      <p class="rr-note" id="rrNote"></p>
+      <form id="leadForm">
+        <!-- honeypot: humans never fill this; server silently drops it -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="hp_website">Company (leave empty)</label>
+          <input type="text" id="hp_website" name="website" tabindex="-1" autocomplete="off">
         </div>
-        <div class="card">
-          <h3>عروض حصرية</h3>
-          <p>وصول إلى عروض من شركات رائدة ومتنوعة في مجالك مع محتوى وإعلانات جاهزة للنشر.</p>
-        </div>
-        <div class="card">
-          <h3>لوحة التحكم الشخصية</h3>
-          <p>متابعة مرشحيك ومصاريفك عمولتك في لوحة خاصة بك في أي وقت.</p>
-        </div>
-      </div>
-
-      <!-- Numbered Steps -->
-      <h3 style="font-size:18px; font-weight:600; color:var(--ink); margin:24px 0 8px;">مسارك المهني</h3>
-      <ol class="steps-list">
-        <li>
-          <h3>البدء</h3>
-          <p>قم بإنشاء ملفك الشخصي واختر الدور المناسب لخبرتك وطموحاتك.</p>
-        </li>
-        <li>
-          <h3>التقييم</h3>
-          <p>اسمح لنظام الذكاء الاصطناعي بتحليلك وربطك بأفضل الفرص المتاحة.</p>
-        </li>
-        <li>
-          <h3>النمو</h3>
-          <p>تابع تقدمك واستفيد من مسار ترقي واضح وفرص التعلم المستمر.</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- How It Works Section -->
-    <section class="section" id="how">
-      <div class="section .section-title">
-        <span class="badge-small">كيف يعمل</span>
-        <h2>عملية الانضمام</h2>
-      </div>
-
-      <div class="features-row">
-        <div class="feature-item">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-              <line x1="9" y1="9" x2="9.01" y2="9"/>
-            </svg>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="f_name">الاسم الكامل *</label>
+            <input class="form-input" type="text" id="f_name" maxlength="120" required autocomplete="name" placeholder="مثلاً: أحمد محمد">
           </div>
-          <div class="detail">
-            <h4>الخطوة الأولى</h4>
-            <p>سجل بياناتك واختر الدور المناسب لخبرتك وطموحاتك.</p>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          </div>
-          <div class="detail">
-            <h4>الخطوة الثانية</h4>
-            <p>سيقوم نظامنا بتحليلك واقتراح أفضل الفرص matching لخبراتك.</p>
+          <div>
+            <label class="form-label" for="f_phone">رقم الواتساب *</label>
+            <input class="form-input" type="tel" id="f_phone" inputmode="tel" dir="ltr" maxlength="30" required autocomplete="tel" placeholder="01XXXXXXXXX">
           </div>
         </div>
-        <div class="feature-item">
-          <div class="icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 19 17 4 12"/>
-            </svg>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="f_gov">المحافظة</label>
+            <input class="form-input" type="text" id="f_gov" maxlength="80" placeholder="مثلاً: القليوبية">
           </div>
-          <div class="detail">
-            <h4>الخطوة الثالثة</h4>
-            <p>احصل على فرص مطابقة وتابع تقدمك عبر لوحة التحكم الشخصية.</p>
+          <div>
+            <label class="form-label" for="f_bg">الجامعة أو شغلك الحالي</label>
+            <input class="form-input" type="text" id="f_bg" maxlength="300" placeholder="مثلاً: طالب تجارة / موظف مبيعات">
           </div>
         </div>
-      </div>
-    </section>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="f_src">عرفت Apex منين؟</label>
+            <select class="form-select" id="f_src">
+              <option value="fb">فيسبوك</option>
+              <option value="ig">انستجرام</option>
+              <option value="wa">واتساب</option>
+              <option value="referral">صاحب / حد عارفني</option>
+              <option value="other">مكان تاني</option>
+            </select>
+          </div>
+        </div>
+        <div class="consent">
+          <input type="checkbox" id="f_consent" required>
+          <label for="f_consent">موافق نكلمك على واتساب بخصوص طلبك (بياناتك مش هتتعرض على أي صفحة عامة).</label>
+        </div>
+        <button class="action-btn" type="submit" id="submitBtn">ابعت الطلب</button>
+        <p class="form-msg" id="formMsg"></p>
+      </form>
+    </div>
+  </section>
+</div>
 
-    <!-- Roles Selection Section -->
-    <section class="section" id="roles">
-      <div class="section .section-title">
-        <span class="badge-small">الأدوار المتاحة</span>
-        <h2>اختار دورك</h2>
-      </div>
+<div class="sticky-cta">
+  <button class="action-btn" onclick="document.getElementById('form').scrollIntoView({behavior:'smooth'})">قدّم دلوقتي</button>
+</div>
 
-      <div class="role-card" role="radio" id="role-recruiter" aria-checked="false">
-        <div class="role-name">ريكروتر Recruiter</div>
-        <div class="role-desc">ب summation: جلب المرشحين ومتابعتهم من مصدرهم وحتى الانتهاء من التعاقد</div>
-      </div>
+<footer>
+  <div class="w">Apex Recruitment Agency · <span id="yr"></span></div>
+</footer>
 
-      <div class="role-card" role="radio" id="role-team-leader" aria-checked="false">
-        <div class="role-name">تيم ليدر Team Leader</div>
-        <div class="role-desc">قاد فريق من الريكروترات وإدارة الأداء وتحقيق الأهداف الجماعية</div>
-      </div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script>
+window.addEventListener('load', function(){
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  var sbc=null;
+  try{var CF=window.APEX_CONFIG;if(CF&&CF.SUPABASE_URL&&CF.SUPABASE_ANON_KEY&&window.supabase)sbc=window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_ANON_KEY)}catch(e){}
 
-      <div class="role-card" role="radio" id="role-unit-manager" aria-checked="false">
-        <div class="role-name">يونيت مانجر Unit Manager</div>
-        <div class="role-desc">إدارة فرق العمل وتطوير الخطة الاستراتجية للشركة والموارد البشرية</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Action Button -->
-  <button class="action-btn" type="button" id="applyBtn">
-    ابدأ الرحلة الآن
-  </button>
-
-  <!-- Footer / CTA -->
-  <footer class="mt-auto" style="margin-top:auto; padding:40px 0; border-top:1px solid var(--line-subtle); text-align:center;">
-    <p style="color:var(--ink-secondary); font-size:13px;">
-      Apex Recruitment Agency · 2024 · جميع الحقوق محفوظة
-    </p>
-  </footer>
-
-  <script>
-  // Initialize form and interactions
-  document.addEventListener('DOMContentLoaded', function(){
-    // Role selection
-    const roleCards = document.querySelectorAll('.role-card');
-    roleCards.forEach(card => {
-      card.addEventListener('click', function(){
-        roleCards.forEach(c => c.setAttribute('aria-checked', 'false'));
-        this.setAttribute('aria-checked', 'true');
-        // Visual feedback
-        roleCards.forEach(c => c.style.borderColor = 'var(--line-subtle)');
-        this.style.borderColor = 'rgba(255,81,47,0.4)';
-      });
-    });
-
-    // Apply button
-    const applyBtn = document.getElementById('applyBtn');
-    if(applyBtn){
-      applyBtn.addEventListener('click', function(){
-        const checkedRole = document.querySelector('[aria-checked="true"]');
-        if(checkedRole){
-          const roleName = checkedRole.querySelector('.role-name').textContent;
-          // Redirect or show success state
-          applyBtn.textContent = `شكراً ${roleName}!`;
-          setTimeout(() => {
-            applyBtn.textContent = `ابدأ الرحلة الآن`;
-          }, 2000);
-        }else{
-          alert('الرجاء اختيار دور firstly');
-        }
-      });
+  // rr= referrer code: save and prefill source as "referral"
+  var rr=null;
+  try{
+    var q=new URLSearchParams(location.search);
+    rr=(q.get('rr')||'').slice(0,20);
+    if(rr){try{localStorage.setItem('apexRR',rr)}catch(e){}}
+    if(rr){
+      var note=document.getElementById('rrNote');
+      note.textContent='أنت جاي من لينك ريكروتر بيبعتك عندنا (كود: '+rr+'). إحنا هنعرف مين اللي جهّدك عشان نربط حسابك بيه.';
+      note.style.display='block';
+      document.getElementById('f_src').value='referral';
     }
+  }catch(e){}
 
-    // Form inputs enhancement
-    const formInputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
-    formInputs.forEach(input => {
-      input.addEventListener('focus', function(){
-        this.style.borderColor = 'var(--acc-primary)';
-        this.style.boxShadow = '0 0 0 3px var(--acc-soft)';
-      });
-      input.addEventListener('blur', function(){
-        this.style.borderColor = 'var(--line-subtle)';
-        this.style.boxShadow = 'none';
-      });
-    });
+  // anonymous device id (spams can't easily rotate it; not security-critical)
+  var dev='';
+  try{
+    dev=localStorage.getItem('apexDev');
+    if(!dev){dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('apexDev',dev)}
+  }catch(e){}
 
-    // Scroll reveal with reduced motion check
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
-    };
-
-    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){
-      // Show all elements immediately
-      document.querySelectorAll('.page-enter').forEach(el => {
-        el.classList.add('visible');
-        el.style.opacity = '1';
-        el.style.transform = 'none';
-      });
-    }else{
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if(entry.isIntersecting){
-            entry.target.classList.add('page-enter-active');
-          }
-        });
-      }, observerOptions);
-
-      document.querySelectorAll('.page-enter:not(.visible)').forEach(el => {
-        observer.observe(el);
-      });
+  document.getElementById('leadForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var msg=document.getElementById('formMsg'), btn=document.getElementById('submitBtn');
+    // honeypot: silent success, no data saved
+    if(document.getElementById('hp_website').value){
+      msg.textContent='تم استلام طلبك.';msg.className='form-msg ok';btn.disabled=true;return;
     }
+    if(!sbc){msg.textContent='الاستقبال مش جاهز دلوقتي. جرّب تاني بعدين أو كلمنا على واتساب.';msg.className='form-msg bad';return}
+    btn.disabled=true;msg.textContent='بعت الطلب…';msg.className='form-msg';
+    sbc.rpc('submit_recruiter_lead',{
+      p_name:document.getElementById('f_name').value.trim(),
+      p_phone:document.getElementById('f_phone').value.trim(),
+      p_gov:document.getElementById('f_gov').value.trim()||null,
+      p_bg:document.getElementById('f_bg').value.trim()||null,
+      p_src:document.getElementById('f_src').value,
+      p_rr:rr||null,
+      p_hp:document.getElementById('hp_website').value,
+      p_dev:dev||null
+    }).then(function(r){
+      btn.disabled=false;
+      if(r.error){
+        var m=(r.error.message||'').toLowerCase();
+        if(m.indexOf('attempts')>-1){msg.textContent='مفيش غير 5 طلبات في الساعه من نفس الجهاز. لو انت مش راسل احنا اتكرر، قعد شوية.';msg.className='form-msg bad'}
+        else{msg.textContent='حصلت مشكلة في الإرسال: '+(r.error.message||'');msg.className='form-msg bad'}
+        return;
+      }
+      if(r.data&&r.data.duplicate){
+        msg.textContent='رقم الواتساب ده متقدّم بيه قبل كده في آخر 30 يوم. لو عايز تغيّر حاجة، كلمنا على واتساب.';
+        msg.className='form-msg ok';
+      }else{
+        msg.textContent='اتقبل طلبك 🎉 هنكلمك على واتساب خلال يومين.';
+        msg.className='form-msg ok';
+      }
+      document.getElementById('f_name').value='';document.getElementById('f_phone').value='';
+    }).catch(function(){btn.disabled=false;msg.textContent='حصلت مشكلة في الاتصال. جرّب تاني أو كلمنا على واتساب.';msg.className='form-msg bad'});
   });
-  </script>
+});
+</script>
 </body></html>
