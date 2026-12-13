@@ -1,0 +1,103 @@
+<!-- Daily Content Kit (حقيبة محتوى يومي) -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apex Recruitment - Daily Content Kit</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<style>
+.card { border-radius: 14px; padding: 20px; margin: 20px 0; border: 1px solid var(--line); }
+.btn { width: 100%; padding: 12px; border-radius: 4px; font-size: 16px; margin: 4px 0; }
+.btn.p { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.form-group { margin: 16px 0; }
+.form-group label { display: block; margin: 8px 0; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border-radius: 10px; }
+.canvas-placeholder { border: 2px dashed var(--line); padding: 40px; text-align: center; margin-top: 12px; background: var(--surface2); }
+.ref-link { font-family: monospace; background: var(--bg); padding: 12px; border-radius: 4px; display: inline-block; margin-top: 12px; border: 1px solid var(--line); }
+.hint { color: var(--mute); font-size: 13px; margin-top: 4px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <h1>Apex Recruitment Agency — حقيبة المحتوى اليومي</h1>
+  <p class="muted">Generate recruitment posts with referral links for Facebook & WhatsApp</p>
+
+  <div class="card">
+    <h3>📋 الخطوة 1: اختار نوع المحتوى</h3>
+    <div class="form-group">
+      <label>نوع المحتوى:</label>
+      <select id="contentType">
+        <option value="referral">عرض وظيفة بشارة Referral</option>
+        <option value="course">ترويج كورس تدريبي</option>
+        <option value="achievement">إنجاز ريكروتر</option>
+      </select>
+    </div>
+    <div class="form-group"><label>اسم الريكروتر:</label><input type="text" id="recruterName" placeholder="اسم الريكروتر"></div>
+    <div class="form-group"><label>اسم الوظيفة / الكورس:</label><input type="text" id="jobTitle" placeholder="اسم الوظيفة أو الكورس"></div>
+    <div class="form-group"><label>اسم الشركة:</label><input type="text" id="companyName" placeholder="اسم الشركة"></div>
+    <div class="form-group"><label>كود الرابط (ref code):</label><input type="text" id="refCode" placeholder="مثال: REC001"></div>
+  </div>
+
+  <div class="card">
+    <h3>🖼️ الخطوة 2: توليد الصورة (Canvas)</h3>
+    <p>الصورة بتتولد تلقائياً مع اسم الوظيفة والكود:</p>
+    <div class="canvas-placeholder" id="canvasArea">
+      <div>الصورة هتظهر هنا بعد توليدها</div>
+    </div>
+    <button class="btn p" onclick="generateCanvas()">توليد الصورة</button>
+  </div>
+
+  <div class="card">
+    <h3>📝 الخطوة 3: النص الدعائي (Caption)</h3>
+    <textarea id="caption" rows="5" placeholder="هيظهر النص الدعائي هنا..."></textarea>
+    <button class="btn p" onclick="copyCaption()">نسخ النص الدعائي</button>
+  </div>
+
+  <div class="card">
+    <h3>🔗 الخطوة 4: رابط التقديم</h3>
+    <div class="ref-link" id="refLink" style="display:none;">
+      <span>رابط التقديم: </span><code id="refLinkText"></code>
+    </div>
+  </div>
+</div>
+
+<script>
+function generateCanvas() {
+  const title = document.getElementById('jobTitle').value || 'وظيفة جديدة';
+  const ref = document.getElementById('refCode').value || 'REC001';
+  const canvas = document.getElementById('canvasArea');
+  canvas.innerHTML = `
+    <div style="background: linear-gradient(135deg, var(--accent), #e84393); color: white; padding: 32px; border-radius: 12px; text-align: center;">
+      <h2 style="margin:0 0 12px 0;">${title}</h2>
+      <p style="margin:0 0 16px 0;">#ApexRecruitment #هندسة_بشرية</p>
+      <p style="margin:0;">ref: ${ref}</p>
+    </div>
+  `;
+}
+
+function copyCaption() {
+  const textarea = document.getElementById('caption');
+  const text = textarea.value || '🎉 ترشيح جديد من Apex Recruitment! وظائف خدمة عملاء واتصالات.';
+  navigator.clipboard.writeText(text).then(() => { alert('✅ تم نسخ النص'); });
+}
+
+document.getElementById('refCode').addEventListener('input', function() {
+  const ref = this.value || 'REC001';
+  const hash = btoa(ref).split('').reduce((a,b)=>a+b.charCodeAt(0).toString(36),'').substring(0,8);
+  const url = `https://apex-ra.com/offers?job=${hash}&ref=${ref}`;
+  document.getElementById('refLinkText').textContent = url;
+  document.getElementById('refLink').style.display = 'block';
+});
+
+document.getElementById('jobTitle').addEventListener('input', function() {
+  const textarea = document.getElementById('caption');
+  if (!textarea.value) {
+    textarea.value = `🎉 فرصة شغل جديدة: ${this.value || 'وظيفة جديدة'} في Apex Recruitment.\nللاستفسار والتقديم: راسلنا.`;
+  }
+});
+</script>
+</body>
+</html>
