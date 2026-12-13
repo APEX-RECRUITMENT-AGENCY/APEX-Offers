@@ -102,7 +102,7 @@ function renderHall(){
     var badgeHtml=badges.map(function(bd){return'<span class="badge">'+esc(bd.ar||bd.id||"")+'</span>'}).join(" ");
     html+='<tr>'+
       '<td><b>#'+r.rank+'</b></td>'+
-      '<td><a href="recruiter-profile.html?uid=" style="color:var(--tx);text-decoration:none"><b>'+esc(r.name)+'</b></a></td>'+
+      '<td><a href="recruiter-profile.html?uid='+r.id+'" style="color:var(--tx);text-decoration:none"><b>'+esc(r.name)+'</b></a></td>'+
       '<td>'+roleLabel+'</td>'+
       '<td><b>'+n(r.points_90d)+'</b></td>'+
       '<td>'+n(r.streak)+' يوم</td>'+
