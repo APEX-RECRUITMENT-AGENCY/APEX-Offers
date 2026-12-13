@@ -1,7 +1,7 @@
--- Academy system: training courses, lessons, quizzes, progress, and certificates
--- Run once in Supabase > SQL Editor after join_2.sql + recruit.sql
+-- Academy system: courses, lessons, quiz_questions, lesson_progress, submit_quiz, certificates
+-- Run once in Supabase > SQL Editor.
 
--- 1. Courses table
+-- Use if not exists pattern for idempotency
 create table if not exists public.courses (
   id uuid default gen_random_uuid() primary key,
   title text not null,
@@ -14,7 +14,6 @@ create table if not exists public.courses (
   updated_at timestamptz default now()
 );
 
--- 2. Lessons table (belongs to a course)
 create table if not exists public.lessons (
   id uuid default gen_random_uuid() primary key,
   course_id uuid references public.courses(id) on delete cascade,
@@ -27,7 +26,6 @@ create table if not exists public.lessons (
   updated_at timestamptz default now()
 );
 
--- 3. Quiz questions (belongs to a lesson)
 create table if not exists public.quiz_questions (
   id uuid default gen_random_uuid() primary key,
   lesson_id uuid references public.lessons(id) on delete cascade,
@@ -42,7 +40,6 @@ create table if not exists public.quiz_questions (
   created_at timestamptz default now()
 );
 
--- 4. Lesson progress per recruiter
 create table if not exists public.lesson_progress (
   id uuid default gen_random_uuid() primary key,
   recruiter_id uuid references public.profiles(id) on delete cascade,
@@ -54,7 +51,6 @@ create table if not exists public.lesson_progress (
   unique(recruiter_id, lesson_id)
 );
 
--- 5. Submit quiz answers
 create table if not exists public.submit_quiz (
   id uuid default gen_random_uuid() primary key,
   recruiter_id uuid references public.profiles(id) on delete cascade,
@@ -66,7 +62,6 @@ create table if not exists public.submit_quiz (
   unique(recruiter_id, lesson_id)
 );
 
--- 6. Certificates issued on course completion
 create table if not exists public.certificates (
   id uuid default gen_random_uuid() primary key,
   recruiter_id uuid references public.profiles(id) on delete cascade,
@@ -78,7 +73,7 @@ create table if not exists public.certificates (
   unique(recruiter_id, course_id)
 );
 
--- RLS grants (project pattern: revoke public/anon, grant authenticated)
+-- Apply RLS grants
 revoke all on public.courses from public, anon;
 grant select, insert, update on public.courses to authenticated;
 
