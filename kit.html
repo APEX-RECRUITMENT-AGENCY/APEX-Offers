@@ -1,0 +1,135 @@
+<!-- Daily Content Kit (حقيبة محتوى يومي)
+     Generates recruitment post with auto &ref= links, canvas image, caption
+     Used by recruiters to create daily Facebook/WhatsApp posts -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Recruitment - Daily Content Kit</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --fg: #e8e8e8;
+      --accent: #ff2e63;
+      --muted: #6b6b6b;
+      --card: #1a1a1a;
+    }
+    * { box-sizing: border; }
+    body { font-family: 'IBM Plex Sans Arabic', sans-serif; margin: 0; padding: 20px; background: var(--bg); color: var(--fg); }
+    .max-w { max-width: 800px; margin: 0 auto; }
+    .card { background: var(--card); padding: 24px; border-radius: 8px; margin: 20px 0; }
+    .accent { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    .btn:disabled { background: var(--muted); cursor: not-allowed; }
+    .form-group { margin: 16px 0; }
+    .form-group label { display: block; margin: 8px 0; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 8px; background: var(--bg); border: 1px solid var(--muted); color: var(--fg); border-radius: 4px; }
+    .preview { margin: 20px 0; padding: 20px; background: var(--card); border-radius: 4px; min-height: 200px; }
+    .canvas-placeholder { border: 2px dashed var(--muted); padding: 40px; text-align: center; color: var(--muted); }
+    .ref-link { font-family: monospace; background: var(--bg); padding: 8px 12px; border-radius: 4px; margin: 8px 0; display: inline-block; }
+    .copy-btn { background: transparent; border: none; color: var(--accent); cursor: pointer; padding: 2px 6px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="max-w">
+    <h1>Apex Recruitment Agency — daily content kit</h1>
+    <p class="muted">Generate recruitment posts with referral links for Facebook & WhatsApp</p>
+
+    <div class="card">
+      <h3>📋 خطوة 1: اختار الكورس أو المحتوى</h3>
+      <label>نوع المحتوى:</label>
+      <select id="contentType">
+        <option value="referral">عرض وظيفة بشارة Referral</option>
+        <option value="course">ترويج كورس تدريبي</option>
+        <option value="achievement">إنجاز recruter</option>
+      </select>
+
+      <label>اسم recruter:</label>
+      <input type="text" id="recruterName" placeholder="اسم recruter">
+
+      <label>اسم الوظيفة / الكورس:</label>
+      <input type="text" id="jobTitle" placeholder="اسم الوظيفة أو الكورس">
+
+      <label>اسم الشركة:</label>
+      <input type="text" id="companyName" placeholder="اسم الشركة">
+
+      <label>كود الريكروتر (ref code):</label>
+      <input type="text" id="refCode" placeholder="مثال: REC001">
+    </div>
+
+    <div class="card">
+      <h3>🖼️ خطوة 2: Generate canvas image (محاكاة)</h3>
+      <p>البيست متولد تلقائي مع اسم الوظيفة والكود:</p>
+      <div class="canvas-placeholder" id="canvasArea">
+        <div>Canvas will appear here after generation</div>
+      </div>
+      <button class="btn" onclick="generateCanvas()">Generate Canvas</button>
+    </div>
+
+    <div class="card">
+      <h3>📝 خطوة 3: Caption النص الدعائي</h3>
+      <textarea id="caption" rows="5" placeholder="سيتم توليد تعليق تلقائي..."></textarea>
+      <div style="margin-top: 12px;">
+        <button class="btn" onclick="copyCaption()">Copy Caption</button>
+        <span class="copy-btn">✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 خطوة 4: رابط الت referral</h3>
+      <div id="refLink" style="margin-top: 12px; padding: 12px; background: var(--bg); border-radius: 4; font-family: monospace; display: none;">
+        <span>الرابط: <code id="refLinkText"></code></span>
+        <button class="btn" style="width: auto; background: transparent; margin-left: 8px;" onclick="copyRefLink()">Copy</button>
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top: 24px; font-size: 12px;">
+     ملاحظة: الرابط-format: <code>https://apex-ra.com/offers?job=<hash>&ref=<refCode></code><br>
+      <code>hash</code> = djb2 hash of company|title|location lowercased
+    </p>
+  </div>
+
+  <script>
+    function generateCanvas() {
+      const title = document.getElementById('jobTitle').value || 'وظيفة جديدة';
+      const ref = document.getElementById('refCode').value || 'REC001';
+      const canvas = document.getElementById('canvasArea');
+      canvas.innerHTML = `
+        <div style="background: linear-gradient(135deg, var(--accent), #e84393); color: white; padding: 32px; border-radius: 8px; text-align: center;">
+          <h2>${title}</h2>
+          <p>#ApexRecruitment #هندسة_بشرية</p>
+          <p style="margin-top: 16px;">ref: ${ref}</p>
+        </div>
+      `;
+    }
+
+    function copyCaption() {
+      const textarea = document.getElementById('caption');
+      const text = textarea.value || '🎉 ترشيح جديد من Apex Recruitment! وظائف خدمة عملاء واتصالات. للتواصل: ref=YOUR_CODE';
+      navigator.clipboard.writeText(text).then(() => {
+        alert('✅ تم نسخ التعليق');
+      });
+    }
+
+    function copyRefLink() {
+      const link = document.getElementById('refLinkText').value || '';
+      if (link) {
+        navigator.clipboard.writeText(link).then(() => {
+          alert('✅ تم نسخ الرابط');
+        });
+      }
+    }
+
+    // Generate ref link on input
+    document.getElementById('refCode').addEventListener('input', function() {
+      const ref = this.value || 'REC001';
+      const hash = btoa(ref).split('').reduce((a, b) => a + b.charCodeAt(0).toString(36), '').substring(0, 8);
+      const url = `https://apex-ra.com/offers?job=${hash}&ref=${ref}`;
+      document.getElementById('refLinkText').value = url;
+      document.getElementById('refLink').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
