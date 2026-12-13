@@ -15,7 +15,6 @@ create table if not exists public.reward_settings(
 alter table public.reward_settings enable row level security;
 revoke all on public.reward_settings from public, anon;
 grant select on public.reward_settings to authenticated;
-create policy reward_settings_read on public.reward_settings for select to authenticated using (true);
 drop policy if exists reward_settings_read on public.reward_settings;
 create policy reward_settings_read on public.reward_settings for select to authenticated using (true);
 insert into public.reward_settings(id, amount, max_monthly_recruits, note) values
