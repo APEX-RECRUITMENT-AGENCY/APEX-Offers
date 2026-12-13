@@ -564,7 +564,7 @@ declare
 begin
   if p_limit is null then p_limit := 10; end if;
 
-  select jsonb_agg(jsonb_build_object('rank', x.rank, 'name', x.full_name, 'role', x.role,
+  select jsonb_agg(jsonb_build_object('rank', x.rank, 'id', x.id, 'name', x.full_name, 'role', x.role,
     'points_90d', x.points, 'badges', x.badges, 'titles', x.titles, 'streak', x.streak))
     into ranked
   from (
