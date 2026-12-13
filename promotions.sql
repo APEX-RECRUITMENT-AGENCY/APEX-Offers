@@ -568,17 +568,17 @@ begin
     'points_90d', x.points, 'badges', x.badges, 'titles', x.titles, 'streak', x.streak))
     into ranked
   from (
-    select dense_rank() over (order by p.points desc) as rank,
-           p.id, p.full_name, p.role,
-           coalesce(public.user_points(p.id, d90_from, p_to), 0) as points,
+    select dense_rank() over (order by pts.points desc) as rank,
+           p.id, p.full_name, p.role, pts.points,
            (select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
             from public.badges b join public.user_badges ub on ub.badge_id = b.id
             where ub.user_id = p.id) as badges,
            public.user_titles(p.id) as titles,
            public.user_streak(p.id) as streak
     from public.profiles p
+    cross join lateral (select coalesce(public.user_points(p.id, d90_from, p_to), 0) as points) pts
     where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
-    order by points desc, p.full_name
+    order by pts.points desc, p.full_name
     limit p_limit
   ) x;
   result := jsonb_set(result, '{recruiters}', coalesce(ranked,'[]'::jsonb));
