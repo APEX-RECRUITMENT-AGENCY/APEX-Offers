@@ -91,9 +91,10 @@ function offerImg(o,H){return base(H,function(c,W,HH){
   y+=90;
   [["PAY",o.pay],["HOURS",o.sh],["EXPERIENCE",o.exp]].forEach(function(r){if(!shown(r[1]))return;c.fillStyle="#e11d2a";c.font="800 26px "+F;c.fillText(r[0],70,y);y+=40;c.fillStyle="#f1f1f3";c.font="600 34px "+F;y=wrapTxt(c,r[1],70,y,W-140,46,r[0]==="PAY"?4:3)+22});
   c.fillStyle="#d0141e";c.fillRect(70,HH-250,W-140,3);
-  c.fillStyle="#fff";c.font="800 40px "+F;c.fillText("Apply now: apex-ra.com/offers",70,HH-180);
-  if(refCode()){c.fillStyle="#e8b25a";c.font="700 34px "+F;c.fillText("Ref code: "+refCode(),70,HH-135)}
-  c.fillStyle="#c9c9cf";c.font="600 30px "+F;c.fillText("WhatsApp: "+WA,70,HH-80)})}
+  c.fillStyle="#e8b25a";c.font="800 30px "+F;c.fillText("Apply here (copy this link):",70,HH-215);
+  var full="apex-ra.com/offers?job="+jobId(o)+(refCode()?"&ref="+encodeURIComponent(refCode()):"");
+  c.fillStyle="#fff";c.font="700 40px "+F;wrapTxt(c,full,70,HH-170,W-140,50,3);
+  c.fillStyle="#c9c9cf";c.font="600 28px "+F;c.fillText("WhatsApp: "+WA,70,HH-80)})}
 var OFFERS=[],URLS=[];
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
