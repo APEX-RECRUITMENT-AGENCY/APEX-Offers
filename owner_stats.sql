@@ -43,13 +43,15 @@ begin
       ) a on a.dd = d::date
     ), '[]'::jsonb),
     'by_recruiter', coalesce((
-      select jsonb_agg(row_to_json(r) order by r.applicants desc)
+      select jsonb_agg(row_to_json(r) order by r.hired desc, r.applicants desc)
       from (
         select coalesce(p.full_name, '(no recruiter)') as name,
                coalesce(p.role, '') as role,
                count(*) as applicants,
                count(*) filter (where a.status in ('interview','accepted','validated','hired')) as interviews,
-               count(*) filter (where a.status = 'hired') as hired
+               count(*) filter (where a.status = 'hired') as hired,
+               -- shortcut: hire date isn't stored, so days are measured from created_at to now; replace with updated_at when it exists
+               coalesce(round((avg(extract(epoch from (now() - a.created_at)) / 86400) filter (where a.status = 'hired'))::numeric, 1), 0) as avg_days_to_hire
         from public.applications a
         left join public.profiles p on p.id = a.recruiter_id
         where a.created_at >= since
@@ -57,6 +59,22 @@ begin
         order by count(*) desc
         limit 25
       ) r
+    ), '[]'::jsonb),
+    'stuck_candidates', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', a.id,
+        'name', a.full_name,
+        'status', a.status,
+        'company', a.job_company,
+        'recruiter', p.full_name,
+        'days_stuck', extract(day from (now() - a.created_at))::int
+      ))
+      from public.applications a
+      left join public.profiles p on p.id = a.recruiter_id
+      where a.status in ('new', 'contacted', 'interview', 'accepted')
+        and a.created_at <= (now() - interval '3 days')
+      order by a.created_at asc
+      limit 20
     ), '[]'::jsonb),
     'by_offer', coalesce((
       select jsonb_agg(row_to_json(o) order by o.n desc)

@@ -139,7 +139,23 @@ begin
     where rr.status = 'paid' and rr.sponsor_id = coalesce(p_sponsor, me)
       and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
 
-  -- Enrich rows with the recruit's display name at read time (name is read live from profiles).
+  select coalesce(sum(rr.amount),0) into ea from public.recruit_rewards rr
+    where rr.status = 'earned' and rr.sponsor_id = coalesce(p_sponsor, me)
+      and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
+  select coalesce(sum(rr.amount),0) into paamt from public.recruit_rewards rr
+    where rr.status = 'paid' and rr.sponsor_id = coalesce(p_sponsor, me)
+      and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
+
+  return jsonb_build_object(
+    'total', t, 'pending', p, 'earned', e, 'paid', pa,
+    'first_hires', (e + pa),
+    'pending_amount', ea, 'paid_amount', paamt
+  );
+end $fn$;
+revoke execute on function public.recruit_stats(uuid) from public, anon;
+grant execute on function public.recruit_stats(uuid) to authenticated;
+
+-- Enrich rows with the recruit's display name at read time (name is read live from profiles).
 create or replace function public.recruit_rewards_named(p_sponsor uuid default null)
 returns table (id uuid, sponsor_id uuid, recruit_id uuid, status text, amount int, earned_at timestamptz, paid_at timestamptz, note text, created_at timestamptz, recruit_name text)
 language plpgsql stable security definer set search_path=public as $fn$
@@ -179,22 +195,6 @@ begin
 end $fn$;
 revoke execute on function public.recruit_rewards_for_sponsor(uuid) from public, anon;
 grant execute on function public.recruit_rewards_for_sponsor(uuid) to authenticated;
-
-select coalesce(sum(rr.amount),0) into ea from public.recruit_rewards rr
-    where rr.status = 'earned' and rr.sponsor_id = coalesce(p_sponsor, me)
-      and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
-  select coalesce(sum(rr.amount),0) into paamt from public.recruit_rewards rr
-    where rr.status = 'paid' and rr.sponsor_id = coalesce(p_sponsor, me)
-      and (public.is_boss() or rr.sponsor_id = coalesce(p_sponsor, me));
-
-  return jsonb_build_object(
-    'total', t, 'pending', p, 'earned', e, 'paid', pa,
-    'first_hires', (e + pa),
-    'pending_amount', ea, 'paid_amount', paamt
-  );
-end $fn$;
-revoke execute on function public.recruit_stats(uuid) from public, anon;
-grant execute on function public.recruit_stats(uuid) to authenticated;
 
 -- Mark a pending/earned reward as paid (owner only).
 create or replace function public.pay_recruit_reward(p_id uuid) returns void
@@ -255,8 +255,10 @@ begin
         return null;
       end if;
     end if;
-    insert into public.recruit_rewards(sponsor_id, recruit_id, status, amount, note)
-    values (new.referred_by, new.profile_id, 'pending', amt, 'تم إنشاء مكافأة قيد الانتظار عند تفعيل المجنّد')
+    insert into public.recruit_rewards(sponsor_id, recruit_id, recruit_name, status, amount, note)
+    values (new.referred_by, new.profile_id,
+            (select full_name from public.profiles where id = new.profile_id),
+            'pending', amt, 'تم إنشاء مكافأة قيد الانتظار عند تفعيل المجنّد')
     on conflict (recruit_id) do nothing;
     insert into public.recruit_audit(sponsor_id, recruit_id, action, note)
     values (new.referred_by, new.profile_id, 'created', 'مكافأة قيد الانتظار أُنشئت عند التفعيل');
