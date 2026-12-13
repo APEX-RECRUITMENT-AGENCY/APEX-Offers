@@ -399,7 +399,6 @@ window.addEventListener("load",function(){
   var CF=window.APEX_CONFIG||{},sbc=null,g=function(i){return document.getElementById(i)};
   try{var rf=new URLSearchParams(location.search).get("ref");if(rf){var rc=rf.replace(/[^A-Za-z0-9]/g,"").slice(0,20);try{localStorage.setItem("apexRef",rc)}catch(e){}try{sessionStorage.setItem("apexRef",rc)}catch(e){}}}catch(e){}
   try{var sr=new URLSearchParams(location.search).get("src");if(sr)localStorage.setItem("apexSrc",sr.replace(/[^A-Za-z0-9_-]/g,"").slice(0,20))}catch(e){}
-  try{var q=new URLSearchParams(location.search);if((q.get("src")||"").toLowerCase()==="fb"&&!q.get("ref")){var has="";try{has=localStorage.getItem("apexRef")||sessionStorage.getItem("apexRef")||""}catch(e){}if(!has){var dr="4c19e7b4";try{localStorage.setItem("apexRef",dr)}catch(e){}try{sessionStorage.setItem("apexRef",dr)}catch(e){}}}}catch(e){}
   try{if(CF.SUPABASE_URL&&CF.SUPABASE_ANON_KEY&&window.supabase)sbc=window.supabase.createClient(CF.SUPABASE_URL,CF.SUPABASE_ANON_KEY)}catch(e){}
   if(!sbc)return;
   var ab=g("applyBtn"),apm=g("apm"),msg=g("a_m"),btn=g("a_s");
@@ -427,8 +426,8 @@ window.addEventListener("load",function(){
     if(!cur)return;
     var rr=await checkRef(),rn=rr.n;
     if(!rn&&rr.why==="net"){toast("Connection problem, please try again \u00b7 \u0641\u064a \u0645\u0634\u0643\u0644\u0629 \u0627\u062a\u0635\u0627\u0644\u060c \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a");return}
-    if(!rn){toast("Apply only through your recruiter's link. Ask your recruiter for it \u00b7 \u0627\u0644\u062a\u0642\u062f\u064a\u0645 \u0645\u0646 \u062e\u0644\u0627\u0644 \u0631\u0627\u0628\u0637 \u0627\u0644\u0631\u064a\u0643\u0631\u0648\u062a\u0631 \u0628\u062a\u0627\u0639\u0643 \u0641\u0642\u0637");return}
-    g("a_r").value=rn;try{g("a_rc").value=localStorage.getItem("apexRef")||""}catch(x){}
+    if(!rn){if(rr.why==="invalid"){try{localStorage.removeItem("apexRef");sessionStorage.removeItem("apexRef")}catch(x){}}rn="Apex (direct)"}
+    g("a_r").value=rn;g("a_rc").value="";if(rr.n){try{g("a_rc").value=localStorage.getItem("apexRef")||""}catch(x){}}
     g("apj").textContent=cur.t+" \u00b7 "+cur.c;msg.textContent="";msg.className="";btn.disabled=false;
     g("modal").classList.remove("open");apm.classList.add("open");
   };
@@ -521,7 +520,7 @@ window.addEventListener("load",function(){
       if(up.error){btn.disabled=false;msg.textContent="Voice upload failed, try again · فشل رفع الفويس، حاول تاني";return}
       if(needL){vp2=uid()+eOf(R2.mime);var up2=await sbc.storage.from("voice").upload(vp2,R2.blob,{contentType:R2.mime.split(";")[0]});
         if(up2.error){btn.disabled=false;msg.textContent="Voice upload failed, try again · فشل رفع الفويس، حاول تاني";return}}}
-    var ref=g("a_rc").value.replace(/[^A-Za-z0-9]/g,"").toLowerCase();if(!ref){msg.className="";msg.textContent="Recruiter code is required \u00b7 \u0644\u0627\u0632\u0645 \u0643\u0648\u062f \u0627\u0644\u0631\u064a\u0643\u0631\u0648\u062a\u0631";return}
+    var ref=g("a_rc").value.replace(/[^A-Za-z0-9]/g,"").toLowerCase();
     var age=parseInt(g("a_a").value,10);
     var r=await sbc.rpc("submit_application",{p_name:g("a_n").value.trim(),p_phone:g("a_p").value.trim(),p_age:isNaN(age)?null:age,p_grad:g("a_g").value,p_english:g("a_e").value,p_company:cur.c,p_title:cur.t,p_ref:ref,p_voice:vp,p_voice_secs:vMode==="c"?R1.secs:0,p_voice_link:vMode==="r"?vlink:null,p_voice2:vp2,p_voice_secs2:vMode==="c"&&needL?R2.secs:0,p_voice_link2:vMode==="r"&&needL?vlink2:null,p_voice_lang:needL||null,p_email:g("a_m2").value.trim(),p_experience:(g("a_x").value.trim().slice(0,975)+(function(){try{var q=localStorage.getItem("apexSrc");return q?" [src:"+q+"]":""}catch(e){return ""}})()).trim()});
     if(r.error&&/recruiter code/i.test(r.error.message||"")){btn.disabled=false;msg.textContent="Invalid recruiter code, ask your recruiter \u00b7 \u0643\u0648\u062f \u0627\u0644\u0631\u064a\u0643\u0631\u0648\u062a\u0631 \u063a\u0644\u0637\u060c \u0627\u0633\u0623\u0644 \u0627\u0644\u0631\u064a\u0643\u0631\u0648\u062a\u0631 \u0628\u062a\u0627\u0639\u0643";return}

@@ -27,11 +27,13 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:44px
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="w">
 <div class="top"><div><h1>&#128227; إعلانات اليوم</h1><div class="mu" id="sub"></div></div><a class="b" href="checks.html">&rarr; الأدوات</a></div>
+<div style="margin:8px 0;padding:10px;border:1px solid #8884;border-radius:10px;font-size:14px">كود الريكروتر اللي هيتحط في كل اللينكات (لازم عشان المرشح يقدر يقدّم): <input id="refin" dir="ltr" placeholder="paste code" style="padding:6px;border-radius:8px;border:1px solid #8886;width:140px"> <span id="refst"></span></div>
 <div class="card"><div class="slot"><label for="dt" class="mu">اليوم</label><input id="dt" type="date"><label for="cl" class="mu">الكابشن</label><select id="cl"><option value="en">English</option><option value="ar">عربي</option><option value="both">الاتنين</option></select><button class="b" id="reroll">&#128260; غيّر الاختيارات</button></div>
 <div class="mu">الأوفرات بتتقرا من نفس الشيت اللي بيشتغل عليه الموقع. المواعيد بتوقيت القاهرة، وهي مقترحة تجرّبها وتعدّلها حسب Insights بتاع الصفحة.</div></div>
 <main id="app"><div class="empty">بحمّل الأوفرات...</div></main></div>
 <script>
 var SHEET_URL="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers";
+function REFQ(){try{var r=(localStorage.getItem("apexAdsRef")||"").replace(/[^A-Za-z0-9]/g,"");return r?"&ref="+r:""}catch(e){return""}}
 var SITE="https://apex-ra.com/",WA="01115634954";
 var LANGS=["English","French","Spanish","Dutch","Portuguese","Italian","German"];
 function shown(v){return !!v&&!/^(not stated|not specified)$/i.test(v)}
@@ -89,7 +91,7 @@ function pickOffers(n,seed){
   while(out.length<n&&guard<list.length*2+n){var o=list[(seed*3+SHIFT*7+i)%list.length];i++;guard++;if(!o)break;
     if(cos[o.c]&&Object.keys(cos).length<list.length&&guard<list.length)continue;cos[o.c]=1;if(out.indexOf(o)<0)out.push(o)}
   return out}
-function link(o){return SITE+"offers?job="+jobId(o)+"&src=fb"}
+function link(o){return SITE+"offers?job="+jobId(o)+"&src=fb"+REFQ()}
 function whereTxt(o){return[shown(o.loc)?o.loc:"",o.w==="WFH"?"Work from home":(o.w==="Hybrid"?"Hybrid":"On-site")].filter(Boolean).join(" | ")}
 function capEN(o){
   var l=["🚨 We're hiring: "+o.t+" at "+o.c,"","📍 "+whereTxt(o)];
@@ -144,10 +146,10 @@ function roundImg(list,H){return base(H,function(c,W,HH){
   c.fillStyle="#d0141e";c.fillRect(70,HH-250,W-140,3);
   c.fillStyle="#fff";c.font="800 40px "+F;c.fillText("All openings: apex-ra.com/offers",70,HH-180);
   c.fillStyle="#c9c9cf";c.font="600 30px "+F;c.fillText("WhatsApp: "+WA,70,HH-128)})}
-function capTip(t,m){var en="💡 Career tip: "+t[0]+"\n\n"+t[2]+"\n\nBrowse current openings 👉 "+SITE+"offers?src=fb\n\n#careertips #jobsinEgypt #Apex";
-  var ar="💡 نصيحة شغل: "+t[1]+"\n\n"+t[3]+"\n\nشوف الوظايف المتاحة 👉 "+SITE+"offers?src=fb\n\n#نصايح_شغل #وظائف_مصر #Apex";return m==="ar"?ar:m==="both"?en+"\n\n————\n\n"+ar:en}
-function capRound(list,m){var en="📋 This week's openings:\n"+list.slice(0,5).map(function(o){return"• "+o.t+" – "+o.c+(shown(o.loc)?" ("+o.loc+")":"")}).join("\n")+"\n\nSee details and apply 👉 "+SITE+"offers?src=fb\nQuestions? WhatsApp "+WA+"\n\n#hiring #jobsinEgypt #Apex";
-  var ar="📋 وظايف الأسبوع:\n"+list.slice(0,5).map(function(o){return"• "+o.t+" – "+o.c+(shown(o.loc)?" ("+o.loc+")":"")}).join("\n")+"\n\nشوف التفاصيل وقدّم 👉 "+SITE+"offers?src=fb\nأي استفسار؟ واتساب "+WA+"\n\n#وظائف_مصر #وظائف_خالية #Apex";return m==="ar"?ar:m==="both"?en+"\n\n————\n\n"+ar:en}
+function capTip(t,m){var en="💡 Career tip: "+t[0]+"\n\n"+t[2]+"\n\nBrowse current openings 👉 "+SITE+"offers?src=fb"+REFQ()+"\n\n#careertips #jobsinEgypt #Apex";
+  var ar="💡 نصيحة شغل: "+t[1]+"\n\n"+t[3]+"\n\nشوف الوظايف المتاحة 👉 "+SITE+"offers?src=fb"+REFQ()+"\n\n#نصايح_شغل #وظائف_مصر #Apex";return m==="ar"?ar:m==="both"?en+"\n\n————\n\n"+ar:en}
+function capRound(list,m){var en="📋 This week's openings:\n"+list.slice(0,5).map(function(o){return"• "+o.t+" – "+o.c+(shown(o.loc)?" ("+o.loc+")":"")}).join("\n")+"\n\nSee details and apply 👉 "+SITE+"offers?src=fb"+REFQ()+"\nQuestions? WhatsApp "+WA+"\n\n#hiring #jobsinEgypt #Apex";
+  var ar="📋 وظايف الأسبوع:\n"+list.slice(0,5).map(function(o){return"• "+o.t+" – "+o.c+(shown(o.loc)?" ("+o.loc+")":"")}).join("\n")+"\n\nشوف التفاصيل وقدّم 👉 "+SITE+"offers?src=fb"+REFQ()+"\nأي استفسار؟ واتساب "+WA+"\n\n#وظائف_مصر #وظائف_خالية #Apex";return m==="ar"?ar:m==="both"?en+"\n\n————\n\n"+ar:en}
 var URLS=[];
 function build(){
   var d=$("dt").value||ymd(new Date()),dow=new Date(d+"T12:00:00").getDay(),n=dayNum(d),mode=$("cl").value,plan=PLAN[dow];
@@ -191,5 +193,9 @@ $("dt").onchange=function(){SHIFT=0;build()};$("cl").onchange=build;$("reroll").
 function load(){
   try{var c=localStorage.getItem("apexCSV");if(c){var co=fromCSV(c);if(co.length){OFFERS=co;build()}}}catch(e){}
   fetch(SHEET_URL+"&t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var out=fromCSV(t);if(!out.length)throw 0;OFFERS=out;try{localStorage.setItem("apexCSV",t)}catch(e){}build()}).catch(function(){if(!OFFERS.length)$("app").innerHTML='<div class="empty">مش قادر أقرا الأوفرات. جرّب تاني.</div>'})}
+var ri=$("refin"),rs=$("refst");
+try{ri.value=localStorage.getItem("apexAdsRef")||""}catch(e){}
+function upr(){rs.textContent=ri.value.trim()?"✅":"⚠️ من غير كود المرشح مش هيعرف يقدّم"}
+upr();ri.oninput=function(){try{localStorage.setItem("apexAdsRef",ri.value.trim())}catch(e){}upr();build()};
 load();
 </script></body></html>
