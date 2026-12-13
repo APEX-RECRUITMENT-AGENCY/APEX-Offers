@@ -26,28 +26,21 @@
   <p class="muted">Generate recruitment posts with referral links for Facebook & WhatsApp</p>
 
   <div class="card">
-    <h3>📋 الخطوة 1: اختار نوع المحتوى</h3>
+    <h3>📋 الخطوة 1: اختار الوظيفة أو المحتوى</h3>
     <div class="form-group">
-      <label>نوع المحتوى:</label>
-      <select id="contentType">
-        <option value="referral">عرض وظيفة بشارة Referral</option>
-        <option value="course">ترويج كورس تدريبي</option>
-        <option value="achievement">إنجاز ريكروتر</option>
-      </select>
+      <label>اختار الوظيفة (من الشيت):</label>
+      <select id="offerSelector"><option value="">-- اختار وظيفة --</option></select>
     </div>
     <div class="form-group"><label>اسم الريكروتر:</label><input type="text" id="recruterName" placeholder="اسم الريكروتر"></div>
-    <div class="form-group"><label>اسم الوظيفة / الكورس:</label><input type="text" id="jobTitle" placeholder="اسم الوظيفة أو الكورس"></div>
-    <div class="form-group"><label>اسم الشركة:</label><input type="text" id="companyName" placeholder="اسم الشركة"></div>
     <div class="form-group"><label>كود الرابط (ref code):</label><input type="text" id="refCode" placeholder="مثال: REC001"></div>
   </div>
 
   <div class="card">
     <h3>🖼️ الخطوة 2: توليد الصورة (Canvas)</h3>
-    <p>الصورة بتتولد تلقائياً مع اسم الوظيفة والكود:</p>
-    <div class="canvas-placeholder" id="canvasArea">
-      <div>الصورة هتظهر هنا بعد توليدها</div>
-    </div>
     <button class="btn p" onclick="generateCanvas()">توليد الصورة</button>
+    <div class="canvas-placeholder" id="canvasArea">
+      <div>الصورة هتظهر هنا بعد التوليد</div>
+    </div>
   </div>
 
   <div class="card">
@@ -64,40 +57,62 @@
   </div>
 </div>
 
+<script src="tools.js"></script>
 <script>
+APEX.start({});
+var OFFERS = [];
+
+function populateOffers() {
+  APEX.loadOffers(function(data) {
+    OFFERS = data;
+    const sel = document.getElementById('offerSelector');
+    data.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.id;
+      opt.textContent = o.c + " - " + o.t;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+document.getElementById('offerSelector').addEventListener('change', function() {
+  const o = OFFERS.find(x => x.id === this.value);
+  if (!o) return;
+  document.getElementById('jobTitle').value = o.t;
+  document.getElementById('companyName').value = o.c;
+  updateCaption(o);
+});
+
+function updateCaption(o) {
+  const ref = document.getElementById('refCode').value || 'YOUR_CODE';
+  document.getElementById('caption').value = `🎉 فرصة شغل جديدة: ${o.t} في شركة ${o.c}.\nللاستفسار والتقديم: ${APEX.indexUrl(o.id)}&ref=${ref}`;
+}
+
 function generateCanvas() {
-  const title = document.getElementById('jobTitle').value || 'وظيفة جديدة';
+  const o = OFFERS.find(x => x.id === document.getElementById('offerSelector').value);
+  if (!o) { alert("اختار وظيفة أولاً"); return; }
   const ref = document.getElementById('refCode').value || 'REC001';
-  const canvas = document.getElementById('canvasArea');
-  canvas.innerHTML = `
+  document.getElementById('canvasArea').innerHTML = `
     <div style="background: linear-gradient(135deg, var(--accent), #e84393); color: white; padding: 32px; border-radius: 12px; text-align: center;">
-      <h2 style="margin:0 0 12px 0;">${title}</h2>
-      <p style="margin:0 0 16px 0;">#ApexRecruitment #هندسة_بشرية</p>
-      <p style="margin:0;">ref: ${ref}</p>
+      <h2>${o.t}</h2>
+      <p>#ApexRecruitment #هندسة_بشرية</p>
+      <p style="margin-top: 16px;">ref: ${ref}</p>
     </div>
   `;
 }
 
 function copyCaption() {
-  const textarea = document.getElementById('caption');
-  const text = textarea.value || '🎉 ترشيح جديد من Apex Recruitment! وظائف خدمة عملاء واتصالات.';
-  navigator.clipboard.writeText(text).then(() => { alert('✅ تم نسخ النص'); });
+  navigator.clipboard.writeText(document.getElementById('caption').value).then(() => alert('✅ تم النسخ'));
 }
 
 document.getElementById('refCode').addEventListener('input', function() {
-  const ref = this.value || 'REC001';
-  const hash = btoa(ref).split('').reduce((a,b)=>a+b.charCodeAt(0).toString(36),'').substring(0,8);
-  const url = `https://apex-ra.com/offers?job=${hash}&ref=${ref}`;
-  document.getElementById('refLinkText').textContent = url;
+  const o = OFFERS.find(x => x.id === document.getElementById('offerSelector').value);
+  if (o) updateCaption(o);
+  document.getElementById('refLinkText').textContent = APEX.indexUrl(o?.id) + "&ref=" + this.value;
   document.getElementById('refLink').style.display = 'block';
 });
 
-document.getElementById('jobTitle').addEventListener('input', function() {
-  const textarea = document.getElementById('caption');
-  if (!textarea.value) {
-    textarea.value = `🎉 فرصة شغل جديدة: ${this.value || 'وظيفة جديدة'} في Apex Recruitment.\nللاستفسار والتقديم: راسلنا.`;
-  }
-});
+populateOffers();
 </script>
 </body>
 </html>
