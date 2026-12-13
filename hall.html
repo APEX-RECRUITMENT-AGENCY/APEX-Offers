@@ -24,7 +24,6 @@ h1{margin:6px 0 0;font-size:21px}h2{font-size:17px;margin:4px 0 10px}
 .b.on,.b.p{background:linear-gradient(180deg,#f02a2a,#a50f0f);border:0;font-weight:700}
 .lk{color:var(--mu);text-decoration:none;font-size:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px;border-inline-start:3px solid var(--c,var(--acc))}
-.card.click{cursor:pointer}.card.click:active{background:#1b1b1e}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .name{font-weight:700;font-size:16px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}
@@ -32,19 +31,25 @@ h1{margin:6px 0 0;font-size:21px}h2{font-size:17px;margin:4px 0 10px}
 .st b{display:block;font-size:20px}.st span{font-size:12px;color:var(--mu)}
 .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;border:1px solid var(--bd);color:var(--mu);margin-inline-end:4px}
 .badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;color:var(--sc,#aaa);border:1px solid var(--sc,#555);background:color-mix(in srgb,var(--sc,#555) 16%,transparent)}
-.stc-new{--sc:#4da3ff}.stc-contacted{--sc:#f5b942}.stc-interview{--sc:#b57bff}.stc-accepted{--sc:#2ecc71}.stc-validated{--sc:#1abc9c}.stc-hired{--sc:#ffd24d}.stc-rejected{--sc:#ff5a5a}.stc-no_answer{--sc:#9aa0a6}
 input,select{width:100%;background:#0f0f11;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:15px;font-family:inherit;margin-bottom:10px}
 .empty{text-align:center;color:var(--mu);padding:30px 0}
-.ch{margin-inline-start:14px;border-inline-start:1px dashed var(--bd);padding-inline-start:10px;margin-top:6px}
-.cand{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);text-decoration:none;color:inherit}
-.cand:last-child{border-bottom:0}
-.cand small{display:block;color:var(--mu);font-size:12px}
-.open{font-size:12px;color:var(--blue);white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--bd);font-size:14px}
+th{color:var(--mu);font-size:13px}
 </style>
 </head>
 <body><div class="w">
 <header><img src="logo.png" alt="" onerror="this.style.display='none'"><h1>قاعة الشهرة</h1><div class="mu" id="me"></div></header>
-<div class="top"><a class="lk" href="team.html">&larr; رجوع للريكروترز</a><a class="lk" href="recruiter-profile.html">ملف الريكروتر</a></div>
+<div class="top"><a class="lk" href="team.html">&larr; رجوع للسيستم</a><a class="lk" href="recruiter-profile.html">ملف الريكروتر</a></div>
+
+<section class="card" id="login" hidden style="max-width:420px;margin:30px auto">
+  <p>سجّل دخول بحساب التيم لعرض قاعة الشهرة.</p>
+  <label class="mu">الإيميل</label><input id="em" type="email" dir="ltr" autocomplete="username">
+  <label class="mu">الباسورد</label><input id="pw" type="password" dir="ltr" autocomplete="current-password">
+  <div id="lerr" style="color:var(--bad);margin-bottom:10px;font-size:13px"></div>
+  <button class="b p" id="lgo" type="button" style="width:100%">دخول</button>
+</section>
+
 <div id="app"><div class="empty">جاري التحميل...</div></div>
 </div>
 
@@ -57,7 +62,7 @@ var STL={new:"جديد",contacted:"تم التواصل",interview:"انترفي�
 var ROL={owner:"المالك",admin:"أدمن",unit_manager:"يونيت مانجر",team_leader:"تيم ليدر",senior_recruiter:"سينيور ريكروتر",recruiter:"ريكروتر"};
 
 function $(i){return document.getElementById(i)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"":"&quot;","'":"&#39;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function langAr(){try{return localStorage.getItem("apexLang")==="ar"}catch(e){return true}}
 function n(v){return Number(v||0).toLocaleString(langAr()?"ar-EG":"en-US")}
 
@@ -69,57 +74,70 @@ async function loadRPC(name,args){
 
 async function loadHall(period){
   S.period=period||"90d";
-  var r=await loadRPC("hall_of_fame",{p_limit:S.period==="week"?10:20});
-  if(r.error){$('app').innerHTML='<div class="empty">'+(r.error.message||"خطأ")+'</div>';return}
-  S.hallData=r.data||{};
-  renderHall();
+  try {
+    var r=await sb.rpc("hall_of_fame",{p_limit:20});
+    if(r.error) throw new Error(r.error.message);
+    S.hallData=r.data||{};
+    renderHall();
+  } catch(e) {
+    // Fallback if hall_of_fame rpc fails or doesn't exist yet
+    $('app').innerHTML='<div class="empty">تعذر تحميل قاعة الشهرة. تأكد من تشغيل ملف promotions.sql في Supabase.<br><small style="color:var(--bad)">'+esc(e.message)+'</small></div>';
+  }
 }
 
 function renderHall(){
   var L=langAr();
   var data=S.hallData||{};
   var recruiters=data.recruiters||[];
-  if(!recruiters.length){$('app').innerHTML='<div class="empty">لا يوجد بياناتhalle حالياً.</div>';return}
-  var html='<div class="card"><h2>'+(L?"أفضل الريكروترز":"Top Recruiters")+' ('+recruiters.length+')</h2>';
-  html+='<div class="stats"><div class="st"><b>'+n(data.totalPoints||0)+'</b><span>'+(L?"إجمالي النقاط":"Total points")+'</span></div></div>';
-  html+='<table><thead><tr><th>'+(L?"الاسم":"Name")+'</th><th>'+(L?"الدور":"Role")+'</th><th>'+(L?"النقاط":"Points")+'</th><th>'+(L?"الشرائح":"Streak")+'</th><th>'+(L?"الشارات":"Badges")+'</th></tr></thead><tbody>';
+  if(!recruiters.length){$('app').innerHTML='<div class="empty">لا توجد بيانات في قاعة الشهرة حالياً.</div>';return}
+  var html='<div class="tabs">';
+  html+='<button class="b'+(S.period==="week"?" on":"")+'" data-period="week">اسبوع</button>';
+  html+='<button class="b'+(S.period==="90d"?" on":"")+'" data-period="90d">٩٠ يوم</button>';
+  html+='</div>';
+  html+='<div class="card"><h2>أفضل الريكروترز ('+recruiters.length+')</h2>';
+  html+='<table><thead><tr><th>المركز</th><th>الاسم</th><th>الدور</th><th>النقاط (٩٠ يوم)</th><th>الاستمرار</th><th>الشارات</th></tr></thead><tbody>';
   recruiters.forEach(function(r,i){
-    var roleLabel=(r.role==="recruiter"?"جونيور":(r.role==="senior_recruiter"?"سينيور":(r.role==="team_leader"?"تيم ليدر":r.role)));
-    var roleIcon=(r.role==="recruiter"?"🥉":(r.role==="senior_recruiter"?"🥈":(r.role==="team_leader"?"🥇":"🎖️")));
-    var badges=(r.badges||"[]");
-    try{var b=JSON.parse(badges||"[]");badges=b.map(function(bd){return'<span class="badge stc-'+(STL[bd]||bd)+"">'+esc(STL[bd]||bd||"")+'</span>'}).join("")}catch(e){badges="";}
+    var roleLabel=(ROL[r.role]||r.role);
+    var badges=(r.badges||[]);
+    var badgeHtml=badges.map(function(bd){return'<span class="badge">'+esc(bd.ar||bd.id||"")+'</span>'}).join(" ");
     html+='<tr>'+
-      '<td>'+(r.name||"")+'</td>'+
-      '<td>'+roleLabel+' '+roleIcon+'</td>'+
-      '<td>'+n(r.points_90d||0)+'</td>'+
-      '<td>'+n(r.streak||0)+'</td>'+
-      '<td>'+badges+'</td>'+
+      '<td><b>#'+r.rank+'</b></td>'+
+      '<td><a href="recruiter-profile.html?uid=" style="color:var(--tx);text-decoration:none"><b>'+esc(r.name)+'</b></a></td>'+
+      '<td>'+roleLabel+'</td>'+
+      '<td><b>'+n(r.points_90d)+'</b></td>'+
+      '<td>'+n(r.streak)+' يوم</td>'+
+      '<td>'+badgeHtml+'</td>'+
     '</tr>';
   });
-  html+='</tbody></table>';
-  html+='</div>';
+  html+='</tbody></table></div>';
   $('app').innerHTML=html;
+
+  document.querySelectorAll("[data-period]").forEach(function(b){
+    b.onclick=function(){loadHall(this.getAttribute("data-period"))};
+  });
 }
 
 async function init(){
   var s=await sb.auth.getSession();
-  if(!s.data.session){$('app').innerHTML='<div class="empty">سجّل دخول من صفحة التيم الأول.<br><br><a class="b p" href="team.html">فتح صفحة التيم</a></div>';return}
+  if(!s.data.session){
+    $('login').hidden=false;
+    $('app').innerHTML='';
+    return;
+  }
   var p=await sb.from("profiles").select("*").eq("id",s.data.session.user.id).maybeSingle();
-  if(p.error||!p.data){$('app').innerHTML='<div class="empty">الحساب مش متسجل في السيستم.</div>';return}
-  S.me=p.data;$('me').textContent=S.me.full_name+" · "+(ROL[S.me.role]||S.me.role);
+  if(p.error||!p.data){$('app').innerHTML='<div class="empty">الحساب غير مسجل في السيستم.</div>';return}
+  S.me=p.data;
+  $('me').textContent=S.me.full_name+" · "+(ROL[S.me.role]||S.me.role);
   loadHall("90d");
-  // period tabs
-  var L=langAr();
-  var html='<div class="tabs">';
-  html+='<button class="b'+(S.period==="week"?" on":"")+'" data-period="week">'+(L?"اسبوع":"Week")+'</button>';
-  html+='<button class="b" data-period="90d">'+(L?"90 يوم","90d")+'</button>';
-  html+='<button class="b" data-period="all">'+(L?"كل الفترات","All")+'</button>';
-  html+='</div>';
-  $('app').innerHTML=html;
-  document.querySelectorAll("[data-period]").forEach(function(b){b.addEventListener("click",function(){
-    loadHall(this.getAttribute("data-period"));
-  })});
 }
+
+$('lgo').onclick=async function(){
+  $('lerr').textContent='';
+  var res=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(res.error){$('lerr').textContent="الإيميل أو الباسورد خطأ.";return}
+  $('login').hidden=true;
+  init();
+};
 
 init();
 </script>
