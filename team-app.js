@@ -42,7 +42,7 @@ function appView(){
 (RANK[me.role]<=1?'<button class="tab'+(S.tab==="cp"?" on":"")+'" data-tab="cp">&#128279; '+(lang==="ar"?"بوابة العميل":"Client Portal")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
 '<button class="tab'+(S.tab==="lb"?" on":"")+'" data-tab="lb">&#127942; '+(lang==="ar"?"الترتيب":"Leaderboard")+'</button>'+
-'<button class="tab'+(S.tab==="rr"?" on":"")+'" data-tab="rr">&#129309; '+(lang==="ar"?"أحضر عشرة":"Bring 10")+'</button>'+
+'<button class="tab'+(S.tab==="rr"?" on":"")+'" data-tab="rr">&#129309; '+(lang==="ar"?"أحضر 10":"Bring 10")+'</button>'+
   '<a class="tab" href="achievements.html" style="text-decoration:none;color:inherit">&#127941; '+(lang==="ar"?"الإنجازات":"Achievements")+'</a>'+
 '<button class="tab'+(S.tab==="jl"?" on":"")+'" data-tab="jl">&#128279; '+(lang==="ar"?"لينكات الوظايف":"Job links")+'</button>'+
   '<button class="tab'+(S.tab==="me"?" on":"")+'" data-tab="me">&#128100; '+(lang==="ar"?"بروفايلي":"Profile")+'</button>'+
@@ -173,7 +173,7 @@ async function rrRender(){
   var d=await rrData();
   var st=d.stats,rc=d.rewards,se=d.settings,me=S.me;
   var owner=me.role==="owner"||me.role==="admin";
-  var h='<div class="card"><div class="name">&#129309; '+(ar?"أحضر عشرة — مكافآت التجنيد":"Bring 10 — Recruiter referral rewards")+'</div>';
+  var h='<div class="card"><div class="name">&#129309; '+(ar?"أحضر 10 — مكافآت تجنيد الريكروترز":"Bring 10 — Recruiter referral rewards")+'</div>';
   h+='<div class="mute" style="margin-top:6px">'+(ar?"لينك التجنيد الخاص بك (كل من يسجل من خلاله يُحسب لك مجنّد):":"Your recruit link (everyone who signs up through it counts as your recruit):")+'</div>';
   h+='<div class="row" style="margin-top:6px;flex-wrap:wrap;gap:8px"><div class="link" style="flex:1;min-width:240px">'+esc(rrBase())+'</div>'+
     '<button class="btn sm pri" data-act="rrcopy">&#128203; '+ar?"نسخ":"Copy"+'</button>'+
