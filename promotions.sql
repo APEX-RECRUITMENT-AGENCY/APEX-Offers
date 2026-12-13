@@ -909,37 +909,6 @@ end $fn$;
 revoke execute on function public.recruiter_profile(uuid) from public, anon;
 grant execute on function public.recruiter_profile(uuid) to authenticated;
 
--- Hall of Fame: top recruiters by points (last 90 days), with their badges and titles
-create or replace function public.hall_of_fame(p_limit int default 10)
-returns jsonb language plpgsql stable security definer set search_path = public as $fn$
-declare
-  result jsonb := '{}';
-  r record;
-  ranked jsonb;
-begin
-  select jsonb_agg(jsonb_build_object('rank', x.rank, 'name', x.full_name, 'role', x.role,
-    'points_90d', x.points, 'badges', x.badges, 'titles', x.titles, 'streak', x.streak))
-    into ranked
-  from (
-    select dense_rank() over (order by p.points desc) as rank,
-           p.id, p.full_name, p.role,
-           coalesce(public.user_points(p.id, d90_from, d_to), 0) as points,
-           (select jsonb_agg(jsonb_build_object('id',b.id,'ar',b.name_ar,'en',b.name_en,'icon',b.icon))
-            from public.badges b join public.user_badges ub on ub.badge_id = b.id
-            where ub.user_id = p.id) as badges,
-           public.user_titles(p.id) as titles,
-           public.user_streak(p.id) as streak
-    from public.profiles p
-    where p.role in ('recruiter','senior_recruiter','team_leader','unit_manager') and coalesce(p.active,true)
-    order by points desc, p.full_name
-    limit p_limit
-  ) x;
-  result := jsonb_set(result, '{recruiters}', coalesce(ranked,'[]'::jsonb));
-  return result;
-end $fn$;
-revoke execute on function public.hall_of_fame(int) from public, anon;
-grant execute on function public.hall_of_fame(int) to authenticated;
-
 -- get a specific recruiter's Hall of Fame card (name + role + weekly points + streak + badge summary)
 create or replace function public.recruiter_hall_card(p_uid uuid)
 returns jsonb language plpgsql stable security definer set search_path = public as $fn$
