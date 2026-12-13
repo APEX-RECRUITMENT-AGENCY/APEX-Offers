@@ -1,0 +1,273 @@
+<!-- Team Leader Dashboard (لوحة Team Leader)
+     Shows recruiter's team stats, progress, and quality metrics
+     Part of Phase 4 per spec docx Doc Item 4 -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Recruitment - Team Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --fg: #e8e8e8;
+      --accent: #ff2e63;
+      --muted: #6b6b6b;
+      --card: #1a1a1a;
+      --green: #00e676;
+      --red: #ff5252;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'IBM Plex Sans Arabic', sans-serif; margin: 0; padding: 20px; background: var(--bg); color: var(--fg); }
+    .max-w { max-width: 1000px; margin: 0 auto; }
+    .card { background: var(--card); padding: 24px; border-radius: 8px; margin: 20px 0; border: 1px solid var(--muted); }
+    .accent { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin: 4px 0; }
+    .btn:disabled { background: var(--muted); cursor: not-allowed; }
+    .form-group { margin: 16px 0; }
+    .form-group label { display: block; margin: 8px 0; }
+    .form-group input, .form-group select { width: 100%; padding: 8px; background: var(--bg); border: 1px solid var(--muted); color: var(--fg); border-radius: 4px; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 12px; border: 1px solid var(--muted); text-align: right; }
+    .table th { background: var(--bg); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <div class="max-w">
+    <h1>لوحة Team Leader — Apex Recruitment</h1>
+    <p class="muted">مرحباً بك. اطلع على أداء فريقك والإحصائيات اليومية.</p>
+
+    <!--Profile selector-->
+    <div class="card">
+      <h3>👤 حسابي</h3>
+      <label>اسم recruter:</label>
+      <input type="text" id="tlName" placeholder="اسمي recruter">
+      <label>الراتب الشهري:</label>
+      <input type="number" id="tlSalary" placeholder="الراتب">
+      <button class="btn" onclick="loadTeamStats()">تحميل الإحصائيات</button>
+    </div>
+
+    <!--Team stats card-->
+    <div class="card" id="teamStats" style="display: none;">
+      <h3>📊 إحصائيات الفريق</h3>
+      <div class="table">
+        <thead>
+          <tr><th>المetric</th><th>القيمة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>إجمالي المرشحين</td><td><span id="total_candidates">-</span></td></tr>
+          <tr><td>متقدمين جدد هذا الشهر</td><td><span id="new_this_month">-</span></td></tr>
+          <tr><td>قيد إنترفيو</td><td><span id="interviewing">-</span></td></tr>
+          <tr><td>تم التعيين</td><td><span id="hired">-</span></td></tr>
+          <tr><td>متوسط أيام التعيين</td><td><span id="avg_days_hire">-</span></td></tr>
+        </tbody>
+      </div>
+    </div>
+
+    <!--Stalled candidates card-->
+    <div class="card" id="stalledCard" style="display: none;">
+      <h3>🚦 مرشحينواقفين (3+ أيام)</h3>
+      <div class="table">
+        <thead>
+          <tr><th>اسم المرشح</th><th>الحالة</th><th>الشركة</th><th>الريكروتر</th><th>أيام واقف</th></tr>
+        </thead>
+        <tbody id="stalledTableBody">
+          <!-- filled by JS -->
+        </tbody>
+        <tfoot>
+          <tr><td colspan="5" class="hint" id="stalledHint">لا يوجد مرشحينواقفين.</td></tr>
+        </tfoot>
+      </div>
+    </div>
+
+    <!--Quality metrics card-->
+    <div class="card" id="qualityCard" style="display: none;">
+      <h3>🛡️ مؤشرات الجودة</h3>
+      <div class="table">
+        <thead>
+          <tr><th>المetric</th><th>القيمة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>تغييرات role غير مصرحة</td><td><span id>unauthorized_changes">-</span></td></tr>
+          <tr><td>مكافآت pending outstanding</td><td><span id="pending_rewards">-</span></td></tr>
+          <tr><td>متوسط وقت الرد</td><td><span id="avg_response">-</span></td></tr>
+        </tbody>
+      </div>
+    </div>
+
+    <!--Promote team member form-->
+    <div class="card" style="margin-top: 32px;">
+      <h3>📈 ترقية عضو فريق</h3>
+      <div class="form-group">
+        <label>اسم recruter للترقية:</label>
+        <input type="text" id="promoteName" placeholder="اسم recruter">
+      </div>
+      <div class="form-group">
+        <label>الترقية إلى:</label>
+        <select id="promoteTo">
+          <option value="senior">Senior</option>
+          <option value="team_leader">Team Leader</option>
+          <option value="unit_manager">Unit Manager</option>
+          <option value="owner">Owner</option>
+        </select>
+      </div>
+      <button class="btn" onclick="promoteTeamMember()">ترقية</button>
+      <p class="hint">يستخدم دالة validate_role_transition للتأكد من الانتقال المسموح.</p>
+    </div>
+  </div>
+
+  <script>
+    // Load team stats via RPC
+    async function loadTeamStats() {
+      const name = document.getElementById('tlName').value || '';
+      const payload = name ? { p_recruiter_name: name } : {};
+
+      try {
+        // Try daily_report first, then fallback
+        const { data, error } = await sb.rpc('daily_report', { p_day: new Date().toLocaleDateString('en-CA', {timeZone: 'Africa/Cairo'}) });
+
+        if (error) {
+          alert('مشكلة في تحميل البيانات: ' + (error.message || ''));
+          return;
+        }
+
+        // Display basic stats from daily report
+        const d = data || {};
+        document.getElementById('total_candidates').innerText = d.total_candidates || '-';
+        document.getElementById('new_this_month').innerText = d.new_recruits || '-';
+        document.getElementById('interviewing').innerText = d.interviewing || '-';
+        document.getElementById('hired').innerText = d.hired || '-';
+        document.getElementById('avg_days_hire').innerText = d.avg_days_to_hire || '-';
+
+        // Show cards
+        document.getElementById('teamStats').style.display = 'block';
+        document.getElementById('stalledCard').style.display = 'none';
+        document.getElementById('qualityCard').style.display = 'none';
+
+      } catch (err) {
+        alert('حدث خطأ: ' + err.message);
+      }
+    }
+
+    // Fetch stalled candidates
+    async function loadStalledCandidates() {
+      try {
+        const { data, error } = await sb.rpc('stale_leads', { p_days: 3 });
+
+        const tbody = document.getElementById('stalledTableBody');
+        const hint = document.getElementById('stalledHint');
+
+        if (error || !data || data.length === 0) {
+          hint.style.display = 'block';
+          tbody.innerHTML = '';
+          return;
+        }
+
+        hint.style.display = 'none';
+        tbody.innerHTML = data.map(c => `
+          <tr>
+            <td>${c.name || '-'}</td>
+            <td><span class="status-dot" style="background: #ffa502;"></span>${c.status || '-'}</td>
+            <td>${c.company || '-'}</td>
+            <td>${c.recruiter || '-'}</td>
+            <td>${c.days_stuck || '-'}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('stalledCard').style.display = 'block';
+        document.getElementById('teamStats').style.display = 'none';
+        document.getElementById('qualityCard').style.display = 'none';
+
+      } catch (err) {
+        alert('Error loading stalled: ' + err.message);
+      }
+    }
+
+    // Quality check
+    async function checkQuality() {
+      if (!confirm('تريد تفتيش الجودة؟ هذا سيبحث عن تغييرات role غير مصرحة.')) return;
+
+      try {
+        const { data, error } = await sb.rpc('quality_audit', {});
+
+        const tbody = document.getElementById('qualityTableBody');
+        const { data: q, error: qe } = await sb.rpc('quality_summary', {});
+
+        if (qe || !q) {
+          alert('لا توجد بيانات جودة متاحة حاليا.');
+          return;
+        }
+
+        // Display quality summary
+        document.getElementById('unauthorized_changes').innerText = q.unauthorized_role_changes || 0;
+        document.getElementById('pending_rewards').innerText = q.pending_rewards || 0;
+        document.getElementById('avg_response').innerText = q.avg_response_time || '-';
+
+        // Show quality card, hide others
+        document.getElementById('qualityCard').style.display = 'block';
+        document.getElementById('teamStats').style.display = 'none';
+        document.getElementById('stalledCard').style.display = 'none';
+
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    // Promote team member
+    async function promoteTeamMember() {
+      const name = document.getElementById('promoteName').value || '';
+      const to = document.getElementById('promoteTo').value || '';
+
+      if (!name || !to) {
+        alert('ادخل اسم recruter ورقم الترقية');
+        return;
+      }
+
+      if (!confirm(`ترقية ${name} إلى ${to}؟ هذا سيستخدم validate_role_transition.`)) return;
+
+      try {
+        const { data, error } = await sb.rpc('validate_role_transition', {
+          p_old_role: '',  -- will be fetched from profiles
+          p_new_role: to
+        });
+
+        if (error) {
+          alert('Error: ' + error.message);
+          return;
+        }
+
+        if (data === 'ok') {
+          // Actually perform the promotion via RPC
+          const { data: promo, error: pe } = await sb.rpc('promote_recruiter', {
+            p_recruiter_name: name,
+            p_new_role: to
+          });
+
+          if (pe) {
+            alert('Error during promotion: ' + pe.message);
+            return;
+          }
+
+          alert('✅ تم الترقية بنجاح: ' + name + ' → ' + to);
+          loadTeamStats();
+        } else {
+          alert('❌ هذه الترقية غير مسموحةaccording to quality rules.');
+        }
+
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    // Initial load
+    window.onload = function() {
+      // No auto-load - user must click buttons
+    };
+  </script>
+</body>
+</html>
