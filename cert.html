@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Apex Academy certificate</title>
+<link rel="icon" type="image/png" href="apex-logo-144.png">
+<link rel="stylesheet" href="team.css?v=3">
+</head>
+<body>
+<div class="wrap">
+  <header><div class="brandrow" style="flex:1"><img class="logo" src="apex-logo-144.png" alt="Apex"><div class="brand" style="flex:none">APEX · Academy</div></div><div class="hbtns"><button class="btn sm" id="lg">AR / EN</button></div></header>
+  <main id="app"><div class="card box mute">...</div></main>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var lang="en";try{lang=localStorage.getItem("apexLang")||"en"}catch(e){}
+function T(a,e){return lang==="ar"?a:e}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var code=(new URLSearchParams(location.search).get("c")||"").trim();
+var cfg=window.APEX_CONFIG||{},sb=null,res=undefined;
+try{if(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY)}catch(e){}
+function paint(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  var h;
+  if(res===undefined)h='<div class="card box mute">'+T("بيتأكد...","Checking...")+'</div>';
+  else if(res===null)h='<div class="card box"><h2>'+T("الشهادة مش موجودة","Certificate not found")+'</h2><p class="mute">'+T("اتأكد من اللينك أو الكود.","Check the link or the code.")+'</p></div>';
+  else{
+    var d="";try{d=new Date(res.issued_at).toLocaleDateString(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"long",year:"numeric"})}catch(e){}
+    h='<div class="card box" style="text-align:center;max-width:520px"><img src="apex-logo-144.png" alt="Apex" style="width:84px;height:84px;border-radius:20px;border:1px solid #8a8f94;box-shadow:0 0 30px rgba(217,22,22,.5)">'+
+      '<p class="mute" style="margin:16px 0 4px">'+T("شهادة إتمام","Certificate of completion")+'</p>'+
+      '<h1 style="margin:0 0 6px">'+esc(res.name)+'</h1>'+
+      '<p style="margin:0 0 4px">'+T("أتمّ بنجاح","has successfully completed")+'</p>'+
+      '<div class="name">'+esc(lang==="ar"?res.course_ar:res.course_en)+'</div>'+
+      '<p class="mute">Apex Recruitment Agency · '+esc(d)+'</p>'+
+      '<p class="ok" style="margin-top:12px">&#10003; '+T("شهادة صحيحة","Verified certificate")+'</p></div>';
+  }
+  document.getElementById("app").innerHTML=h;
+}
+document.getElementById("lg").onclick=function(){lang=lang==="ar"?"en":"ar";try{localStorage.setItem("apexLang",lang)}catch(e){}paint()};
+paint();
+if(!sb||!code){res=null;paint()}
+else sb.rpc("academy_verify_certificate",{p_code:code}).then(function(r){res=(r.error||!r.data)?null:r.data;paint()},function(){res=null;paint()});
+})();
+</script>
+</body>
+</html>
