@@ -41,6 +41,7 @@ function appView(){
   (isBoss()?'<button class="tab'+(S.tab==="cl"?" on":"")+'" data-tab="cl">&#128279; '+(lang==="ar"?"لينكات الشركات":"Company links")+'</button>':'')+
 (RANK[me.role]<=1?'<button class="tab'+(S.tab==="cp"?" on":"")+'" data-tab="cp">&#128279; '+(lang==="ar"?"بوابة العميل":"Client Portal")+'</button>':'')+
   (RANK[me.role]<=1?'<button class="tab'+(S.tab==="amb"?" on":"")+'" data-tab="amb">&#127891; '+(lang==="ar"?"سفراء الجامعات":"Ambassadors")+'</button>':'')+
+'<button class="tab'+(S.tab==="acad"?" on":"")+'" data-tab="acad">&#127891; '+(lang==="ar"?"الأكاديمية":"Academy")+'</button>'+
 '<button class="tab'+(S.tab==="lb"?" on":"")+'" data-tab="lb">&#127942; '+(lang==="ar"?"الترتيب":"Leaderboard")+'</button>'+
 '<button class="tab'+(S.tab==="rr"?" on":"")+'" data-tab="rr">&#129309; '+(lang==="ar"?"أحضر 10":"Bring 10")+'</button>'+
   '<a class="tab" href="achievements.html" style="text-decoration:none;color:inherit">&#127941; '+(lang==="ar"?"الإنجازات":"Achievements")+'</a>'+
@@ -57,6 +58,7 @@ function renderList(){
   if(S.tab==="jl"){jlInit();return}
   if(S.tab==="home"){homeRender();return}
   if(S.tab==="amb"){ambRender();return}
+  if(S.tab==="acad"){acadRender();return}
   if(S.tab==="iq"){iqRender();if(!IQ.rows&&!IQ.busy)iqLoad();return}
   if(S.tab==="rr"){rrRender();return}
   if(S.tab==="pri"){tpRender();if(!TP.rows&&!TP.busy)tpLoad();return}
@@ -220,4 +222,18 @@ function cpRender(){
     });
   }else{h+='<p class="mute">'+(ar?"مفيش ردود لسه":"No client decisions yet")+'</p>';}
   el.innerHTML=h
+}
+
+function acadRender(){
+  var ar=lang==="ar",h='',me=S.me;
+  h+='<div class="card" style="padding:24px;"><div class="name">&#127891; '+(ar?'الأكاديمية':'Academy')+'</div>';
+  h+='<div class="mute" style="margin-top:8px">'+(ar?'جاري التحميل...':'Loading...')+'</div></div>';
+  document.getElementById('list').innerHTML=h;
+  // Mock data simulation:
+  setTimeout(()=>{
+    var h2='<div class="card"><div class="name">'+(ar?'مرحباً بك في أكاديمية إيجينسي':'Welcome to Apex Academy')+'</div>';
+    h2+='<p class="mute">'+(ar?'الدروس والكورسات هتظهر هنا.':'Courses and lessons will appear here.')+'</p>';
+    h2+='<div class="acts"><button class="btn pri" data-act="academyStart">'+(ar?'ابدأ التدريب':'Start Training')+'</button></div></div>';
+    document.getElementById('list').innerHTML=h2;
+  }, 500);
 }
