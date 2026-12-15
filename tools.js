@@ -2,7 +2,7 @@
 (function(){
   var d=document,h=d.documentElement,KEY="apexLang",lang="ar";
   var WA="201115634954";
-  var SHEET_URL="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers";
+  var SHEET_URL="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers&headers=1";
   try{var s=localStorage.getItem(KEY);if(s==="en"||s==="ar")lang=s}catch(e){}
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}

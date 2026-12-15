@@ -2,7 +2,7 @@
 // Run by GitHub Actions. Local test: CSV_FILE=offers.csv node tools-build/build-jobs.mjs
 import fs from "node:fs";
 const SITE="https://apex-ra.com";
-const SHEET="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers";
+const SHEET="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers&headers=1";
 const MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note"};
 const LB={pay:"المرتب والمزايا",sh:"مواعيد الشغل",w:"طريقة الشغل",loc:"المكان",lang:"اللغة والمستوى",exp:"الخبرة",grad:"المؤهل",nat:"الجنسية",age:"السن",tr:"المواصلات",iv:"الإنترفيو",note:"ملاحظات"};
 const ORDER=["pay","sh","w","loc","lang","exp","grad","nat","age","tr","iv","note"];

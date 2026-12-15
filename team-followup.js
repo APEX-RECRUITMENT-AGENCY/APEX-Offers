@@ -1,5 +1,5 @@
 var TOFF=[];
-async function loadTOff(){try{var res=await fetch("https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers");if(!res.ok)return;var rows=csvRows(await res.text());if(rows.length<2)return;
+async function loadTOff(){try{var res=await fetch("https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers&headers=1");if(!res.ok)return;var rows=csvRows(await res.text());if(rows.length<2)return;
   var hd=rows[0].map(function(h){return String(h).trim().toLowerCase()}),ix=function(n){return hd.indexOf(n)},m={st:ix("status"),c:ix("company"),t:ix("position"),loc:ix("location"),lang:ix("language and level"),exp:ix("experience"),age:ix("age"),w:ix("work mode")},out=[];
   rows.slice(1).forEach(function(r){var g=function(k){return m[k]>-1?String(r[m[k]]||"").trim():""};if(/^active$/i.test(g("st"))&&g("c")&&g("t"))out.push({c:g("c"),t:g("t"),loc:g("loc"),lang:g("lang"),exp:g("exp"),age:g("age"),w:g("w").toUpperCase()})});
   if(out.length){TOFF=out;if(S.cand||S.tab==="home")render()}}catch(e){}}

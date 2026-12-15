@@ -83,7 +83,7 @@ function jlInit(){
   if(JL.rows){jlList();return}
   $("jl_l").innerHTML='<p class="mute">'+(ar?"بنحمّل الوظايف…":"Loading jobs…")+'</p>';
   if(JL.busy)return;JL.busy=true;
-  fetch("https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers&t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){JL.rows=jlParse(t);JL.busy=false;if(S.tab==="jl")jlList()}).catch(function(){JL.busy=false;var l=$("jl_l");if(l&&S.tab==="jl")l.innerHTML='<p class="mute">'+(ar?"مقدرناش نحمّل الوظايف. جرّب تاني.":"Could not load jobs. Try again.")+'</p>'});
+  fetch("https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&sheet=Offers&headers=1&t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){JL.rows=jlParse(t);JL.busy=false;if(S.tab==="jl")jlList()}).catch(function(){JL.busy=false;var l=$("jl_l");if(l&&S.tab==="jl")l.innerHTML='<p class="mute">'+(ar?"مقدرناش نحمّل الوظايف. جرّب تاني.":"Could not load jobs. Try again.")+'</p>'});
 }
 function jlList(){
   var l=$("jl_l");if(!l||!JL.rows)return;var ar=lang==="ar",q=JL.q.trim().toLowerCase();
