@@ -78,7 +78,7 @@ var TITLES=[
  {k:"fortress",i:"🛡️",ar:"الحصن",en:"The Fortress",hw:"80٪+ من تعييناتك فضلوا بعد الضمان"},
  {k:"streak_king",i:"🔥",ar:"النار",en:"The Flame",hw:"7 أيام نشاط متتالية آخر أسبوع"}
 ];
-var ME=null,PROG=null,RULES={},MYTAG=null;
+var ME=null,PROG=null,RULES={},MYTAG=null,OWN=null,SEL={u:"",b:""};
 function canEval(){return ME&&ME.data&&["owner","admin"].indexOf(ME.data.role)>-1}
 async function boot(){
   var s=await sb.auth.getSession();
@@ -96,9 +96,32 @@ async function refresh(){
   try{MYTAG=(j[2]&&!j[2].error&&j[2].data&&ME&&ME.data)?(j[2].data[ME.data.full_name]||null):null}catch(e){MYTAG=null}
   PROG=j[0].error?null:j[0].data;
   RULES={};(j[1].data||[]).forEach(function(r){RULES[r.key]=r});
+  if(canEval()){try{var o=await Promise.all([sb.rpc("promo_read"),sb.rpc("list_badges")]);OWN={team:(o[0].data&&o[0].data.team)||[],badges:o[1].data||[],err:(o[0].error||o[1].error)?String((o[0].error||o[1].error).message):""}}catch(e){OWN={team:[],badges:[],err:String(e&&e.message||e)}}}
   draw();
 }
 document.addEventListener("click",async function(e){
+
+  var ob=e.target.closest("[data-own]");
+  if(ob&&canEval()){
+    var act=ob.getAttribute("data-own"),us=($("ow_u")||{}).value||"",bd=($("ow_b")||{}).value||"";SEL.u=us;SEL.b=bd;ob.disabled=true;var rr;
+    try{
+      if(act==="create"){
+        var ar=($("nb_ar")||{}).value||"",en=($("nb_en")||{}).value||"",ic=($("nb_i")||{}).value||"";
+        if(!ar.trim()&&!en.trim()){alert("اكتب اسم التاج");ob.disabled=false;return}
+        rr=await sb.rpc("create_custom_badge",{p_name_ar:ar,p_name_en:en,p_icon:ic});if(rr.error)throw rr.error;SEL.b=rr.data;
+      }else if(act==="grant"||act==="revoke"){
+        if(!us||!bd){alert("اختار الشخص والشارة");ob.disabled=false;return}
+        rr=await sb.rpc(act==="grant"?"grant_badge":"revoke_badge",{p_user:us,p_badge:bd});if(rr.error)throw rr.error;
+        if(rr.data&&rr.data!=="ok"){alert(rr.data);ob.disabled=false;return}
+        alert(act==="grant"?"اتمنحت ✅":"اتسحبت ✅");
+      }else if(act==="del"){
+        if(!bd||bd.indexOf("x_")!==0){alert("اختار شارة مخصصة (اللي عليها ★) الأول");ob.disabled=false;return}
+        if(!window.confirm("تحذف الشارة دي من كل الناس؟"))return;
+        rr=await sb.rpc("delete_custom_badge",{p_badge:bd});if(rr.error)throw rr.error;SEL.b="";
+      }
+      await refresh();
+    }catch(x){alert((x&&x.message)||"خطأ");ob.disabled=false}
+    return}
   var pb=e.target.closest("[data-pin],[data-unpin]");
   if(pb){pb.disabled=true;var r0=await sb.rpc("set_pinned_badge",{p_badge:pb.getAttribute("data-pin")||null});if(r0.error){alert(r0.error.message);pb.disabled=false;return}await refresh();return}
   var sh=e.target.closest("[data-share]");
@@ -123,15 +146,31 @@ function hwTxt(h){
     return String(v);
   });
 }
+
+function ownerPanel(){
+  if(!OWN)return"";
+  var u=OWN.team.map(function(x){return'<option value="'+esc(x.id)+'"'+(SEL.u===x.id?" selected":"")+'>'+esc(x.full_name)+'</option>'}).join("");
+  var b=OWN.badges.map(function(x){return'<option value="'+esc(x.id)+'"'+(SEL.b===x.id?" selected":"")+'>'+esc(x.icon||"")+" "+esc(x.ar)+" / "+esc(x.en)+(x.custom?" ★":"")+'</option>'}).join("");
+  var st="width:100%;min-height:44px;background:#0a0a0b;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:15px;margin:4px 0 8px";
+  return'<div class="how" style="margin-bottom:12px"><b>🎖️ إدارة الشارات والتاجات (للأونر)</b>'+(OWN.err?'<div class="mu" style="color:#ff8a8a">'+esc(OWN.err)+'</div>':'')+
+   '<label class="mu" style="display:block;margin-top:8px">الشخص</label><select id="ow_u" style="'+st+'"><option value="">— اختار —</option>'+u+'</select>'+
+   '<label class="mu" style="display:block">الشارة / التاج</label><select id="ow_b" style="'+st+'"><option value="">— اختار —</option>'+b+'</select>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b p" data-own="grant">✅ امنح</button><button class="b" data-own="revoke">↩️ اسحب</button><button class="b" data-own="del">🗑 احذف شارة مخصصة ★</button></div>'+
+   '<hr style="border:none;border-top:1px dashed var(--bd);margin:12px 0"><b>➕ تاج جديد</b>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="nb_i" maxlength="8" placeholder="🔥" style="'+st+';width:70px;text-align:center"><input id="nb_ar" maxlength="40" placeholder="الاسم بالعربي" style="'+st+';flex:1;min-width:120px"><input id="nb_en" maxlength="40" placeholder="Name in English" dir="ltr" style="'+st+';flex:1;min-width:120px"></div>'+
+   '<button class="b p" data-own="create">إنشاء</button> <span class="mu">بعد الإنشاء اختاره من القايمة وامنحه لأي حد. التاجات اللي بتمنحها بإيدك بتظهر قبل الشارات التلقائية.</span></div>';
+}
 function draw(){
   var got={};(PROG&&PROG.badges||[]).forEach(function(b){got[b.id]=1});
   var ttl=PROG?PROG.titles:{};
   var total=0,have=0;
   var h=(canEval()?'<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="b" data-tm="1">🏅 امنح فريق الشهر</button><button class="b p" data-eval="1">قيّم دلوقتي ⚙️</button></div>':'')+
-'<div class="sum"><div class="sc" style="--c:var(--acc)"><small>الشارات عندي</small><b>'+((PROG&&PROG.badges||[]).length)+' / '+SECTIONS.reduce(function(s,x){return s+x.items.length},0)+'</b></div>'+
+(canEval()?ownerPanel():'')+'<div class="sum"><div class="sc" style="--c:var(--acc)"><small>الشارات عندي</small><b>'+((PROG&&PROG.badges||[]).length)+' / '+SECTIONS.reduce(function(s,x){return s+x.items.length},0)+'</b></div>'+
     '<div class="sc" style="--c:var(--ok)"><small>الألقاب الحية دلوقتي</small><b>'+Object.keys(ttl).filter(function(k){return ttl[k]}).length+' / '+TITLES.length+'</b></div>'+
     '<div class="sc" style="--c:var(--ok)"><small>نقاطي الشهر</small><b>'+(PROG?PROG.points:0)+'</b></div></div>';
   h+='<div class="how"><b>إزاي تاخد الإنجاز؟</b> كل حاجة بتتحسب من الداتا الحقيقية (تقديمات + تعيينات + فترة الضمان) من غير إدخال يدوي. الشارات بيتم منحها تلقائياً مع كل تعيين جديد، والأونر يقدر يغيّر الأرقام من شاشة <b>العمليات ← الترقيات</b>. ما فيش تنزيل — التنزيل قرار يدوي من الأونر بس.</div>';
+  var cust=(PROG&&PROG.badges||[]).filter(function(x){return String(x.id).indexOf('x_')===0});
+  if(cust.length){h+='<h3>⭐ تاجات من الأونر</h3>';cust.forEach(function(x){h+='<div class="card got" style="--c:var(--ok)"><div class="row"><span>'+esc(x.icon||'🏅')+' <b>'+esc(x.ar)+'</b> <span class="mu" dir="ltr">'+esc(x.en)+'</span></span><span class="pill">✅ عنديها</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+((MYTAG&&MYTAG.pin&&MYTAG.b===x.id)?'<button class="b" data-unpin="1">📌 إلغاء التثبيت</button>':'<button class="b" data-pin="'+esc(x.id)+'">📌 ثبّته جنب اسمي</button>')+'</div></div>'})}
   SECTIONS.forEach(function(sec){
     h+='<h3>'+sec.ar+'</h3>';
     sec.items.forEach(function(it){
