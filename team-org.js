@@ -72,7 +72,7 @@ async function upd(id,patch){
 var JL={rows:null,q:"",src:"",busy:false};
 function jlHash(x){var h=5381,i;for(i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return h.toString(36)}
 function jlUrl(o){var a=["job="+o.id];if(S.me&&S.me.ref_code)a.push("ref="+S.me.ref_code);if(JL.src)a.push("src="+JL.src);return base()+"offers?"+a.join("&")}
-function jlParse(t){var rows=csvRows(t);if(rows.length<2)return[];var M={"status":"status","company":"c","position":"t","location":"loc"},hd=rows[0].map(function(x){return M[String(x).trim().toLowerCase()]||null}),out=[];
+function jlParse(t){var rows=csvRows(t);if(rows.length<2)return[];var M={"status":"status","company":"c","position":"t","location":"loc"},hd=rows[0].map(function(x){return M[String(x).trim().toLowerCase()]||null});if(hd.indexOf("status")===-1)hd=["status","c","t",null,"loc",null,null,null,null,null,null,null,null,null,null,null];/* shortcut: header row mangled -> documented A-P order */var out=[];
   for(var i=1;i<rows.length;i++){var o={};rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=String(v).trim()});
     if(/^active$/i.test(o.status||"")&&o.t&&o.c){o.id=jlHash((o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase());out.push(o)}}
   return out}

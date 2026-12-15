@@ -334,7 +334,7 @@ function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;
 var MAP={"status":"status","company":"c","position":"t","work mode":"w","location":"loc","salary / package":"pay","working hours":"sh","experience":"exp","language and level":"lang","graduation status":"grad","nationality":"nat","age":"age","transportation":"tr","interview":"iv","link":"link","notes":"note","priority":"pr","الأولوية":"pr","الاولوية":"pr"};
 function fromCSV(t){
   var rows=parseCSV(t);if(rows.length<2)return [];
-  var hd=rows[0].map(function(h){return MAP[h.trim().toLowerCase()]||null}),out=[];
+  var hd=rows[0].map(function(h){return MAP[h.trim().toLowerCase()]||null});if(hd.indexOf("status")===-1)hd=["status","c","t","w","loc","pay","sh","exp","lang","grad","nat","age","tr","iv","link","note"];/* shortcut: header row mangled -> documented A-P order */var out=[];
   for(var i=1;i<rows.length;i++){var o={};
     rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
     if(/^active$/i.test(o.status||"")&&o.t&&o.c){var w=(o.w||"").toUpperCase();o.w=w==="HYBRID"?"Hybrid":(w==="WFH"?"WFH":"WFS");out.push(o)}}

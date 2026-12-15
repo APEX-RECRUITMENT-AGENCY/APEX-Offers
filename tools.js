@@ -20,7 +20,7 @@
   function hash(s){var x=5381,i;for(i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
   function fromCSV(t){
     var rows=parseCSV(t);if(rows.length<2)return [];
-    var hd=rows[0].map(function(x){return MAP[x.trim().toLowerCase()]||null}),out=[];
+    var hd=rows[0].map(function(x){return MAP[x.trim().toLowerCase()]||null});if(hd.indexOf("status")===-1)hd=["status","c","t","w","loc","pay","sh","exp","lang","grad","nat","age","tr","iv","link","note"];/* shortcut: header row mangled -> documented A-P order */var out=[];
     for(var i=1;i<rows.length;i++){var o={};
       rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
       if(/^active$/i.test(o.status||"")&&o.t&&o.c){var w=(o.w||"").toUpperCase();o.w=w==="HYBRID"?"Hybrid":(w==="WFH"?"WFH":"WFS");o.id=hash((o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase());out.push(o)}}

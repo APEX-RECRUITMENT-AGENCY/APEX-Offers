@@ -19,7 +19,7 @@ function parseCSV(t){const rows=[];let r=[],f="",q=false;
 function hash(s){let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
 const slug=c=>String(c).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||("c"+hash(String(c).toLowerCase()));
 function fromCSV(t){const rows=parseCSV(t);if(rows.length<2)return[];
-  const hd=rows[0].map(x=>MAP[x.trim().toLowerCase()]||null),out=[];
+  let hd=rows[0].map(x=>MAP[x.trim().toLowerCase()]||null);if(hd.indexOf("status")===-1)hd=["status","c","t","w","loc","pay","sh","exp","lang","grad","nat","age","tr","iv","link","note"];/* shortcut: header row mangled -> documented A-P order */const out=[];
   for(let i=1;i<rows.length;i++){const o={};rows[i].forEach((v,j)=>{if(hd[j])o[hd[j]]=v.trim()});
     if(/^active$/i.test(o.status||"")&&o.t&&o.c){const w=(o.w||"").toUpperCase();o.w=w==="HYBRID"?"Hybrid":(w==="WFH"?"WFH":"WFS");o.id=hash((o.c+"|"+o.t+"|"+(o.loc||"")).toLowerCase());out.push(o)}}
   return out}
