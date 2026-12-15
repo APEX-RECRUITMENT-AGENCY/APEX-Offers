@@ -59,10 +59,14 @@ var SECTIONS=[
    {id:"ach_first100",i:"📊",ar:"أول ١٠٠",en:"First to 100",hw:"أكتر من {ach_first100} نقطة في الشهر",rule:"ach_first100"},
    {id:"top_week",i:"🏆",ar:"أسطورة الأسبوع",en:"Top of the Week",hw:"أول النقاط في نهاية الأسبوع (الأونر بيسبقلها)"},
    {id:"top_month",i:"🏆",ar:"أسطورة الشهر",en:"Top of the Month",hw:"أول النقاط في نهاية الشهر (الأونر بيسبقلها)"}]},
+ {id:"academy",ar:"الأكاديمية",en:"Academy",items:[
+   {id:"academy_grad",i:"🎓",ar:"خريج الأكاديمية",en:"Academy Graduate",hw:"خلّص كل دروس التدريب الأساسي في أكاديمية Apex"},
+   {id:"academy_exam",i:"📜",ar:"ناجح في امتحان أبيكس",en:"Exam Passed",hw:"اجتاز الامتحان النهائي للأكاديمية (70٪ أو أكتر)"}]},
  {id:"chain",ar:"سلسلة الترقية",en:"Promotion chain",items:[
    {id:"tl_badge",i:"🎖️",ar:"ترقية تيم ليدر",en:"Team Leader",hw:"موافقة الأونر (مش تلقائية)"},
    {id:"um_badge",i:"🎖️",ar:"ترقية يونيت مانجر",en:"Unit Manager",hw:"موافقة الأونر (مش تلقائية)"}]},
  {id:"team",ar:"روح الفريق",en:"Team spirit",items:[
+   {id:"team_month",i:"🏅",ar:"فريق الشهر",en:"Team of the Month",hw:"فريقك (التيم ليدر وكل اللي تحته) أعلى نقاط في الشهر اللي فات — الأونر بيمنحها"},
    {id:"team_bond",i:"🤝",ar:"الواحد",en:"Team Bond",hw:"5 شوط آوت توصلك في أسبوع (3 شوط آوت يومياً كحد أقصى)"},
    {id:"season_team",i:"🎌",ar:"أبطال الموسم",en:"Team Champions",hw:"الفريق كله يوصل الهدف الجماعي لموسم الفريق"}]}
 ];
@@ -74,7 +78,7 @@ var TITLES=[
  {k:"fortress",i:"🛡️",ar:"الحصن",en:"The Fortress",hw:"80٪+ من تعييناتك فضلوا بعد الضمان"},
  {k:"streak_king",i:"🔥",ar:"النار",en:"The Flame",hw:"7 أيام نشاط متتالية آخر أسبوع"}
 ];
-var ME=null,PROG=null,RULES={};
+var ME=null,PROG=null,RULES={},MYTAG=null;
 function canEval(){return ME&&ME.data&&["owner","admin"].indexOf(ME.data.role)>-1}
 async function boot(){
   var s=await sb.auth.getSession();
@@ -86,13 +90,24 @@ async function boot(){
 async function refresh(){
   var j=await Promise.all([
     sb.rpc("my_progress"),
-    sb.from("level_rules").select("key,target,period_days")
+    sb.from("level_rules").select("key,target,period_days"),
+    sb.rpc("team_tags")
   ]);
+  try{MYTAG=(j[2]&&!j[2].error&&j[2].data&&ME&&ME.data)?(j[2].data[ME.data.full_name]||null):null}catch(e){MYTAG=null}
   PROG=j[0].error?null:j[0].data;
   RULES={};(j[1].data||[]).forEach(function(r){RULES[r.key]=r});
   draw();
 }
 document.addEventListener("click",async function(e){
+  var pb=e.target.closest("[data-pin],[data-unpin]");
+  if(pb){pb.disabled=true;var r0=await sb.rpc("set_pinned_badge",{p_badge:pb.getAttribute("data-pin")||null});if(r0.error){alert(r0.error.message);pb.disabled=false;return}await refresh();return}
+  var sh=e.target.closest("[data-share]");
+  if(sh){var id=sh.getAttribute("data-share"),nm="";SECTIONS.forEach(function(sec){sec.items.forEach(function(it){if(it.id===id)nm=it.i+" "+it.ar+" / "+it.en})});
+    var t="🏅 أخدت شارة «"+nm+"» في Apex Recruitment Agency!\nI earned the «"+nm+"» badge at Apex Recruitment Agency!";
+    window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");return}
+  var tm=e.target.closest("[data-tm]");
+  if(tm&&canEval()){tm.disabled=true;var r1=await sb.rpc("award_team_month");tm.disabled=false;if(r1.error){alert(r1.error.message);return}
+    var d=r1.data||{};alert(d.team_leader?("فريق الشهر: "+d.team_leader+" — اتمنحت الشارة لـ "+d.awarded+" عضو"):"مفيش نقاط الشهر اللي فات");await refresh();return}
   var b=e.target.closest("[data-eval]");if(!b||!canEval())return;
   b.disabled=true;b.textContent="جارى التقييم...";
   var r=await sb.rpc("recompute_levels");
@@ -112,7 +127,7 @@ function draw(){
   var got={};(PROG&&PROG.badges||[]).forEach(function(b){got[b.id]=1});
   var ttl=PROG?PROG.titles:{};
   var total=0,have=0;
-  var h=(canEval()?'<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="b p" data-eval="1">قيّم دلوقتي ⚙️</button></div>':'')+
+  var h=(canEval()?'<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="b" data-tm="1">🏅 امنح فريق الشهر</button><button class="b p" data-eval="1">قيّم دلوقتي ⚙️</button></div>':'')+
 '<div class="sum"><div class="sc" style="--c:var(--acc)"><small>الشارات عندي</small><b>'+((PROG&&PROG.badges||[]).length)+' / '+SECTIONS.reduce(function(s,x){return s+x.items.length},0)+'</b></div>'+
     '<div class="sc" style="--c:var(--ok)"><small>الألقاب الحية دلوقتي</small><b>'+Object.keys(ttl).filter(function(k){return ttl[k]}).length+' / '+TITLES.length+'</b></div>'+
     '<div class="sc" style="--c:var(--ok)"><small>نقاطي الشهر</small><b>'+(PROG?PROG.points:0)+'</b></div></div>';
@@ -123,7 +138,10 @@ function draw(){
       total++;
       var g=got[it.id];if(g)have++;
       h+='<div class="card '+(g?'got':'lock')+'" style="--c:'+(g?'var(--ok)':'var(--acc)')+'"><div class="row"><span>'+it.i+' <b>'+it.ar+'</b> <span class="mu" dir="ltr">'+it.en+'</span></span>'+(g?'<span class="pill">✅ عنديها</span>':'')+'</div>'+
-        '<div class="mu">'+esc(hwTxt(it.hw))+'</div></div>';
+        '<div class="mu">'+esc(hwTxt(it.hw))+'</div>'+
+        (g?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+          ((MYTAG&&MYTAG.pin&&MYTAG.b===it.id)?'<button class="b" data-unpin="1">📌 إلغاء التثبيت</button>':'<button class="b" data-pin="'+it.id+'">📌 ثبّتها جنب اسمي</button>')+
+          '<button class="b" data-share="'+it.id+'">📤 شارك على واتساب</button></div>':'')+'</div>';
     });
   });
   h+='<h3>&#128081; الألقاب الحية (بتتجدد، مش شارات)</h3>';
