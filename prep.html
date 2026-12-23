@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Interview preparation by company: format, process, likely questions and study tips from Apex Recruitment Agency.">
+<title>Interview Prep | Apex Recruitment Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="canonical" href="https://apex-ra.com/prep">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--ink:#e6e8ea;--mute:#9a9ea3;--line:#2b2d31;--acc:#d91616;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";display:block;height:5px;background:linear-gradient(90deg,#7a0a0a,#ff2a2a 40%,#c4c8cc 70%,#7a0a0a)}
+.wrap{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px))}
+.brand{font:800 20px "Cairo",sans-serif}.brand span{color:#ff2a2a}
+h1{font:800 clamp(28px,7vw,42px)/1.1 "Cairo",sans-serif;margin:22px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid #3a2a2c;border-radius:10px;padding:12px;min-height:46px;margin-bottom:14px}
+input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #c4c8cc;outline-offset:2px}
+details{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;margin-bottom:12px}
+summary{cursor:pointer;padding:16px;list-style:none;min-height:56px}summary::-webkit-details-marker{display:none}
+summary h2{font:700 19px "Cairo",sans-serif;margin:0}summary .co{color:var(--mute);font-size:14px}
+.body{padding:0 16px 16px}
+.it{display:inline-block;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:600;margin-right:6px}
+.it.on{background:#0f2a3a;border:1px solid #1f5f86;color:#9fd8ff}.it.os{background:#2a2410;border:1px solid #7a6a1c;color:#ffe08a}.it.bo{background:#1d2a14;border:1px solid #4d7a1c;color:#c8f08a}
+h3{font:700 15px "Cairo",sans-serif;margin:16px 0 6px;color:#c4c8cc}
+ol,ul{margin:0;padding-left:22px}li{margin:3px 0;overflow-wrap:anywhere}
+.dts{display:flex;flex-wrap:wrap;gap:6px}.dts span{background:#14221a;border:1px solid #2f6b3a;border-radius:8px;padding:3px 10px;font-size:14px}
+.box{background:#0f0f11;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.empty{padding:30px 0;color:var(--mute);text-align:center}
+a{color:var(--ink)}.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Apex <span>Recruitment</span> Agency</div>
+  <h1>Interview prep</h1>
+  <p class="sub">What to expect and how to prepare, company by company. &middot; إيه المتوقع وازاي تجهّز لكل شركة.</p>
+  <input id="q" type="search" placeholder="Search a company or position" aria-label="Search">
+  <div id="list"><div class="empty">Loading...</div></div>
+  <p class="note">This is general guidance and can change. The employer decides the final interview format and questions. Apex does not guarantee any result.</p>
+  <div class="links"><a href="offers">Browse offers</a><a href="track">Track my application</a></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var URL_="https://docs.google.com/spreadsheets/d/1HJ8X35XIMYZoDQwoOSkvjhuU7HduyXPwOR15GGMNe8c/gviz/tq?tqx=out:csv&headers=1&sheet=Recruiter";
+var RMAP={"company":"c","position (optional)":"t","position":"t","interview type":"type","interview days & time":"days","next interview dates":"dates","process (one step per line)":"proc","likely questions (one per line)":"qs","study material / tips (one per line)":"mat","show (yes/no)":"show","public on prep page (yes/no)":"pub"};
+function parseCSV(t){var rows=[],r=[],f="",q=false,i,ch;
+  for(i=0;i<t.length;i++){ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===","){r.push(f);f=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=ch}
+  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+function rowsFrom(t){var rows=parseCSV(t);if(rows.length<2)return[];var hd=rows[0].map(function(h){return RMAP[h.trim().toLowerCase()]||null}),out=[];
+  for(var i=1;i<rows.length;i++){var o={};rows[i].forEach(function(v,j){if(hd[j])o[hd[j]]=v.trim()});
+    if(o.c&&/^yes$/i.test(o.pub||"")&&!/^no$/i.test(o.show||"")&&(o.proc||o.qs||o.mat||o.days||o.dates))out.push(o)}return out}
+function typeOf(s){s=String(s||"").toLowerCase();if(!s)return"";var on=/online|virtual|zoom|teams|call|phone|remote/.test(s),os=/site|office|onsite|on-site|face/.test(s);if(/both|\+|&/.test(s)||(on&&os))return"bo";return on?"on":os?"os":""}
+var TL={on:"Online interview",os:"On-site interview",bo:"Online and on-site"};
+function lines(s){return String(s||"").split(/\n+/).map(function(x){return x.replace(/^\s*(?:[-\u2022*]|\d+[.)])\s*/,"").trim()}).filter(Boolean)}
+function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,function(u){return'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'})}
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function dates(s){var d=new Date(),td=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),o=[];
+  String(s||"").split(/[;\n]+/).forEach(function(tok){var m=tok.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s*(.*)$/);if(!m)return;var iso=m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");if(iso<td)return;o.push({iso:iso,l:DN[new Date(+m[1],+m[2]-1,+m[3]).getDay()]+" "+iso+(m[4]?" \u00b7 "+m[4]:"")})});
+  o.sort(function(a,b){return a.iso<b.iso?-1:1});return o}
+var ROWS=[];
+function draw(){var q=$("q").value.trim().toLowerCase(),L=ROWS.filter(function(r){return!q||(r.c+" "+(r.t||"")).toLowerCase().indexOf(q)>-1});
+  $("list").innerHTML=L.length?L.map(function(r){var ty=typeOf(r.type),d=dates(r.dates),p=lines(r.proc),qs=lines(r.qs),m=lines(r.mat),h='<details><summary><h2>'+esc(r.c)+'</h2><div class="co">'+esc(r.t||"All positions")+(ty?' &middot; '+TL[ty]:'')+'</div></summary><div class="body">';
+    if(ty)h+='<span class="it '+ty+'">'+TL[ty]+'</span>';
+    if(r.days)h+='<h3>Days and time</h3><div class="box">'+linkify(r.days)+'</div>';
+    if(d.length)h+='<h3>Upcoming dates</h3><div class="dts">'+d.map(function(x){return'<span>'+esc(x.l)+'</span>'}).join("")+'</div>';
+    if(p.length)h+='<h3>Process</h3><ol>'+p.map(function(x){return'<li>'+linkify(x)+'</li>'}).join("")+'</ol>';
+    if(qs.length)h+='<h3>Likely questions</h3><ul>'+qs.map(function(x){return'<li>'+linkify(x)+'</li>'}).join("")+'</ul>';
+    if(m.length)h+='<h3>Study material and tips</h3><ul>'+m.map(function(x){return'<li>'+linkify(x)+'</li>'}).join("")+'</ul>';
+    return h+'</div></details>'}).join(""):'<div class="empty">'+(ROWS.length?'Nothing matches your search.':'Interview guides are coming soon. Check the offers page in the meantime.')+'</div>'}
+$("q").addEventListener("input",draw);
+try{var c=localStorage.getItem("apexPrep");if(c){ROWS=rowsFrom(c);draw()}}catch(e){}
+fetch(URL_+"&t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){ROWS=rowsFrom(t);draw();try{localStorage.setItem("apexPrep",t)}catch(e){}}).catch(function(){if(!ROWS.length)$("list").innerHTML='<div class="empty">Could not load the guides. Please refresh.</div>'});
+</script>
+</body>
+</html>

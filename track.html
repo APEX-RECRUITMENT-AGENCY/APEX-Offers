@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Track your application with Apex Recruitment Agency using your phone number and first name.">
+<title>Track My Application | Apex Recruitment Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="canonical" href="https://apex-ra.com/track">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--ink:#e6e8ea;--mute:#9a9ea3;--line:#2b2d31;--acc:#d91616;--ok:#6fd08c;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";display:block;height:5px;background:linear-gradient(90deg,#7a0a0a,#ff2a2a 40%,#c4c8cc 70%,#7a0a0a)}
+.wrap{max-width:560px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px))}
+.brand{font:800 20px "Cairo",sans-serif}.brand span{color:#ff2a2a}
+h1{font:800 clamp(28px,7vw,40px)/1.1 "Cairo",sans-serif;margin:22px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px}
+form{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:18px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}label:first-child{margin-top:0}
+input{width:100%;font:inherit;color:var(--ink);background:#0a0a0b;border:1px solid #3a2a2c;border-radius:10px;padding:12px;min-height:46px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #c4c8cc;outline-offset:1px}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(180deg,#f02a2a,#a50f0f);color:#fff;font:700 17px "Cairo",sans-serif;padding:14px;cursor:pointer;text-align:center;text-decoration:none;min-height:48px}
+.btn:disabled{opacity:.6}
+.msg{margin:16px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.msg.bad{border-color:#5a1c1f;color:#ffb3b3}
+.item{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:16px;margin-top:12px}
+.item h2{font:700 18px "Cairo",sans-serif;margin:0}.item .co{color:var(--mute);font-size:14px}
+.chip{display:inline-block;margin:10px 0 2px;padding:3px 12px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid #5a1c1f;background:#2a1214;color:#f0d6d6}
+.chip.ok{border-color:#2f6b3a;background:#14221a;color:#9be6a8}
+.hint{color:var(--mute);font-size:13px;margin-top:14px}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;font-size:15px}.links a{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Apex <span>Recruitment</span> Agency</div>
+  <h1>Track my application</h1>
+  <p class="sub">Enter the phone number and first name you applied with. &middot; اكتب رقم التليفون واسمك الأول اللي قدّمت بيهم.</p>
+  <form id="f" autocomplete="on">
+    <label for="ph">Phone number &middot; رقم التليفون</label>
+    <input id="ph" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+    <label for="nm">First name &middot; الاسم الأول</label>
+    <input id="nm" name="given-name" type="text" autocomplete="given-name" placeholder="e.g. Ahmed" required>
+    <button class="btn" id="go" type="submit">Find my application &middot; دوّر على طلبي</button>
+  </form>
+  <div id="out" aria-live="polite"></div>
+  <p class="hint">Use the same name you wrote on the application form. You can try a few times per hour. &middot; استخدم نفس الاسم اللي كتبته في الفورم.</p>
+  <div class="links"><a href="offers">Browse offers</a><a href="prep">Interview prep</a></div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var ST={"new":"Received","contacted":"We contacted you","interview":"Interview stage","accepted":"Accepted by the company","hired":"Hired","validated":"Hired","rejected":"Not selected this time"};
+var sb=null;try{var C=window.APEX_CONFIG;sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
+function show(h,cls){$("out").innerHTML='<div class="msg '+(cls||"")+'">'+h+'</div>'}
+$("f").addEventListener("submit",async function(e){e.preventDefault();
+  if(!sb){show("The service is not available right now. Please try again later.","bad");return}
+  var b=$("go");b.disabled=true;$("out").innerHTML="";
+  try{
+    var r=await sb.rpc("track_find",{p_phone:$("ph").value,p_first:$("nm").value});
+    if(r.error)throw r.error;var d=r.data||{};
+    if(d.error==="invalid")show("Please enter your full phone number and your first name. &middot; اكتب الرقم كامل والاسم الأول.","bad");
+    else if(d.error==="later")show("Too many tries for this number. Please try again in an hour. &middot; جرّب تاني بعد ساعة.","bad");
+    else if(d.error==="busy")show("The service is busy. Please try again in a minute. &middot; جرّب تاني بعد دقيقة.","bad");
+    else if(!d.items||!d.items.length)show("We could not find an application with these details. Check the number and the name you used on the form. &middot; مالقيناش طلب بالبيانات دي. راجع الرقم والاسم.","bad");
+    else $("out").innerHTML=d.items.map(function(a){var s=ST[a.status]||a.status||"In progress",ok=/hired|validated|accepted/.test(a.status||"");
+      return '<div class="item"><h2>'+esc(a.title||"Application")+'</h2><div class="co">'+esc(a.company||"")+' &middot; '+esc(a.date||"")+'</div><span class="chip'+(ok?' ok':'')+'">'+esc(s)+'</span>'+
+        (a.token?'<a class="btn" href="status?t='+encodeURIComponent(a.token)+'">Open my status page &middot; افتح صفحة طلبي</a>':'')+'</div>'}).join("");
+  }catch(x){show("Something went wrong. Please try again. &middot; حصلت مشكلة، جرّب تاني.","bad")}
+  b.disabled=false});
+</script>
+</body>
+</html>
