@@ -119,7 +119,7 @@ const PROMPT=`الصورة صفحة من كتاب لتعليم الصينية ل
 البينيين بعلامات النغمات. حد أقصى 10 جمل و15 كلمة و4 قواعد. لو الصورة مش واضحة أو مفيهاش صيني خلي readable=false واكتب السبب في summary. متخمّنش.`;
 try{$('code').value=localStorage.getItem('cncode')||''}catch(x){}
 async function toJpeg(f){
- const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height));
+ const img=await createImageBitmap(f),k=Math.min(1,1280/Math.max(img.width,img.height));
  const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  return c.toDataURL('image/jpeg',0.85).split(',')[1];
