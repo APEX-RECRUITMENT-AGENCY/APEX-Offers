@@ -75,3 +75,41 @@ new MutationObserver(addTab).observe(document.documentElement,{childList:true,su
 function hook(){if(typeof renderList==="function"&&!renderList.__apxp){var _r=renderList;renderList=function(){if(on()){load(false);paint();return}return _r.apply(this,arguments)};renderList.__apxp=1}}
 setInterval(hook,1000);hook();
 })();
+
+/* Change a candidate's offer (candidate page + voice review) without a new application. Needs change_offer.sql */
+(function(){
+if(window.__apexOfferChange)return;window.__apexOfferChange=1;
+function ar(){try{return lang==="ar"}catch(e){return true}}
+function btn(id){var b=document.createElement("button");b.className="btn sm";b.type="button";b.setAttribute("data-ofc",id);b.textContent="🔁 "+(ar()?"غيّر الأوفر":"Change offer");return b}
+function add(){
+  var list=document.getElementById("list")||document.body;
+  document.querySelectorAll('[data-vst="accepted"][data-vid]').forEach(function(x){var row=x.parentElement,id=x.getAttribute("data-vid");if(row&&!row.querySelector("[data-ofc]"))row.appendChild(btn(id))});
+  var back=document.querySelector('[data-act="candback"]');
+  if(back){var card=back.nextElementSibling;try{if(card&&S.cand&&!card.querySelector("[data-ofc]")){var d=document.createElement("div");d.style.marginTop="10px";d.appendChild(btn(S.cand));card.appendChild(d)}}catch(e){}}
+}
+new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});add();
+document.addEventListener("click",async function(e){
+  var open=e.target.closest("[data-ofc]"),save=e.target.closest("[data-ofs]"),no=e.target.closest("[data-ofx]");
+  if(no){no.closest("[data-ofbox]").remove();return}
+  if(open){
+    var host=open.parentElement;if(host.parentElement.querySelector("[data-ofbox]"))return;
+    open.disabled=true;try{await loadSdOff()}catch(x){}open.disabled=false;
+    var box=document.createElement("div");box.setAttribute("data-ofbox","1");box.style.marginTop="8px";
+    var sel=document.createElement("select");sel.style.width="100%";
+    sel.add(new Option(ar()?"اختار الأوفر الجديد…":"Choose the new offer…",""));
+    var offers=SDOFF.slice();offers.forEach(function(o,i){sel.add(new Option(o[0]+" · "+o[1],String(i)))});
+    var ok=document.createElement("button");ok.className="btn pri sm";ok.type="button";ok.setAttribute("data-ofs",open.getAttribute("data-ofc"));ok.textContent=ar()?"تأكيد":"Confirm";
+    var x=document.createElement("button");x.className="btn sm";x.type="button";x.setAttribute("data-ofx","1");x.textContent=ar()?"إلغاء":"Cancel";
+    var r=document.createElement("div");r.style.cssText="display:flex;gap:8px;margin-top:8px";r.appendChild(ok);r.appendChild(x);
+    box.appendChild(sel);box.appendChild(r);box._offers=offers;host.insertAdjacentElement("afterend",box);return}
+  if(save){
+    var bx=save.closest("[data-ofbox]"),v=bx.querySelector("select").value;
+    if(v===""){toast(ar()?"اختار الأوفر":"Choose an offer");return}
+    var of=bx._offers[+v],id=save.getAttribute("data-ofs");save.disabled=true;
+    var res=await sb.rpc("change_offer",{p_id:id,p_company:of[0],p_title:of[1]});
+    if(res.error){save.disabled=false;toast(/change_offer/.test(res.error.message)?(ar()?"شغّل ملف change_offer.sql الأول":"Run change_offer.sql first"):res.error.message);return}
+    [S.vq,S.apps,S.pq].forEach(function(l){(l||[]).forEach(function(a){if(a.id===id){a.job_company=of[0];a.job_title=of[1]}})});
+    bx.remove();render();
+    toast(ar()?"اتغيّر الأوفر. راجع ميعاد الإنترفيو والشيت.":"Offer changed. Check the interview date and the sheet.")}
+});
+})();
